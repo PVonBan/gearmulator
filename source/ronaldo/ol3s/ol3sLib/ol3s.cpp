@@ -122,6 +122,9 @@ namespace boss
 		m_host48.setRate(rate, 48000, halfWidth);
 		m_hostDryDelay.setLength(2 * halfWidth);
 		m_hostRate = _rate;
+		m_controlInterval = std::max<size_t>(1, size_t(std::lround(_rate / 1000.0)));
+		m_controlPhase = 0;
+		m_controlNative = 0;
 		m_analogL.setSampleRate(_rate);
 		m_analogR.setSampleRate(_rate);
 		return true;
@@ -1417,37 +1420,55 @@ namespace boss
 	void Ol3s::processHostAudio(const synthLib::TAudioInputs& _inputs,
 		const synthLib::TAudioOutputs& _outputs, const size_t _samples)
 	{
-		auto& bridge = m_samplerate == 48000 ? m_host48 : m_host32;
-		const auto nativeSamples = bridge.ticksForHostSamples(_samples);
-		serviceEditQueue();
-		updateAutoExit(nativeSamples);
-		updateBulkLoadOverride(nativeSamples);
-		updateStateRefresh(nativeSamples);
-		updatePanelMode();
-		m_outputDelay.setLength(getExtraLatencySamples());
-		for (size_t s = 0; s < _samples; ++s)
+		// The control logic (edit queue, auto-exit, state refresh, panel mode) polls the firmware between audio
+		// chunks. It runs on a fixed interval of host samples counted from the first sample, never once per host
+		// block, so when a patch change or edit lands does not depend on the host's buffer size.
+		size_t done = 0;
+		while (done < _samples)
 		{
-			const float left = (_inputs[0] ? _inputs[0][s] : 0.f) * m_inputGain;
-			const float right = (_inputs[1] ? _inputs[1][s] : 0.f) * m_inputGain;
-			std::array<double, 2> dry{
-				std::clamp(0.5 * m_analogL.preEmphasis(left), -kOpampSwing, kOpampSwing),
-				std::clamp(0.5 * m_analogR.preEmphasis(right), -kOpampSwing, kOpampSwing)};
-			const auto wet = bridge.process(dry, [this](const auto& _feed)
+			const auto n = std::min(_samples - done, m_controlInterval - m_controlPhase);
+			if (m_controlPhase == 0)
 			{
-				std::array<double, 2> output{};
-				processConverterSample(_feed[0], _feed[1], output[0], output[1]);
-				return output;
-			});
-			m_hostDryDelay.process(dry);
-			const auto& routing = m_mcu->analogRouting();
-			const double l = (routing.effectOn ? wet[0] : 0) + (routing.effectOff ? dry[0] : 0);
-			const double r = (routing.effectOn ? wet[1] : 0) + (routing.effectOff ? dry[1] : 0);
-			std::array<float, 2> output{float(m_analogL.output(l)), float(m_analogR.output(r))};
-			m_outputDelay.process(output);
-			if (_outputs[0]) _outputs[0][s] = output[0];
-			if (_outputs[1]) _outputs[1][s] = output[1];
+				serviceEditQueue();
+				updateAutoExit(m_controlNative);
+				updateBulkLoadOverride(m_controlNative);
+				updateStateRefresh(m_controlNative);
+				updatePanelMode();
+				// the overload hold and the converter clock follow the same grid: switching the clock on a host
+				// block edge made the output depend on the block size
+				updateLedState(m_controlNative);
+				updateCspOutputRate();
+				m_controlNative = 0;
+			}
+			// chosen after the control step, which may switch the converter clock
+			auto& bridge = m_samplerate == 48000 ? m_host48 : m_host32;
+			const auto nativeSamples = bridge.ticksForHostSamples(n);
+			m_outputDelay.setLength(getExtraLatencySamples());
+			for (size_t s = done; s < done + n; ++s)
+			{
+				const float left = (_inputs[0] ? _inputs[0][s] : 0.f) * m_inputGain;
+				const float right = (_inputs[1] ? _inputs[1][s] : 0.f) * m_inputGain;
+				std::array<double, 2> dry{
+					std::clamp(0.5 * m_analogL.preEmphasis(left), -kOpampSwing, kOpampSwing),
+					std::clamp(0.5 * m_analogR.preEmphasis(right), -kOpampSwing, kOpampSwing)};
+				const auto wet = bridge.process(dry, [this](const auto& _feed)
+				{
+					std::array<double, 2> output{};
+					processConverterSample(_feed[0], _feed[1], output[0], output[1]);
+					return output;
+				});
+				m_hostDryDelay.process(dry);
+				const auto& routing = m_mcu->analogRouting();
+				const double l = (routing.effectOn ? wet[0] : 0) + (routing.effectOff ? dry[0] : 0);
+				const double r = (routing.effectOn ? wet[1] : 0) + (routing.effectOff ? dry[1] : 0);
+				std::array<float, 2> output{float(m_analogL.output(l)), float(m_analogR.output(r))};
+				m_outputDelay.process(output);
+				if (_outputs[0]) _outputs[0][s] = output[0];
+				if (_outputs[1]) _outputs[1][s] = output[1];
+			}
+			m_controlNative += nativeSamples;
+			done += n;
+			m_controlPhase = (m_controlPhase + n) % m_controlInterval;
 		}
-		updateLedState(nativeSamples);
-		updateCspOutputRate();
 	}
 }

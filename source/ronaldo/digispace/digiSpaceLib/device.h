@@ -95,6 +95,13 @@ namespace digiSpaceLib
 		uint32_t m_meterFrames = 0;
 		uint8_t m_meterLeds = 0xff;
 
+		// The control logic (update, the meter, the analog path) runs at a fixed interval of host samples, counted
+		// from the first sample, not once per host block: the knob steps, the recalls and the settle times then land
+		// at the same sample whatever the host's block size, so an offline bounce, a 32-sample and a 4096-sample
+		// buffer all play the same (see processAudio).
+		uint32_t m_controlInterval = 48; // host samples, about 1 ms
+		uint32_t m_controlPhase = 0; // host samples since the last control step
+
 		// Holds the output back by the extra latency the plugin reports to the host. See processAudio.
 		synthLib::DelayLine<2> m_outputDelay;
 	};

@@ -349,6 +349,8 @@ namespace boss
 		synthLib::HostRateBridge<2> m_host32, m_host48;
 		synthLib::DelayLine<2, double> m_hostDryDelay;
 		float m_hostRate = 0;
+		size_t m_controlInterval = 48, m_controlPhase = 0; // host samples between control steps, and where in it we are
+		size_t m_controlNative = 0; // native samples run since the last control step
 		float m_samplerate {32000.0f};
 		// Firmware bytes change only on load. Plugin::process queries this every host block.
 		bool m_valid = false;

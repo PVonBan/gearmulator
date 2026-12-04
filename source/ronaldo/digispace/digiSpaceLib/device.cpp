@@ -111,6 +111,8 @@ namespace digiSpaceLib
 			return false;
 		m_samplerate = _samplerate;
 		m_board->setHostRate(uint32_t(std::lround(_samplerate)));
+		m_controlInterval = std::max<uint32_t>(1, uint32_t(std::lround(_samplerate / 1000.0f)));
+		m_controlPhase = 0;
 		return true;
 	}
 
@@ -129,34 +131,43 @@ namespace digiSpaceLib
 	void Device::processAudio(const synthLib::TAudioInputs& _inputs, const synthLib::TAudioOutputs& _outputs,
 							  const size_t _samples)
 	{
-		uint32_t frames;
-		{
-			std::lock_guard lock(m_mutex);
-			if (m_analogDirty)
-				applyAnalog();
-			frames = elapsedFrames();
-			update(frames);
-		}
 		// The plugin reports getExtraLatencySamples() of latency to the host. The board runs on the audio thread
 		// and has no buffer of its own to hold the output back, so without this the host would compensate for a
 		// delay that is not there and the output would land early (EMU-105). Zero unless configured.
 		m_outputDelay.setLength(getExtraLatencySamples());
 
 		const auto& cal = m_board->analogIo().calibration();
-		for (size_t i = 0; i < _samples; ++i)
+		size_t done = 0;
+		while (done < _samples)
 		{
-			const double left = _inputs[0] ? _inputs[0][i] : 0.0f;
-			const double right = _inputs[1] ? _inputs[1][i] : left;
-			const auto volts = m_board->processHostFrame(
-				{left * cal.inputVoltsPerFullScale, right * cal.inputVoltsPerFullScale});
-			decltype(m_outputDelay)::Frame out{float(volts[0] / cal.outputVoltsPerFullScale),
-											   float(volts[1] / cal.outputVoltsPerFullScale)};
-			m_outputDelay.process(out);
-			_outputs[0][i] = out[0];
-			_outputs[1][i] = out[1];
+			// A control step at the start of every interval, counted from the first sample: not once per host block.
+			// The firmware's recalls and knob steps are decisions taken at these points, and with one step per block
+			// a large buffer made them slow and a small one fast (the same patch played differently at 32 and 4096).
+			if (m_controlPhase == 0)
+			{
+				std::lock_guard lock(m_mutex);
+				if (m_analogDirty)
+					applyAnalog();
+				const uint32_t frames = elapsedFrames();
+				update(frames);
+				updateMeter(frames);
+			}
+			const size_t n = std::min<size_t>(_samples - done, m_controlInterval - m_controlPhase);
+			for (size_t i = done; i < done + n; ++i)
+			{
+				const double left = _inputs[0] ? _inputs[0][i] : 0.0f;
+				const double right = _inputs[1] ? _inputs[1][i] : left;
+				const auto volts = m_board->processHostFrame(
+					{left * cal.inputVoltsPerFullScale, right * cal.inputVoltsPerFullScale});
+				decltype(m_outputDelay)::Frame out{float(volts[0] / cal.outputVoltsPerFullScale),
+												   float(volts[1] / cal.outputVoltsPerFullScale)};
+				m_outputDelay.process(out);
+				_outputs[0][i] = out[0];
+				_outputs[1][i] = out[1];
+			}
+			done += n;
+			m_controlPhase = (m_controlPhase + uint32_t(n)) % m_controlInterval;
 		}
-		std::lock_guard lock(m_mutex);
-		updateMeter(frames);
 	}
 
 	// The meter approximates the six input LED thresholds from the panel spacing, with the top LED 3 dB below ADC clipping.

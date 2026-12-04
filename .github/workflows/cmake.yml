@@ -1,6 +1,6 @@
 name: CMake
 
-on: [push, pull_request]
+on: workflow_dispatch  # this branch only: the full matrix runs by hand, not on every push
 
 env:
   BUILD_TYPE: Release

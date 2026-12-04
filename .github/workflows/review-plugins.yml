@@ -1,0 +1,39 @@
+name: Review plug-ins (macOS)
+
+# Manual only: builds just OL-3S and DigiSpace on one macOS runner and uploads the zip,
+# so a branch can be tried in a DAW without the full 8-job build matrix of cmake.yml.
+on: workflow_dispatch
+
+env:
+  BUILD_TYPE: Release
+
+jobs:
+  build:
+    runs-on: macos-15
+    name: OL-3S and DigiSpace, macOS
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        submodules: "recursive"
+
+    - name: Configure
+      run: >
+        cmake -B ${{github.workspace}}/build -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}}
+        -Dgearmulator_SYNTH_OSIRUS=OFF -Dgearmulator_SYNTH_OSTIRUS=OFF -Dgearmulator_SYNTH_VAVRA=OFF
+        -Dgearmulator_SYNTH_XENIA=OFF -Dgearmulator_SYNTH_NODALRED2X=OFF -Dgearmulator_SYNTH_JE8086=OFF
+        -Dgearmulator_SYNTH_88EMU=OFF -Dgearmulator_SYNTH_SXX330=OFF -Dgearmulator_SYNTH_CANDYVERB=OFF
+        -Dgearmulator_SYNTH_JADE=OFF -Dgearmulator_SYNTH_OL3S=ON -Dgearmulator_SYNTH_DIGISPACE=ON
+
+    - name: Build
+      run: cmake --build ${{github.workspace}}/build --config ${{env.BUILD_TYPE}} --parallel 3
+
+    - name: Pack
+      working-directory: ${{github.workspace}}/build
+      run: cmake -P ${{github.workspace}}/scripts/pack.cmake
+
+    - name: Upload
+      uses: actions/upload-artifact@v4
+      with:
+        name: ol3s-digispace-macos
+        path: build/*.zip
+        retention-days: 7

@@ -1,4 +1,4 @@
-add_library(digiSpaceLib STATIC board.cpp board.h device.cpp device.h firmware.cpp firmware.h panelInput.h patch.cpp patch.h rom.cpp rom.h)
+add_library(digiSpaceLib STATIC board.cpp board.h device.cpp device.h firmware.cpp firmware.h panelInput.h patch.cpp patch.h rom.cpp rom.h unit.cpp unit.h)
 target_compile_features(digiSpaceLib PUBLIC cxx_std_20)
 # candyVerbLib supplies the converter/analog model; the boards share it.
 target_link_libraries(digiSpaceLib PUBLIC mcs96 mb87126_002 candyVerbLib baseLib synthLib)

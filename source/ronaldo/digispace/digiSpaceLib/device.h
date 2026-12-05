@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "patch.h"
+#include "unit.h"
 
 #include "synthLib/delayLine.h"
 #include "synthLib/device.h"
@@ -31,7 +32,7 @@ namespace digiSpaceLib
 		float getSamplerate() const override { return m_samplerate; }
 		bool followsHostSamplerate() const override { return true; }
 		bool setSamplerate(float _samplerate) override;
-		bool isValid() const override { return m_board != nullptr; }
+		bool isValid() const override { return m_units[0] != nullptr; }
 		bool getState(std::vector<uint8_t>& _state, synthLib::StateType _type) override;
 		bool setState(const std::vector<uint8_t>& _state, synthLib::StateType _type) override;
 		uint32_t getChannelCountIn() override { return 2; }
@@ -43,7 +44,8 @@ namespace digiSpaceLib
 		bool canResetOnTransport() const override { return true; }
 
 		// Tests and consoles only; the plugin talks MIDI.
-		Board& board() { return *m_board; }
+		Board& board() { return active().board(); }
+		bool crossingOver() const { return m_takingOver; }
 
 	protected:
 		void readMidiOut(std::vector<synthLib::SMidiEvent>& _midiOut) override;
@@ -57,39 +59,28 @@ namespace digiSpaceLib
 	private:
 		void receive(const synthLib::SysexBuffer& _sysex); // under m_mutex
 		void emit(const remote::Bytes& _sysex); // under m_mutex
-		void applyAnalog();
-		void update(uint32_t _frames);
+		void control(); // under m_mutex
 		void updateMeter(uint32_t _frames);
-		uint32_t elapsedFrames();
-		bool recallMode(unsigned _mode);
-		void clearMidiRing();
-		void positionKnob(size_t _knob, uint16_t _adc);
-		void setKnob(size_t _knob, uint16_t _adc);
+		Unit& active() { return *m_units[m_active]; }
+		Unit& standby() { return *m_units[m_active ^ 1]; }
 
 		std::unique_ptr<Rom> m_rom;
-		std::unique_ptr<Board> m_board;
-		std::unique_ptr<Firmware> m_firmware; // what is read from and written into the firmware's state
+		// Two RE-3s. One plays; a mode change is recalled on the other while the first keeps playing, and the output
+		// crosses over to it once it plays the new mode with every knob set. The real unit is silent for the 0.7 to
+		// 1.4 s of a recall (the DSP image upload, then the knobs), a gap in the music the plugin does not repeat.
+		// The resting unit is not run, so it costs nothing until a mode changes.
+		std::array<std::unique_ptr<Unit>, 2> m_units;
+		size_t m_active = 0;
+		bool m_takingOver = false; // the standby is recalling the patch's mode
+		uint32_t m_fade = 0, m_fadeLength = 0; // host samples into the crossover, its length; 0 = none running
+		uint32_t m_fadeDelay = 0; // host samples before the crossover starts (the new unit warming up)
+		double m_fadeWet = 1.0; // BALANCE at the crossover's start, 0..1: how its gains are shaped
 		float m_samplerate = 0;
-		uint64_t m_boardFrames = 0; // Board::audioFrames at the last elapsedFrames
 
 		std::mutex m_mutex;
 		Patch m_patch;
 		bool m_analogDirty = true;
 		std::vector<synthLib::SMidiEvent> m_midiOut;
-
-		// What the firmware has been given.
-		unsigned m_mode = 0;
-		std::array<int, KnobCount> m_knobs{}; // ADC readings, -1 = unknown
-		std::array<uint32_t, KnobCount> m_knobFrames{}; // since the knob was last armed
-		size_t m_nextKnob = 0; // the knobs take turns
-		size_t m_armedKnob = KnobCount; // armed and not yet handled to the end; KnobCount = none
-		bool m_knobTaken = false; // the scan took the armed knob
-		uint32_t m_takenFrames = 0;
-		bool m_modeRecalled = false; // the boot's panel settings are not a recall
-		bool m_secho3Prepared = false; // SECHO-1 recalled on the way to SECHO-3
-		bool m_recalling = false;
-		uint32_t m_recallFrames = 0, m_recallSettleFrames = 0; // since the program change, since it landed
-		bool m_midiRingDirty = false; // a program change is still in the firmware's MIDI ring
 
 		// Input level LEDs, sent to the editor when they change.
 		uint32_t m_meterFrames = 0;

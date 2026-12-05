@@ -9,6 +9,7 @@
 //   DS_SWEEP=1            every block, move one knob through its whole range (the knob changes with the block)
 //   DS_SILENT=<sec>       the input is silent from <sec> on, so what follows is the echo and reverb tail
 //   DS_TRANSPORT=<sec>    every <sec> seconds the host stops and starts again (reset on transport on)
+//   DS_STEADY=1           a steady input (sine and noise at a fixed level, no plucks): a gap in the output shows
 // The input is a fixed synthetic stereo programme (noise plucks and a sine, from a fixed PRNG), so a hash printed
 // here changes only when the output changes.
 #include <cmath>
@@ -124,6 +125,7 @@ int main(int _argc, char** _argv)
 				rateSwitchTo = uint32_t(to);
 		}
 		const bool sweep = getenv("DS_SWEEP") != nullptr;
+		const bool steady = getenv("DS_STEADY") != nullptr;
 		double modeAt = -1; int modeTo = 0;
 		if (const char* m = getenv("DS_MODE"))
 			sscanf(m, "%lf:%d", &modeAt, &modeTo);
@@ -132,6 +134,7 @@ int main(int _argc, char** _argv)
 		const double transportEvery = getenv("DS_TRANSPORT") ? atof(getenv("DS_TRANSPORT")) : 0.0;
 		if (transportEvery > 0)
 			device.setResetOnTransport(true);
+		bool crossing = false;
 		size_t blockIndex = 0, nextTransport = transportEvery > 0 ? size_t(transportEvery * rate) : size_t(-1);
 		bool playing = true;
 		uint32_t curRate = rate;
@@ -151,7 +154,7 @@ int main(int _argc, char** _argv)
 			{
 				const size_t t = pos + i;
 				const double tt = double(t % pluck) / rate;
-				const float env = float(std::exp(-tt / 0.05));
+				const float env = steady ? 0.5f : float(std::exp(-tt / 0.05));
 				const float tone = float(0.25 * std::sin(2.0 * 3.14159265358979 * 220.0 * double(t) / rate)) * env;
 				inL[i] = 0.4f * prng.next() * env + tone;
 				inR[i] = 0.4f * prng.next() * env + tone * 0.8f;
@@ -200,6 +203,11 @@ int main(int _argc, char** _argv)
 				nextTransport = playing ? pos + size_t(transportEvery * curRate) : pos + n;
 			}
 			device.process(ins, outs, n, midiIn, midiOut);
+			if (device.crossingOver() != crossing)
+			{
+				crossing = !crossing;
+				printf("t=%.3f %s\n", double(pos + n) / curRate, crossing ? "recalling on the standby unit" : "crossed over");
+			}
 			for (const auto& e : midiOut)
 				if (const auto msg = digiSpaceLib::remote::parse(e.sysex))
 					if (const auto* pp = std::get_if<digiSpaceLib::Patch>(&*msg))

@@ -9,6 +9,8 @@
 //   CV_SWEEP=1            every block, move one knob through its whole range (the knob changes with the block)
 //   CV_SILENT=<sec>       the input is silent from <sec> on, so what follows is the echo and reverb tail
 //   CV_TRANSPORT=<sec>    every <sec> seconds the host stops and starts again (reset on transport on)
+//   CV_STEADY=1           a steady input (sine and noise at a fixed level, no plucks): a gap in the output shows
+//   CV_MEMORY=<sec>:<n>   recall factory memory n after <sec> seconds, as the editor does (one patch message)
 // The input is a fixed synthetic stereo programme (noise plucks and a sine, from a fixed PRNG), so a hash printed
 // here changes only when the output changes.
 #include <cmath>
@@ -123,11 +125,16 @@ int main(int _argc, char** _argv)
 				rateSwitchTo = uint32_t(to);
 		}
 		const bool sweep = getenv("CV_SWEEP") != nullptr;
+		const bool steady = getenv("CV_STEADY") != nullptr;
+		double changeAt = -1; int changeTo = 0;
+		if (const char* c = getenv("CV_MEMORY"))
+			sscanf(c, "%lf:%d", &changeAt, &changeTo);
 		const double silentAt = getenv("CV_SILENT") ? atof(getenv("CV_SILENT")) : -1.0;
 
 		const double transportEvery = getenv("CV_TRANSPORT") ? atof(getenv("CV_TRANSPORT")) : 0.0;
 		if (transportEvery > 0)
 			device.setResetOnTransport(true);
+		bool crossing = false;
 		size_t blockIndex = 0, nextTransport = transportEvery > 0 ? size_t(transportEvery * rate) : size_t(-1);
 		bool playing = true;
 		uint32_t curRate = rate;
@@ -147,7 +154,7 @@ int main(int _argc, char** _argv)
 			{
 				const size_t t = pos + i;
 				const double tt = double(t % pluck) / rate;
-				const float env = float(std::exp(-tt / 0.05));
+				const float env = steady ? 0.5f : float(std::exp(-tt / 0.05));
 				const float tone = float(0.25 * std::sin(2.0 * 3.14159265358979 * 220.0 * double(t) / rate)) * env;
 				inL[i] = 0.4f * prng.next() * env + tone;
 				inR[i] = 0.4f * prng.next() * env + tone * 0.8f;
@@ -161,6 +168,19 @@ int main(int _argc, char** _argv)
 			outs[0] = outL.data(); outs[1] = outR.data();
 			midiOut.clear();
 			midiIn.clear();
+			if (changeAt >= 0 && pos >= size_t(changeAt * curRate))
+			{
+				if (const auto memory = rom.factoryMemory(size_t(changeTo)))
+				{
+					auto next = patch;
+					next.recall(*memory);
+					const auto sysex = candyVerbLib::remote::makePatch(next);
+					synthLib::SMidiEvent ev(synthLib::MidiEventSource::Host);
+					ev.sysex.assign(sysex.begin(), sysex.end());
+					midiIn.push_back(std::move(ev));
+				}
+				changeAt = -1;
+			}
 			if (rateSwitchTo && rateSwitchAt >= 0 && pos >= size_t(rateSwitchAt * curRate))
 			{
 				device.setSamplerate(float(rateSwitchTo));
@@ -193,6 +213,11 @@ int main(int _argc, char** _argv)
 				nextTransport = playing ? pos + size_t(transportEvery * curRate) : pos + n;
 			}
 			device.process(ins, outs, n, midiIn, midiOut);
+			if (device.crossingOver() != crossing)
+			{
+				crossing = !crossing;
+				printf("t=%.3f %s\n", double(pos + n) / curRate, crossing ? "recalling on the standby unit" : "crossed over");
+			}
 			++blockIndex;
 			for (size_t i = 0; i < n; ++i)
 			{

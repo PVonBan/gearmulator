@@ -96,6 +96,11 @@ namespace candyVerbLib
 		void receiveMidi(uint8_t _byte);
 		void receiveMidi(std::span<const uint8_t> _bytes);
 		size_t pendingMidiBytes() const { return m_midiInput.size(); }
+		// The firmware holds the output muted (port 1 bit 0 low) while it uploads a new program to the DSP.
+		bool muting() { return outputMuted(); }
+		// The wet leg at the last host frame, in volts before BALANCE. While the firmware loads a program it dies
+		// away, and stays silent for up to 0.9 s after the mute is lifted.
+		AnalogIo::Stereo wetVolts() const { return m_lastWet; }
 		void runStates(uint64_t _states);
 		// One host sample in volts at the rate set with setHostRate (32 kHz until then). The direct signal stays at
 		// that rate; the converter side runs at 256 kHz behind HostLink, which delays the output by its latency().
@@ -135,6 +140,7 @@ namespace candyVerbLib
 		AnalogIo m_analogIo;
 		HostLink m_hostLink;
 		std::pair<int16_t, int16_t> m_dacCodes{};
+		AnalogIo::Stereo m_lastWet{};
 		// Modulated algorithms extend the 640-clock frame by 0x10000 minus the timer count at 0xffe0–0xffe6.
 		static constexpr uint32_t FrameClocks = 640, TickClocks = FrameClocks / AnalogIo::Factor;
 		uint32_t m_frameClocks = FrameClocks, m_frameAccumulator = FrameClocks;

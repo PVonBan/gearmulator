@@ -8,6 +8,8 @@
 //   SX_SWEEP=1            every block, move one knob through its whole range (the knob changes with the block)
 //   SX_SILENT=<sec>       the input is silent from <sec> on, so what follows is the echo and reverb tail
 //   SX_TRANSPORT=<sec>    every <sec> seconds the host stops and starts again (reset on transport on)
+//   SX_STEADY=1           a steady input (sine and noise at a fixed level, no plucks): a gap in the output shows
+//   SX_PROGRAM=<sec>:<n>  a program change to n after <sec> seconds (the firmware recalls that patch)
 // The input is a fixed synthetic stereo programme (noise plucks and a sine, from a fixed PRNG), so a hash printed
 // here changes only when the output changes.
 #include <cmath>
@@ -102,6 +104,10 @@ int main(int _argc, char** _argv)
 				rateSwitchTo = uint32_t(to);
 		}
 		const bool sweep = getenv("SX_SWEEP") != nullptr;
+		const bool steady = getenv("SX_STEADY") != nullptr;
+		double changeAt = -1; int changeTo = 0;
+		if (const char* c = getenv("SX_PROGRAM"))
+			sscanf(c, "%lf:%d", &changeAt, &changeTo);
 		const double silentAt = getenv("SX_SILENT") ? atof(getenv("SX_SILENT")) : -1.0;
 
 		const double transportEvery = getenv("SX_TRANSPORT") ? atof(getenv("SX_TRANSPORT")) : 0.0;
@@ -126,7 +132,7 @@ int main(int _argc, char** _argv)
 			{
 				const size_t t = pos + i;
 				const double tt = double(t % pluck) / rate;
-				const float env = float(std::exp(-tt / 0.05));
+				const float env = steady ? 0.5f : float(std::exp(-tt / 0.05));
 				const float tone = float(0.25 * std::sin(2.0 * 3.14159265358979 * 220.0 * double(t) / rate)) * env;
 				inL[i] = 0.4f * prng.next() * env + tone;
 				inR[i] = 0.4f * prng.next() * env + tone * 0.8f;
@@ -140,6 +146,11 @@ int main(int _argc, char** _argv)
 			outs[0] = outL.data(); outs[1] = outR.data();
 			midiOut.clear();
 			midiIn.clear();
+			if (changeAt >= 0 && pos >= size_t(changeAt * curRate))
+			{
+				midiIn.emplace_back(synthLib::MidiEventSource::Host, 0xc0, uint8_t(changeTo), 0);
+				changeAt = -1;
+			}
 			if (rateSwitchTo && rateSwitchAt >= 0 && pos >= size_t(rateSwitchAt * curRate))
 			{
 				device.setSamplerate(float(rateSwitchTo));

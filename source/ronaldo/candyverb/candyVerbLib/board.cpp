@@ -294,6 +294,7 @@ namespace candyVerbLib
 												clockTick();
 												return m_analogIo.wetTick();
 											});
+		m_lastWet = wet;
 		return m_analogIo.hostOutput(m_hostLink.delayDry(head), wet, outputMuted(), false);
 	}
 	void Board::clockTick()

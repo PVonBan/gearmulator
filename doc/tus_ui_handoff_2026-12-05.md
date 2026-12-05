@@ -1,4 +1,4 @@
-# TUS interface work: hand-off (2026-12-05 4:00 AM ET)
+# TUS interface work: hand-off (2026-12-05 4:00 AM ET, updated 6:15 AM ET)
 
 Approved by the owner on 2026-12-05 at 3:56 AM ET: boards A to E on the DCI Design Hub, page
 "TUS plug-ins (DigiSpace, CandyVerb, OL-3S, Triplex)":
@@ -19,7 +19,7 @@ https://claude.ai/artifact/DgAtSXJwuqG5nyfSfmys7T#page-tus
   ten memories, dimmed knobs, body height 520.
 - `digiSpaceRender`: `DS_MODE=<seconds>:<mode>` sends a Mode change mid-run.
 
-## Approved, to build
+## Approved, to build (nothing of this list started on 2026-12-05 6:15 AM; the gap fix came first)
 
 1. **One bar at the top of all five** (DigiSpace, CandyVerb, OL-3S, Triplex R/D/X):
    - fold (Triplex and OL-3S only);
@@ -75,24 +75,59 @@ https://claude.ai/artifact/DgAtSXJwuqG5nyfSfmys7T#page-tus
    - OL-3S: the two arrows sit in the gap between the LCD frame and the VALUE knob.
 7. **A/B compare** on all five.
 
-## Open bug: DigiSpace mode buttons
+## DigiSpace mode buttons: answered, and the real problem fixed (6:15 AM ET, commit f1c1077)
 
-The owner reports that clicking a mode does nothing in the build installed from
-`review/2026-12-04`. The engine is fine: `DS_MODE` changes the output for modes 1, 2 and 4
-through the same SetParam path the plug-in uses. The skin and the `ElemButton` radio binding look
-correct on reading. The owner was asked:
+The owner's answer: the buttons work on the installed build (the lit label moves and the sound
+changes; the wheel is untested, no mouse). The real problem was an audible gap on every mode or
+preset change. Measured at BALANCE 100 (full wet) with a steady input (`DS_STEADY=1`): silent for
+0.7 s on a SECHO change and 1.4 s into RECHO, the firmware uploading the mode's DSP image and then
+taking the knobs.
 
-1. Does the lit label move to the clicked mode?
-2. Does the mouse wheel over the mode names change it?
-3. Does the sound change after about 0.5 s?
+**Fix (DigiSpace and CandyVerb):** each device runs two units. One plays; a mode change (DigiSpace) or
+a recalled memory / new algorithm (CandyVerb) goes to the other, which is fed the input from the
+start. Once it plays the new mode (DigiSpace: recalled and every knob taken; CandyVerb: the load's
+silence of the wet leg over and the signal back, or 1.5 s), it warms up 0.25 s and the output
+crosses over in 0.25 s (sin²/cos² for the dry part, sin/cos for the wet, shaped by BALANCE). All
+decided per sample, so block-size invariant. The resting unit is not run: steady CPU unchanged, a
+change costs a second unit for about 1 to 1.5 s, and a DigiSpace instance opens 0.25 s slower (two
+boots). The first recall after boot is still in place, so states load and sound as before.
+DigiSpace's control logic moved unchanged into `digiSpaceLib/unit.{h,cpp}`.
 
-Read their answer first, then fix it as part of the DigiSpace rework.
+**Checks:** DigiSpace matrix 420/420 identical to the build before the change; all 99 CandyVerb
+memories at 44.1 and 48 kHz identical; CandyVerb matrix (`cv_matrix.sh`): 0 failures in 348 runs, as before. All 20
+DigiSpace mode pairs and CandyVerb memory changes at full wet: no dropout, dips at most 3 dB (a
+program's own swell aside: CandyVerb memory 18 builds up over 1.3 s on the unit too), no click.
+
+**The other plug-ins, checked with a program change on a steady input** (`OL_PROGRAM`, `SX_PROGRAM`):
+- **OL-3S: a gap, not yet fixed.** The whole output (dry too) drops about 40 dB for 20 to 100 ms on
+  a patch change, then a 10 ms ramp. Same cure (a twin `ol3s` device, the patch to the standby, cross
+  over), but the OL-3S device (`ol3sLib/ol3s.cpp`, 1474 lines, live-edit and readback for the editor)
+  is a separate job. First item for the next chat.
+- **Triplex R:** a dip of about 5 dB for 0.3 s at 0.8 s after the change (no silence). D and X: under
+  2 dB. Look at R's wet leg once OL-3S is done; no gap to fix in D or X.
+
+To hear the fix: Actions › "Review plug-ins (macOS)" on `ui/2026-12-05` (it now also builds CandyVerb
+and Triplex R/D/X; artifact `tus-effects-macos`).
 
 ## Process
 
 - Mockups are approved, so no new boards are needed unless the build differs from them.
 - Build on the Mac with the manual workflow: Actions › "Review plug-ins (macOS)", branch
-  `ui/2026-12-05`. Add CandyVerb and the three Triplex synths to its configure flags. The owner
-  runs it, because the `gh` token in these sessions is invalid.
+  `ui/2026-12-05` (CandyVerb and Triplex R/D/X added 2026-12-05). The owner runs it, because the
+  `gh` token in these sessions is invalid.
+- ROMs: from the owner's `~/Documents/The Usual Suspects/<plug-in>/roms` (device bridge, Documents
+  folder), copied to `/home/claude/work/rom` (both RE-3 halves), `rom_cv` (DEP-5 ROM-A and ROM-B
+  together), `rom_ol`, `rom_r`, `rom_d`, `rom_x`. Never committed.
+- Linux build of the renderers: clang 18 rejects the DSP library's GCC flag
+  `-fconstexpr-loop-limit`; configure with a clang++ wrapper that swaps it for
+  `-fconstexpr-steps=100000000` (CXX=<wrapper>), JUCE plug-ins off, build dir `/home/claude/work/ds-clang`.
 - Keep the determinism matrix results the same as before (`scripts/review/*_matrix.sh`, which expect the ROMs under /home/claude/work/rom_*:
   0 failures in 348 / 306 / 894 runs). Interface changes must not change the sound.
+
+## Next chat, in order
+
+1. OL-3S patch-change gap (above), then the Triplex R dip.
+2. The interface, items 1 to 7 above. It needs the JUCE plug-ins configured (compile-check here, the
+   owner's Mac run to see it). Start from the shared bar (item 1) in `jucePluginData` so all five use
+   one template, then zoom (3, find the Triplex 1483 pt cause first), fold (2), the browser (4) and
+   quick list / Save (5), the ▲ ▼ arrows and `background.png` edits (6), A/B (7).

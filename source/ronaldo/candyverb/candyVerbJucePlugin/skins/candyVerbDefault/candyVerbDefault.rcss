@@ -8,7 +8,7 @@ body
 
 .panel
 {
-	position: absolute; left: 0dp; top: 0dp; width: 1000dp; height: 480dp;
+	position: absolute; left: 0dp; top: 40dp; width: 1000dp; height: 480dp;
 	background-color: #1b1c1e;
 	decorator: image(candyverb_bg.png fill);
 }
@@ -80,7 +80,7 @@ body
 {
 	position: absolute;
 	left: 819.5dp;
-	top: 43.48dp;
+	top: 83.48dp;
 	width: 150.8dp;
 	line-height: 15.6dp;
 	text-align: right;
@@ -246,46 +246,6 @@ body
 .tempo-note.dim { opacity: 0.35; }
 .tempo-label { position: absolute; width: 100dp; font-size: 11dp; text-align: center; color: #e9dca5; pointer-events: none; }
 
-/* Preset bar under the panel */
-.bar { position: absolute; left: 0dp; top: 480dp; width: 1000dp; height: 40dp; background-color: #131415; border-top: 1dp #2c2e31; }
-.bar > * { position: absolute; }
-
-.bname, .bvalue { top: 11dp; height: 18dp; line-height: 18dp; font-size: 13dp; white-space: nowrap; pointer-events: none; }
-.bname { left: 16dp; width: 150dp; text-align: right; color: #a2a6a9; }
-.bvalue { left: 172dp; width: 60dp; color: #8ff5d8; font-weight: bold; }
-
-.pname
-{
-	left: 284dp; top: 7dp; width: 280dp; height: 26dp; line-height: 26dp;
-	text-align: center; font-size: 13dp; white-space: nowrap; color: #8ff5d8;
-	background-color: #0e1a18; border: 1dp #2a3a37; border-radius: 3dp;
-	cursor: pointer;
-}
-.pname:hover { background-color: #13251f; }
-.pname.user { color: #e9dca5; }
-
-.bar button.pbtn
-{
-	top: 7dp; height: 26dp; padding: 0dp; line-height: 24dp; text-align: center;
-	font-size: 11dp; color: #c9cdd0;
-	background-color: #1f2124; border: 1dp #34373b; border-radius: 3dp; decorator: none;
-	cursor: pointer;
-}
-.bar button.pbtn:hover { background-color: #2a2d31; color: #8ff5d8; }
-.bar button.pbtn.arrow { width: 28dp; }
-.bar button.pbtn.arrow svg { width: 12dp; height: 14dp; margin: 5dp 7dp; pointer-events: none; }
-#presetSave { width: 56dp; }
-#presetDelete { width: 64dp; }
-.bar button.pbtn.armed { background-color: #5a1d1d; border-color: #8a2d2d; color: #ffffff; }
-
-/* Output trim and zoom, at the right end of the bar */
-.outlabel { left: 752dp; top: 11dp; width: 28dp; height: 18dp; line-height: 18dp; font-size: 11dp; color: #a2a6a9; pointer-events: none; }
-.outvalue
-{
-	left: 782dp; top: 7dp; width: 80dp; height: 26dp; line-height: 26dp;
-	text-align: center; font-size: 12dp; white-space: nowrap; color: #8ff5d8;
-	background-color: #0e1a18; border: 1dp #2a3a37; border-radius: 3dp;
-	cursor: pointer; drag: drag;
-}
-.outvalue:hover { background-color: #13251f; }
-.zoomvalue { left: 904dp; top: 11dp; width: 44dp; height: 18dp; line-height: 18dp; font-size: 12dp; text-align: center; color: #a2a6a9; pointer-events: none; }
+/* The shared preset bar at the top (presetBar.h). Its sizes are in em of this font size: about 14 px at the default
+   zoom, the same in all the TUS effects */
+.pbhost { position: absolute; left: 0dp; top: 0dp; width: 100%; height: 40dp; font-size: 14.8dp; }

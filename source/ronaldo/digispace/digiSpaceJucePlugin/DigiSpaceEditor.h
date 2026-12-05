@@ -4,7 +4,7 @@
 #include <memory>
 #include "jucePluginEditorLib/tempoSyncUi.h"
 
-#include "juce_events/juce_events.h"
+#include "jucePluginEditorLib/presetBar.h"
 
 #include "jucePluginEditorLib/led.h"
 #include "jucePluginEditorLib/pluginEditor.h"
@@ -16,11 +16,10 @@ namespace digiSpaceJucePlugin
 	class DigiSpaceProcessor;
 
 	// Knobs and the mode buttons bind to the parameters, and the knobs a mode fixes dim with data-class on
-	// Mode_value in the skin. The editor drives the input meter LEDs and the preset bar: previous / next, the
-	// list behind the name, Save and Delete for the user's own presets, an output trim (the framework's output gain, the
-	// same value as the slider in the settings) and zoom buttons. The value readout is the skin's
-	// FocusedParameterName / FocusedParameterValue, which the framework fills.
-	class DigiSpaceEditor final : public jucePluginEditorLib::Editor, private juce::Timer
+	// Mode_value in the skin. The editor drives the input meter LEDs and the shared preset bar at the top
+	// (jucePluginEditorLib/presetBar.h); the value readout in the bar is the framework's FocusedParameterName /
+	// FocusedParameterValue.
+	class DigiSpaceEditor final : public jucePluginEditorLib::Editor
 	{
 	public:
 		DigiSpaceEditor(jucePluginEditorLib::Processor& _processor, const jucePluginEditorLib::Skin& _skin);
@@ -28,32 +27,12 @@ namespace digiSpaceJucePlugin
 		void create() override;
 		bool supportsParameterTooltips() const override { return false; }
 		bool useCompactSettings() const override { return true; }
+		bool usePresetBar() const override { return true; }
 
 	private:
-		void createPresetBar();
-		void timerCallback() override;
-		void updatePresetBar();
-		void stepPreset(int _direction);
-		void openPresetList(Rml::Event& _event);
-		void savePreset();
-		void deletePreset();
-		float outputTrimDb() const;
-		void setOutputTrim(float _db);
-		void stepZoom(int _direction);
-		DigiSpaceProcessor& digiSpaceProcessor() const;
-
-		Rml::Element* m_presetName = nullptr;
-		Rml::Element* m_presetDelete = nullptr;
-		Rml::Element* m_outValue = nullptr;
-		Rml::Element* m_zoomValue = nullptr;
-		Rml::Vector2f m_trimDragStart;
-		float m_trimDragDb = 0.0f;
-		std::string m_shownName, m_shownOut, m_shownZoom;
-		bool m_shownDelete = false;
-		bool m_shownArmed = false;
-		int m_deleteArmedTicks = 0; // Delete asks twice: it counts down the seconds the second click is valid
-
 		std::unique_ptr<jucePluginEditorLib::TempoSyncUi> m_tempoUi;
 		std::array<std::unique_ptr<jucePluginEditorLib::Led>, 6> m_meterLeds;
+		std::unique_ptr<jucePluginEditorLib::PresetSource> m_presets;
+		std::unique_ptr<jucePluginEditorLib::PresetBar> m_presetBar;
 	};
 }

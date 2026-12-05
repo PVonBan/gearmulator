@@ -17,6 +17,19 @@ set(DATASOURCES
 	pm-add.png
 	pm-add-folder.png
 	pm-dot.png
+	tus_pb_fold.svg
+	tus_pb_unfold.svg
+	tus_pb_prev.svg
+	tus_pb_next.svg
+	tus_pb_caret.svg
+	tus_pb_star.svg
+	tus_pb_staron.svg
+	tus_pb_grid.svg
+	tus_pb_more.svg
+	tus_pb_minus.svg
+	tus_pb_plus.svg
+	tus_pb_up.svg
+	tus_pb_down.svg
 
 	Roboto-VariableFont_wdth_wght.ttf
 	Roboto-Italic-VariableFont_wdth_wght.ttf
@@ -29,6 +42,8 @@ set(RMLSOURCES
 	${CMAKE_CURRENT_SOURCE_DIR}/tus_juceskin.rcss
 	${CMAKE_CURRENT_SOURCE_DIR}/tus_patchmanager.rcss
 	${CMAKE_CURRENT_SOURCE_DIR}/tus_patchmanager.rml
+	${CMAKE_CURRENT_SOURCE_DIR}/tus_presetbar.rcss
+	${CMAKE_CURRENT_SOURCE_DIR}/tus_presetbar.rml
 	${CMAKE_CURRENT_SOURCE_DIR}/tus_settings.rml
 	${CMAKE_CURRENT_SOURCE_DIR}/tus_settings.rcss
 	${CMAKE_CURRENT_SOURCE_DIR}/tus_settings_compact.rml

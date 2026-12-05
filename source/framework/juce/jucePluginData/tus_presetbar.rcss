@@ -1,0 +1,71 @@
+/* The preset bar of the TUS effects (presetBar.h). Everything in em of the host's font size. */
+.pb
+{
+	display: flex; flex-direction: row; align-items: center;
+	width: 100%; height: 2.7em; padding: 0em 0.55em; box-sizing: border-box;
+	background-color: #18181a; border-bottom: 1px #000000;
+	font-family: Roboto; font-size: 1em; color: #e8e4dc;
+}
+.pb > * { margin-right: 0.43em; flex-shrink: 0; }
+
+.pb-ib
+{
+	display: block; width: 2.14em; height: 2em; box-sizing: border-box;
+	background-color: #26262a; border: 1px #3a3a3e; border-radius: 0.28em; decorator: none; cursor: pointer;
+}
+.pb-ib:hover, .pb-tb:hover, .pb-abb:hover { background-color: #33333a; }
+.pb-ib:active, .pb-tb:active { background-color: #3d3d44; }
+.pb-icon { display: block; width: 1.14em; height: 1.14em; margin: 0.36em auto 0em auto; pointer-events: none; }
+
+.pb-fold .pb-iconunfold { display: none; }
+.pb-fold.folded .pb-iconfold { display: none; }
+.pb-fold.folded .pb-iconunfold { display: block; }
+
+.pb-staron { display: none; }
+#pbFavourite.on .pb-staroff { display: none; }
+#pbFavourite.on .pb-staron { display: block; }
+
+.pb-sep { width: 1px; height: 1.43em; background-color: #3a3a3e; margin: 0em 0.5em 0em 0.07em; }
+
+.pb-name
+{
+	display: flex; flex-direction: row; align-items: center; flex-shrink: 1;
+	width: 18em; min-width: 12em; height: 2em; padding: 0em 0.7em; box-sizing: border-box;
+	background-color: #2f2619; border: 1px #5a4a2c; border-radius: 0.28em; cursor: pointer;
+	font-size: 1.2em; font-weight: bold; color: #f4c63a; white-space: nowrap; overflow: hidden;
+}
+.pb-name:hover { border-color: #8a7040; }
+.pb-name.user .pb-text { color: #ffd966; }
+.pb-num { margin-right: 0.55em; color: #c9a440; pointer-events: none; }
+.pb-text { flex: 1; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+.pb-mod { width: 0.7em; margin-left: 0.2em; pointer-events: none; }
+.pb-caret { width: 0.95em; height: 0.95em; margin-left: 0.4em; pointer-events: none; }
+.pb-name input.text { width: 100%; height: 1.5em; font-size: 1em; color: #f4c63a; background-color: #0f0f11; }
+
+.pb-ab { display: flex; flex-direction: row; border: 1px #3a3a3e; border-radius: 0.28em; overflow: hidden; }
+.pb-abb
+{
+	display: block; width: 2em; height: 1.86em; text-align: center; line-height: 1.86em;
+	background-color: #26262a; font-weight: bold; color: #cfcac1; decorator: none; cursor: pointer;
+}
+.pb-abb.on { background-color: #4a4a50; color: #ffffff; }
+
+.pb-space { flex: 1; flex-shrink: 1; overflow: hidden; white-space: nowrap; text-align: right; padding-right: 0.5em; }
+.pb-readname { color: #8f8a82; margin-right: 0.4em; }
+.pb-readvalue { color: #f4c63a; font-weight: bold; }
+
+.pb-tb
+{
+	display: block; height: 2em; padding: 0em 0.85em; box-sizing: border-box; line-height: 1.86em;
+	background-color: #26262a; border: 1px #3a3a3e; border-radius: 0.28em; decorator: none; cursor: pointer;
+	font-weight: bold; letter-spacing: 0.1em; color: #e8e4dc;
+}
+.pb-zoom { width: 3.2em; text-align: center; font-weight: bold; color: #cfcac1; cursor: pointer; }
+
+/* the quick list's section titles (juceRmlUi::Menu entries with these classes) */
+.pb-section { color: #a8a39a; font-weight: bold; letter-spacing: 0.12em; }
+.pb-empty { color: #8f8a82; font-style: italic; }
+
+/* ▲ ▼ beside a panel's display (board E): the skin places them, the editor wires them to PresetBar::step() */
+.pb-panelarrow { cursor: pointer; decorator: none; background-color: transparent; }
+.pb-panelarrow:hover { background-color: #ffffff20; }

@@ -341,14 +341,14 @@ void PluginEditorState::zoomGui(const int _steps) const
 	const auto scale = juce::roundToInt(m_processor.getConfig().getDoubleValue("scale", 100));
 	if (_steps > 0)
 	{
-		const auto it = std::upper_bound(g_guiScales.begin(), g_guiScales.end(), scale);
-		if (it != g_guiScales.end())
+		const auto it = std::upper_bound(m_guiScales.begin(), m_guiScales.end(), scale);
+		if (it != m_guiScales.end())
 			setGuiScale(*it);
 	}
 	else if (_steps < 0)
 	{
-		const auto it = std::lower_bound(g_guiScales.begin(), g_guiScales.end(), scale);
-		if (it != g_guiScales.begin())
+		const auto it = std::lower_bound(m_guiScales.begin(), m_guiScales.end(), scale);
+		if (it != m_guiScales.begin())
 			setGuiScale(*std::prev(it));
 	}
 }
@@ -430,7 +430,7 @@ void PluginEditorState::openMenu(const Rml::Event& _event)
 	juceRmlUi::Menu menu;
 
 	juceRmlUi::Menu scaleMenu;
-	for (const auto s : g_guiScales)
+	for (const auto s : m_guiScales)
 		scaleMenu.addEntry(std::to_string(s) + "%", scale == s, [this, s] { setGuiScale(s); });
 
 	menu.addSubMenu("GUI Scale", std::move(scaleMenu));

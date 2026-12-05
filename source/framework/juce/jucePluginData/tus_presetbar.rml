@@ -1,0 +1,27 @@
+<template name="presetbar">
+<head>
+	<link type="text/rcss" href="tus_presetbar.rcss"/>
+</head>
+<body>
+	<!-- The preset bar of the TUS effects, board A. Sizes are in em: the skin's presetBarHost sets the font size in
+	     its own dp, so the bar shows at the same size in every plug-in whatever its rootScale. See presetBar.h. -->
+	<div class="pb">
+		<button id="pbFold" class="pb-ib pb-fold" title="Fold: the front panel alone"><svg class="pb-icon pb-iconfold" src="tus_pb_fold.svg"/><svg class="pb-icon pb-iconunfold" src="tus_pb_unfold.svg"/></button>
+		<div id="pbFoldSep" class="pb-sep"></div>
+		<button id="pbPrev" class="pb-ib" title="Previous preset"><svg class="pb-icon" src="tus_pb_prev.svg"/></button>
+		<div id="pbName" class="pb-name" title="The quick list. The wheel steps through the presets"><span id="pbNumber" class="pb-num"></span><span id="pbNameText" class="pb-text"></span><span id="pbModified" class="pb-mod"></span><svg class="pb-caret" src="tus_pb_caret.svg"/></div>
+		<button id="pbNext" class="pb-ib" title="Next preset"><svg class="pb-icon" src="tus_pb_next.svg"/></button>
+		<button id="pbFavourite" class="pb-ib" title="Favourite"><svg class="pb-icon pb-staroff" src="tus_pb_star.svg"/><svg class="pb-icon pb-staron" src="tus_pb_staron.svg"/></button>
+		<button id="pbBrowse" class="pb-ib" title="All presets"><svg class="pb-icon" src="tus_pb_grid.svg"/></button>
+		<div class="pb-sep"></div>
+		<div class="pb-ab" title="Compare two settings: the other keeps its state"><button id="pbA" class="pb-abb">A</button><button id="pbB" class="pb-abb">B</button></div>
+		<div class="pb-space"><span id="FocusedParameterName" class="pb-readname"></span><span id="FocusedParameterValue" class="pb-readvalue"></span></div>
+		<button id="pbSave" class="pb-tb" title="Save the current settings as a preset of your own">SAVE</button>
+		<button id="pbMore" class="pb-ib" title="More"><svg class="pb-icon" src="tus_pb_more.svg"/></button>
+		<div class="pb-sep"></div>
+		<button id="pbZoomOut" class="pb-ib" title="Smaller"><svg class="pb-icon" src="tus_pb_minus.svg"/></button>
+		<div id="pbZoom" class="pb-zoom" title="Window size. Ctrl and the wheel zoom too, double-click for the default"></div>
+		<button id="pbZoomIn" class="pb-ib" title="Larger"><svg class="pb-icon" src="tus_pb_plus.svg"/></button>
+	</div>
+</body>
+</template>

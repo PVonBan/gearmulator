@@ -64,6 +64,16 @@ namespace jucePluginEditorLib
 
 		float getRootScale() const { return m_rootScale; }
 
+		// The GUI scales in percent that the context menu offers and Ctrl with the wheel steps through: g_guiScales
+		// unless the product sets its own (the TUS effects' preset bar zooms in 75..150 % steps)
+		const std::vector<int>& getGuiScales() const { return m_guiScales; }
+		void setGuiScales(std::vector<int> _scales) { if (!_scales.empty()) m_guiScales = std::move(_scales); }
+
+		// public for the preset bar's zoom buttons
+		void setGuiScale(int _scale) const;
+		// the next GUI scale up for _steps > 0, the next down for _steps < 0
+		void zoomGui(int _steps) const;
+
 		int getWidth() const;
 		int getHeight() const;
 
@@ -126,14 +136,10 @@ namespace jucePluginEditorLib
 	private:
 		void destroyEditor();
 
-		void setGuiScale(int _scale) const;
-
-		// the next GUI scale up for _steps > 0, the next down for _steps < 0
-		void zoomGui(int _steps) const;
-
 		std::unique_ptr<Editor> m_editor;
 		Skin m_currentSkin;
 		float m_rootScale = 1.0f;
+		std::vector<int> m_guiScales{g_guiScales.begin(), g_guiScales.end()};
 		std::vector<Skin> m_includedSkins;
 		std::string m_skinConfigSuffix;
 		std::vector<uint8_t> m_instanceConfig;

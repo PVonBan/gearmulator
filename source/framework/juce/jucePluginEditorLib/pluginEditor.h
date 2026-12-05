@@ -226,6 +226,8 @@ namespace jucePluginEditorLib
 		// The dense settings layout (tus_settings_compact.rml): the same pages, sized from the window instead of the
 		// skin, for editors too small for the default one.
 		virtual bool useCompactSettings() const { return false; }
+		// The skin has a presetBarHost for the shared preset bar (presetBar.h): its template is loaded with the skin
+		virtual bool usePresetBar() const { return false; }
 		bool settingsOpened() const { return m_settings != nullptr; }
 
 	protected:

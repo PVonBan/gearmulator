@@ -855,6 +855,8 @@ namespace jucePluginEditorLib
 
 		if (useCompactSettings())
 			config.additionalTemplateFiles.emplace_back("tus_settings_compact.rml");
+		if (usePresetBar())
+			config.additionalTemplateFiles.emplace_back("tus_presetbar.rml");
 
 		config.refreshRateLimitHz = m_processor.getConfig().getIntValue("refreshRateLimitHz", -1);
 

@@ -1,4 +1,4 @@
-# TUS interface work: hand-off (2026-12-05 4:00 AM ET, updated 6:15 AM and 8:05 AM ET)
+# TUS interface work: hand-off (2026-12-05 4:00 AM ET, updated 6:15 AM and 7:25 AM ET)
 
 Approved by the owner on 2026-12-05 at 3:56 AM ET: boards A to E on the DCI Design Hub, page
 "TUS plug-ins (DigiSpace, CandyVerb, OL-3S, Triplex)":
@@ -99,7 +99,7 @@ DigiSpace mode pairs and CandyVerb memory changes at full wet: no dropout, dips 
 program's own swell aside: CandyVerb memory 18 builds up over 1.3 s on the unit too), no click.
 
 **The other plug-ins, checked with a program change on a steady input** (`OL_PROGRAM`, `SX_PROGRAM`):
-- **OL-3S: fixed 2026-12-05 8:05 AM ET** (was: the whole output, dry too, down about 40 dB for 20 to 100 ms on a
+- **OL-3S: fixed 2026-12-05 7:25 AM ET** (was: the whole output, dry too, down about 40 dB for 20 to 100 ms on a
   patch change, then a 10 ms ramp). `ol3sLib/ol3sDevice.{h,cpp}`: `Ol3sDevice` is now two `Ol3s` units (it was
   `Ol3s` plus the factory reset). A program change, or a whole patch DT1 into the temporary buffer (the patch
   manager's load, also inside the controller's edit envelope), goes to the resting unit once 0.5 s has played. That
@@ -119,7 +119,7 @@ program's own swell aside: CandyVerb memory 18 builds up over 1.3 s on the unit 
   samples up to 10x full scale about 0.2 s after the switch (base build, no patch change: `OL_STEADY=1
   OL_RATE=2.4:44100 OL_BLOCK=333`, p0, peak 10.4; `OL_RATE=1.5:44100`, block 256, peak 6.7). The matrix misses it
   (pluck input, peak limit 4). Look at the converter/analog stage on `setSamplerate`.
-- **Triplex R, looked at 8:05 AM ET, left as it is:** the old patch keeps playing for about 0.8 s after the change,
+- **Triplex R, looked at 7:25 AM ET, left as it is:** the old patch keeps playing for about 0.8 s after the change,
   then the SRV-330's mute relay (bit 1 of the relay port, `sxxLib/device.cpp`) cuts the wet leg while the program
   loads, and the new reverb starts from an empty memory: a dip of 3 to 6 dB for about 0.3 s with the dry signal
   untouched and no click (largest steps after the change are the noise input's own). That is the unit's own

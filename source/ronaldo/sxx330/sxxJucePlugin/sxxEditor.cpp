@@ -170,17 +170,19 @@ namespace sxxJucePlugin
 		// firmware's menus are not offered
 		addButton("btBypass", sxxLib::ButtonType::SwitchTypeBypass);
 
-		// SAVE stores the current program in the patch manager, in a new or an existing user bank
+		// SAVE stores the current program as a preset of the user's, with the bar's Save dialog (board C)
 		addClick("btSave", [this](Rml::Event& _event)
 		{
-			// in a window of its own: folded, the editor is too short for the menu
-			juceRmlUi::Menu menu;
-			auto* bt = _event.GetCurrentElement();
-			if (auto* pm = getPatchManager(); bt && pm && pm->createSaveMenuEntries(menu, 0, "Program", 0))
-				menu.openPopupWindow(bt, bt->GetAbsoluteOffset(Rml::BoxArea::Border), bt->GetBox().GetSize(Rml::BoxArea::Border));
+			if (!m_presetUi)
+				return;
+			_event.StopPropagation();
+			m_presetUi->bar().openSaveDialog();
 		});
 
 		installProgramScroll();
+
+		// 100% = the new default size, 990 points wide (rootScale 0.565)
+		m_presetUi = std::make_unique<jucePluginEditorLib::PatchDbPresetUi>(*this, "button_2_browser", "lcd", 100);
 
 		m_onSettingsOpened.set(onSettingsOpened, [this] { unfoldForSettings(); });
 
@@ -321,6 +323,7 @@ namespace sxxJucePlugin
 
 	Editor::~Editor()
 	{
+		m_presetUi.reset();
 		stopTimer();
 	}
 

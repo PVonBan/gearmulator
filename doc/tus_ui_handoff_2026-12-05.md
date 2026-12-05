@@ -75,6 +75,56 @@ https://claude.ai/artifact/DgAtSXJwuqG5nyfSfmys7T#page-tus
    - OL-3S: the two arrows sit in the gap between the LCD frame and the VALUE knob.
 7. **A/B compare** on all five.
 
+## Interface items 1 to 7: built 2026-12-05 (compile- and link-checked on Linux, not yet seen running)
+
+All six VST3s (DigiSpace, CandyVerb, OL-3S, Triplex R/D/X) build and link with it. Nothing of it has been
+seen in a running editor yet: the owner's Mac run ("Review plug-ins (macOS)" on `ui/2026-12-05`) is the first
+look, and the layout will need a pass after it.
+
+Framework (`jucePluginEditorLib`, templates in `jucePluginData`):
+- `PresetBar` (`presetBar.*`, `tus_presetbar.rml/.rcss`, icons `tus_pb_*.svg`): board A. The skin has an empty
+  `presetBarHost`; the bar's sizes are in em of its font size, so it is the same size in every plug-in whatever
+  the skin's rootScale. Quick list (board C) is a popup with search, Recent, Favourites, Your presets, Open
+  browser and Save. Save is a dialog with name, tag chips (+ new), Save as new, Replace (user presets only).
+  The ⋯ menu: Save, Delete (twice), copy A to B, default size. Favourites, recent and the Save tags are kept in
+  the plug-in config by the preset's key (`presetFavourites`, `presetRecent`, `presetTags`), the same in all five.
+- `PresetSource` (`presetSource.h`): what the bar needs of a product's presets. `ProcessorPresetSource<P>`
+  (DigiSpace, CandyVerb: the processors' own user presets) and `PatchDbPresetSource` (OL-3S, Triplex: one
+  search per ROM bank and user bank of the PatchDB, a new preset goes to the first user bank, one is made if
+  there is none, and is renamed once stored).
+- `PresetBrowser` (`presetBrowser.*`, `tus_presetbrowser.rml/.rcss`): board B in the skin's `presetBrowserHost`
+  (the browser tab's page; it replaces the four-column patch manager view there, the patch manager itself is
+  untouched and still owned by the processor). Filters by algorithm (CustomA tag, else Category) and tags,
+  search, All / Favourites / User / Recent, sort by name / algorithm / bank (a third click: list order). Click or
+  up / down plays, double-click or Enter keeps, Esc goes back, F favourite. The bar's ◀ ▶ walk the filtered list.
+  Only these five use it (`Editor::usePresetBar()`); the other TUS synths do not get it.
+- `PatchDbPresetUi` (`patchDbPresetUi.h`): bar + browser + fold + panel arrows for OL-3S and Triplex in one.
+  Fold sets the body class `folded` and the instance skin variable `folded` (the one triplex.lua already used
+  for its tab-click fold); the bar's fold button follows the body either way.
+- Zoom: `PluginEditorState::setGuiScales()`; these five use 75/90/100/110/125/150. The window opens at a step,
+  never taller than 85% of the screen; a scale saved before (a corner-dragged size, Triplex R's 169%) is
+  replaced by the default once (`presetBarZoom` = 2 in the config). The compact settings page still shows the
+  framework's scale buttons (50..400).
+- A/B: the device state. `PatchDbPresetSource` restores it as MIDI (the state's sysex), so the OL-3S twin
+  takes it over without a gap; DigiSpace and CandyVerb use the device's setState.
+
+Per plug-in:
+- DigiSpace, CandyVerb: the old bottom bar is gone (and its OUT trim, which board A does not have; it stays in
+  the settings), the bar is on top; 100% is the new default size (rootScale 0.93 = 800 pt, 0.88 = 880 pt).
+- OL-3S: bar on top (body 1531 x 1110 dp), the unit below it in `.unit`; folded 392 dp (bar + panel to the tabs);
+  the browser in the BROWSER tab; ▲ ▼ between the LCD and the VALUE knob (`pbPanelUp/Down`), the wheel over the
+  LCD steps; WRITE opens the Save dialog.
+- Triplex R/D/X: rootScale 0.565 (990 pt at 100%); bar on top (67 dp), folded 401 dp; `background.png`: the black
+  display surround widened by 41 px at its right edge and the SAVE / BYPASS well moved right by 41 px (columns
+  1450-1612, rows 56-278; the new space filled with the surround's own black), SAVE and BYPASS at left 1539;
+  ▲ ▼ at left 1437 beside NAME and ALGO; SAVE opens the Save dialog; the browser in the BROWSER page.
+
+Known gaps:
+- OL-3S and Triplex: the bar's `*` never shows (the PatchDB cannot tell an edited sound from its preset);
+  Triplex's own `*` beside PROGRAM still does.
+- Save's tags live in the plug-in config, not in the PatchDB's tags (the browser shows both).
+- Item 7 needs a listen: A/B on the Triplex goes through its own patch load.
+
 ## DigiSpace mode buttons: answered, and the real problem fixed (6:15 AM ET, commit f1c1077)
 
 The owner's answer: the buttons work on the installed build (the lit label moves and the sound
@@ -149,7 +199,8 @@ and Triplex R/D/X; artifact `tus-effects-macos`).
 
 ## Next chat, in order
 
-1. The interface, items 1 to 7 above (the OL-3S gap is fixed and the Triplex R dip and size answered, see above). It needs the JUCE plug-ins configured (compile-check here, the
+1. The owner's Mac run of `ui/2026-12-05`, then a layout pass on what it shows (items 1 to 7 are built, see
+   "Interface items 1 to 7"). It needs the JUCE plug-ins configured (compile-check here, the
    owner's Mac run to see it). Start from the shared bar (item 1) in `jucePluginData` so all five use
    one template, then zoom (3; the Triplex 1483 pt cause is a saved zoom, see above), fold (2), the browser (4) and
    quick list / Save (5), the ▲ ▼ arrows and `background.png` edits (6), A/B (7).

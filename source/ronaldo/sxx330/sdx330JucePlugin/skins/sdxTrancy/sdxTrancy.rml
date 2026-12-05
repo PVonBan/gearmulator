@@ -9,7 +9,11 @@
 		<script src="triplex.lua"></script>
 	</head>
 
-	<body onload="triplexInit()" debugger="0" id="Root" rootScale="0.5">
+	<body onload="triplexInit()" debugger="0" id="Root" rootScale="0.565">
+
+		<!-- The shared preset bar (jucePluginData/tus_presetbar.rml), filled by the editor; the unit below it -->
+		<div id="presetBarHost" class="pbhost"></div>
+		<div class="unit">
 		<img class="background" src="background.png"/>
 
 		<div style="width: 100%; height: 100%; display: flex;" data-model="partCurrent">
@@ -59,10 +63,15 @@
 			<!-- ALGO, in a window of its own: folded, the editor is too short for the list -->
 			<combo param="AlgorithmNumber" id="AlgorithmNumber" class="jucePos comboxtext3" popup="window" style="left: 1106dp; top: 200dp; width: 334dp; height: 48dp; line-height: 45dp;"></combo>
 
+			<!-- Previous / next preset beside the NAME display (board E), in the space the wider display surround of
+			     background.png makes: the same list as the bar's arrows. Holding one repeats, the wheel over the LCD steps -->
+			<button id="pbPanelUp" class="abs pb-panelarrow txArrow" title="Previous preset" style="left: 1437dp; top: 141dp;"><svg src="tus_pb_up.svg"/></button>
+			<button id="pbPanelDown" class="abs pb-panelarrow txArrow" title="Next preset" style="left: 1437dp; top: 191dp;"><svg src="tus_pb_down.svg"/></button>
+
 			<!-- SAVE into the browser, and BYPASS, the one key of the unit's own panel that is left, in the well the
 			     art has for them -->
-			<button class="abs btSave" style="left: 1498dp; top: 86dp;" id="btSave"/>
-			<button class="abs btBypass" style="left: 1498dp; top: 168dp;" id="btBypass"/>
+			<button class="abs btSave" style="left: 1539dp; top: 86dp;" id="btSave"/>
+			<button class="abs btBypass" style="left: 1539dp; top: 168dp;" id="btBypass"/>
 
 			<!-- The page tabs. The one that is open folds the editor to the rack strip, triplex.lua -->
 			<button id="button_1_param" class="jucePos juceButton button_param" isToggle="1" tabbutton="0" tabgroup="pages" onmousedown="pageTabDown('page_1_param')" onclick="pageTabClick()" style="left: 128dp; top: 283dp; width: 230dp; height: 44.5dp;"/>
@@ -2314,7 +2323,7 @@
 
 			<div id="page_2_browser" class="jucePos" tabgroup="pages" tabpage="1" style="left: 131dp; top: 340dp; width: 1480dp; height: 720dp;">
 				<div id="container-patchmanager" class="jucePos" style="left: 3dp; top: 10dp; width: 1475dp; height: 680dp;">
-					<template src="patchmanager"/>
+					<div id="presetBrowserHost" class="pbrowserhost"></div>
 				</div>
 			</div>
 
@@ -2336,6 +2345,7 @@
 					<div class="bottomLabel">OPEN SOURCE PROJECT</div>
 				</div>
 			</div>
+		</div>
 		</div>
 	</body>
 </rml>

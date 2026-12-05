@@ -4,7 +4,7 @@ body
 	left: 0dp; 
 	top: 0dp; 
 	width: 1753dp; 
-	height: 1094dp;
+	height: 1161dp;
 	decorator: vertical-gradient( #555 #333 );
 }
 
@@ -459,3 +459,13 @@ scrollbarvertical sliderbar
 .btTabCtrlAssign        { decorator: image(tab_ctrl_assign_off fill); }
 .btTabCtrlAssign:hover,
 .btTabCtrlAssign:checked{ decorator: image(tab_ctrl_assign_on  fill); }
+
+/* The shared preset bar on top (presetBar.h), its sizes in em of this font size: about 14 px at the default zoom
+   (rootScale 0.565, 990 points wide). Below it the unit, as before. */
+.pbhost { position: absolute; left: 0dp; top: 0dp; width: 1753dp; height: 67dp; font-size: 24.8dp; }
+.unit { position: absolute; left: 0dp; top: 67dp; width: 1753dp; height: 1094dp; overflow: hidden; }
+.pbrowserhost { width: 100%; height: 100%; font-size: 24.8dp; }
+/* the panel's previous / next beside the NAME display (board E), in the colours of its keys */
+.txArrow { width: 52dp; height: 44dp; border: 1dp #111111; border-radius: 4dp; decorator: vertical-gradient(#4a4a4e #2c2c30); }
+.txArrow:hover { decorator: vertical-gradient(#5a5a5e #3a3a3e); }
+.txArrow svg { width: 26dp; height: 26dp; margin: 8dp 12dp; pointer-events: none; }

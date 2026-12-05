@@ -44,6 +44,8 @@ set(RMLSOURCES
 	${CMAKE_CURRENT_SOURCE_DIR}/tus_patchmanager.rml
 	${CMAKE_CURRENT_SOURCE_DIR}/tus_presetbar.rcss
 	${CMAKE_CURRENT_SOURCE_DIR}/tus_presetbar.rml
+	${CMAKE_CURRENT_SOURCE_DIR}/tus_presetbrowser.rcss
+	${CMAKE_CURRENT_SOURCE_DIR}/tus_presetbrowser.rml
 	${CMAKE_CURRENT_SOURCE_DIR}/tus_settings.rml
 	${CMAKE_CURRENT_SOURCE_DIR}/tus_settings.rcss
 	${CMAKE_CURRENT_SOURCE_DIR}/tus_settings_compact.rml

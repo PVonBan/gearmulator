@@ -17,6 +17,9 @@
 #include "juce_gui_basics/juce_gui_basics.h"
 
 #include "RmlUi/Core/Element.h"
+#include "RmlUi/Core/ElementDocument.h"
+#include "RmlUi/Core/ComputedValues.h"
+#include "RmlUi/Core/Input.h"
 #include "RmlUi/Core/Elements/ElementFormControlInput.h"
 #include "RmlUi/Core/StringUtilities.h"
 
@@ -70,6 +73,9 @@ namespace jucePluginEditorLib
 
 	PresetBar::~PresetBar()
 	{
+		*m_alive = false;
+		closePopups();
+		m_repeat.stop();
 		stopTimer();
 	}
 
@@ -213,6 +219,11 @@ namespace jucePluginEditorLib
 
 		const auto current = m_source.getCurrent();
 		const auto info = current ? m_source.getInfo(*current) : PresetSource::Info{};
+		if (current && !m_pendingTags.first.empty() && info.user && info.name == m_pendingTags.first)
+		{
+			setTags(info.key, m_pendingTags.second);
+			m_pendingTags = {};
+		}
 		if (current && info.key != m_lastKey)
 		{
 			m_lastKey = info.key;
@@ -223,6 +234,21 @@ namespace jucePluginEditorLib
 		setText(m_nameText, current ? info.name : std::string("(not a preset)"), m_shownName);
 		if (m_name)
 			m_name->SetClass("user", info.user);
+
+		// a skin may fold on its own (Triplex: a click on the open page tab): the button follows the body
+		if (m_options.onFold)
+		{
+			if (const auto* root = m_editor.getRmlRootElement())
+			{
+				const bool folded = root->IsClassSet("folded");
+				if (folded != m_options.folded)
+				{
+					m_options.folded = folded;
+					if (m_fold)
+						m_fold->SetClass("folded", folded);
+				}
+			}
+		}
 
 		const int modified = current && m_source.isModified() ? 1 : 0;
 		if (m_modified && modified != m_shownModified)
@@ -338,6 +364,54 @@ namespace jucePluginEditorLib
 		config.saveIfNeeded();
 	}
 
+	void PresetBar::Repeat::start(const int _direction)
+	{
+		m_direction = _direction;
+		m_bar.step(_direction);
+		startTimer(450); // the first repeat after a pause, then faster
+	}
+
+	void PresetBar::Repeat::timerCallback()
+	{
+		if (!m_direction)
+		{
+			stopTimer();
+			return;
+		}
+		m_bar.step(m_direction);
+		startTimer(140);
+	}
+
+	void PresetBar::addStepButton(Rml::Element* _button, const int _direction)
+	{
+		if (!_button)
+			return;
+		using juceRmlUi::EventListener;
+		EventListener::Add(_button, Rml::EventId::Mousedown, [this, _direction](Rml::Event& _event)
+		{
+			if (juceRmlUi::helper::isContextMenu(_event))
+				return;
+			_event.StopPropagation();
+			m_repeat.start(_direction);
+		});
+		EventListener::Add(_button, Rml::EventId::Mouseup, [this](Rml::Event&) { m_repeat.stop(); });
+		EventListener::Add(_button, Rml::EventId::Mouseout, [this](Rml::Event&) { m_repeat.stop(); });
+	}
+
+	void PresetBar::addWheelStep(Rml::Element* _element)
+	{
+		if (!_element)
+			return;
+		juceRmlUi::EventListener::Add(_element, Rml::EventId::Mousescroll, [this](Rml::Event& _event)
+		{
+			const auto wheel = juceRmlUi::helper::getMouseWheelDelta(_event);
+			if (wheel.y == 0.0f)
+				return;
+			_event.StopPropagation();
+			step(wheel.y > 0.0f ? 1 : -1);
+		});
+	}
+
 	void PresetBar::setFolded(const bool _folded)
 	{
 		if (!m_options.onFold || _folded == m_options.folded)
@@ -348,16 +422,195 @@ namespace jucePluginEditorLib
 		m_options.onFold(_folded);
 	}
 
+	Rml::Element* PresetBar::createPopup(const std::string& _class)
+	{
+		auto* doc = m_root ? m_root->GetOwnerDocument() : nullptr;
+		if (!doc)
+			return nullptr;
+		auto e = doc->CreateElement("div");
+		e->SetClassNames(_class);
+		auto* popup = doc->AppendChild(std::move(e));
+		setPopupFont(popup);
+		return popup;
+	}
+
+	void PresetBar::setPopupFont(Rml::Element* _popup) const
+	{
+		// the bar's own size, which the skin chose: the popups sit in the document, outside the bar
+		if (_popup && m_root)
+			_popup->SetProperty("font-size", std::to_string(m_root->GetComputedValues().font_size()) + "px");
+	}
+
+	void PresetBar::closePopups()
+	{
+		m_quickItems.clear();
+		m_quickHighlight = -1;
+		for (auto** e : {&m_quick, &m_saveBox, &m_saveShade})
+		{
+			if (*e && (*e)->GetParentNode())
+				(*e)->GetParentNode()->RemoveChild(*e);
+			*e = nullptr;
+		}
+		m_quickList = nullptr;
+		m_saveTagBox = nullptr;
+	}
+
 	void PresetBar::openQuickList(Rml::Event& _event)
 	{
-		// Recent, favourites, the user's own, then the browser and Save (board C). The search field comes with the
-		// quick list's own popup.
+		_event.StopPropagation();
+		if (m_quick)
+		{
+			closePopups();
+			return;
+		}
+		closePopups();
+		m_quick = createPopup("pbq");
+		if (!m_quick || !m_name)
+			return;
+
+		// under the preset name
+		const auto pos = m_name->GetAbsoluteOffset(Rml::BoxArea::Border);
+		m_quick->SetProperty("left", std::to_string(pos.x) + "px");
+		m_quick->SetProperty("top", std::to_string(pos.y + m_name->GetBox().GetSize(Rml::BoxArea::Border).y + 2.0f) + "px");
+
+		auto* doc = m_quick->GetOwnerDocument();
+		auto input = doc->CreateElement("input");
+		input->SetAttribute("type", "text");
+		input->SetClassNames("pbq-search");
+		auto* search = m_quick->AppendChild(std::move(input));
+
+		auto list = doc->CreateElement("div");
+		list->SetClassNames("pbq-list");
+		m_quickList = m_quick->AppendChild(std::move(list));
+
+		auto foot = doc->CreateElement("div");
+		foot->SetClassNames("pbq-foot");
+		auto* footer = m_quick->AppendChild(std::move(foot));
+		const auto addButton = [&](const std::string& _text, std::function<void()> _action)
+		{
+			auto b = doc->CreateElement("div");
+			b->SetClassNames("pbr-btn");
+			b->SetInnerRML(Rml::StringUtilities::EncodeRml(_text));
+			juceRmlUi::EventListener::AddClick(footer->AppendChild(std::move(b)), std::move(_action));
+		};
+		addButton(m_options.onBrowse ? "Open browser" : "All presets", [this]
+		{
+			closePopups();
+			if (m_options.onBrowse)
+				m_options.onBrowse();
+		});
+		if (m_source.canSave())
+			addButton("Save...", [this] { closePopups(); openSaveDialog(); });
+
+		using juceRmlUi::EventListener;
+		EventListener::Add(search, Rml::EventId::Change, [this, search](Rml::Event&)
+		{
+			if (auto* in = dynamic_cast<Rml::ElementFormControlInput*>(search))
+				fillQuickList(in->GetValue());
+		});
+		EventListener::Add(search, Rml::EventId::Keydown, [this](Rml::Event& _e)
+		{
+			const auto key = juceRmlUi::helper::getKeyIdentifier(_e);
+			if (key == Rml::Input::KI_ESCAPE)
+				closePopups();
+			else if ((key == Rml::Input::KI_DOWN || key == Rml::Input::KI_UP) && !m_quickItems.empty())
+			{
+				if (m_quickHighlight >= 0)
+					m_quickItems[static_cast<size_t>(m_quickHighlight)].first->SetClass("hl", false);
+				const auto n = static_cast<int>(m_quickItems.size());
+				m_quickHighlight = ((m_quickHighlight + (key == Rml::Input::KI_DOWN ? 1 : -1)) % n + n) % n;
+				auto* item = m_quickItems[static_cast<size_t>(m_quickHighlight)].first;
+				item->SetClass("hl", true);
+				item->ScrollIntoView(false);
+			}
+			else if (key == Rml::Input::KI_RETURN && !m_quickItems.empty())
+				selectFromPopup(m_quickItems[static_cast<size_t>(std::max(0, m_quickHighlight))].second);
+			else
+				return;
+			_e.StopPropagation();
+		});
+
+		// a click anywhere else closes it
+		EventListener::Add(doc, Rml::EventId::Mousedown, [this](Rml::Event& _e)
+		{
+			if (!m_quick)
+				return;
+			for (auto* e = _e.GetTargetElement(); e; e = e->GetParentNode())
+				if (e == m_quick || e == m_name)
+					return;
+			closePopups();
+		});
+
+		fillQuickList({});
+		search->Focus();
+	}
+
+	void PresetBar::selectFromPopup(const size_t _index)
+	{
+		closePopups();
+		m_source.select(_index);
+		refresh();
+	}
+
+	void PresetBar::fillQuickList(const std::string& _search)
+	{
+		if (!m_quickList)
+			return;
+		while (m_quickList->GetNumChildren() > 0)
+			m_quickList->RemoveChild(m_quickList->GetChild(0));
+		m_quickItems.clear();
+		m_quickHighlight = -1;
+
 		const auto count = m_source.getCount();
 		const auto current = m_source.getCurrent();
-
 		std::vector<PresetSource::Info> infos(count);
 		for (size_t i = 0; i < count; ++i)
 			infos[i] = m_source.getInfo(i);
+
+		auto* doc = m_quickList->GetOwnerDocument();
+		const auto add = [&](const std::string& _class, const std::string& _text) -> Rml::Element*
+		{
+			auto e = doc->CreateElement("div");
+			e->SetClassNames(_class);
+			if (!_text.empty())
+				e->SetInnerRML(Rml::StringUtilities::EncodeRml(_text));
+			return m_quickList->AppendChild(std::move(e));
+		};
+		const auto addPreset = [&](const size_t _i)
+		{
+			auto* item = add(current && *current == _i ? "pbq-item cur" : "pbq-item", {});
+			const auto& info = infos[_i];
+			auto n = doc->CreateElement("span");
+			n->SetClassNames("pbq-name");
+			n->SetInnerRML(Rml::StringUtilities::EncodeRml(info.number.empty() ? info.name : info.number + "  " + info.name));
+			item->AppendChild(std::move(n));
+			auto c = doc->CreateElement("span");
+			c->SetClassNames("pbq-cat");
+			c->SetInnerRML(Rml::StringUtilities::EncodeRml(current && *current == _i ? std::string("loaded") : info.category));
+			item->AppendChild(std::move(c));
+			juceRmlUi::EventListener::AddClick(item, [this, _i] { selectFromPopup(_i); });
+			m_quickItems.emplace_back(item, _i);
+		};
+
+		std::string needle = _search;
+		std::transform(needle.begin(), needle.end(), needle.begin(), [](const unsigned char _c) { return static_cast<char>(std::tolower(_c)); });
+		if (!needle.empty())
+		{
+			size_t shown = 0;
+			for (size_t i = 0; i < count && shown < 60; ++i)
+			{
+				auto name = infos[i].name;
+				std::transform(name.begin(), name.end(), name.begin(), [](const unsigned char _c) { return static_cast<char>(std::tolower(_c)); });
+				if (name.find(needle) == std::string::npos)
+					continue;
+				addPreset(i);
+				++shown;
+			}
+			if (!shown)
+				add("pbq-empty", "Nothing matches");
+			return;
+		}
+
 		const auto indexOf = [&infos](const std::string& _key) -> std::optional<size_t>
 		{
 			for (size_t i = 0; i < infos.size(); ++i)
@@ -365,26 +618,14 @@ namespace jucePluginEditorLib
 					return i;
 			return {};
 		};
-
-		juceRmlUi::Menu menu;
-		const auto addPreset = [&](const size_t _i)
+		const auto section = [&](const std::string& _title, const std::vector<size_t>& _items, const std::string& _empty)
 		{
-			auto label = infos[_i].number.empty() ? infos[_i].name : infos[_i].number + "  " + infos[_i].name;
-			menu.addEntry(label, current && *current == _i, [this, _i]
-			{
-				m_source.select(_i);
-				refresh();
-			});
-		};
-		const auto addSection = [&](const std::string& _title, const std::vector<size_t>& _items, const std::string& _empty)
-		{
-			menu.addEntry(_title, false, false, {}, "pb-section");
+			add("pbq-sec", _title);
 			if (_items.empty())
-				menu.addEntry(_empty, false, false, {}, "pb-empty");
+				add("pbq-empty", _empty);
 			for (const auto i : _items)
 				addPreset(i);
 		};
-
 		std::vector<size_t> recent, favourites, user;
 		for (const auto& key : getRecentKeys())
 			if (const auto i = indexOf(key))
@@ -395,28 +636,212 @@ namespace jucePluginEditorLib
 		for (size_t i = 0; i < count; ++i)
 			if (infos[i].user)
 				user.push_back(i);
+		section("RECENT", recent, "Nothing loaded yet");
+		section("FAVOURITES", favourites, "Star a preset and it shows here.");
+		section("YOUR PRESETS", user, "None yet. Save makes one.");
+	}
 
-		addSection("RECENT", recent, "Nothing loaded yet");
-		addSection("FAVOURITES", favourites, "Star a preset and it shows here");
-		addSection("YOUR PRESETS", user, "None yet. Save makes one");
-		menu.addSeparator();
-		if (m_options.onBrowse)
-			menu.addEntry("Open browser", [this] { m_options.onBrowse(); });
-		else
+	std::vector<std::string> PresetBar::getTags(const PresetSource::Info& _info) const
+	{
+		std::vector<std::string> tags = _info.tags;
+		for (const auto& line : readList("presetTags"))
 		{
-			auto full = std::make_shared<juceRmlUi::Menu>();
-			for (size_t i = 0; i < count; ++i)
-			{
-				auto label = infos[i].number.empty() ? infos[i].name : infos[i].number + "  " + infos[i].name;
-				full->addEntry(label, current && *current == i, [this, i] { m_source.select(i); refresh(); });
-			}
-			menu.addSubMenu("All presets", full);
+			const auto tab = line.find('\t');
+			if (tab == std::string::npos || line.substr(0, tab) != _info.key)
+				continue;
+			juce::StringArray list;
+			list.addTokens(line.substr(tab + 1), ",", "");
+			for (const auto& t : list)
+				if (t.isNotEmpty() && std::find(tags.begin(), tags.end(), t.toStdString()) == tags.end())
+					tags.push_back(t.toStdString());
 		}
-		if (m_source.canSave())
-			menu.addEntry("Save...", [this] { save(); });
+		return tags;
+	}
 
-		_event.StopPropagation();
-		menu.runModal(_event);
+	void PresetBar::setTags(const std::string& _key, const std::vector<std::string>& _tags)
+	{
+		auto lines = readList("presetTags");
+		lines.erase(std::remove_if(lines.begin(), lines.end(), [&](const std::string& _l)
+		{
+			return _l.substr(0, _l.find('\t')) == _key;
+		}), lines.end());
+		if (!_tags.empty())
+		{
+			juce::StringArray list;
+			for (const auto& t : _tags)
+				list.add(t);
+			lines.push_back(_key + "\t" + list.joinIntoString(",").toStdString());
+		}
+		writeList("presetTags", lines);
+	}
+
+	std::vector<std::string> PresetBar::getAllTags() const
+	{
+		std::vector<std::string> all;
+		const auto addTag = [&all](const std::string& _t)
+		{
+			if (!_t.empty() && std::find(all.begin(), all.end(), _t) == all.end())
+				all.push_back(_t);
+		};
+		for (const auto& line : readList("presetTags"))
+		{
+			const auto tab = line.find('\t');
+			if (tab == std::string::npos)
+				continue;
+			juce::StringArray list;
+			list.addTokens(line.substr(tab + 1), ",", "");
+			for (const auto& t : list)
+				addTag(t.toStdString());
+		}
+		const auto count = m_source.getCount();
+		for (size_t i = 0; i < count; ++i)
+			for (const auto& t : m_source.getInfo(i).tags)
+				addTag(t);
+		for (const auto* t : {"vocals", "drums", "guitar", "bright", "dark", "short", "long"})
+			addTag(t);
+		return all;
+	}
+
+	void PresetBar::buildSaveTags()
+	{
+		auto* tagBox = m_saveTagBox;
+		if (!tagBox)
+			return;
+		auto* doc = tagBox->GetOwnerDocument();
+		while (tagBox->GetNumChildren() > 0)
+			tagBox->RemoveChild(tagBox->GetChild(0));
+		auto all = getAllTags();
+		for (const auto& t : m_saveTags)
+			if (std::find(all.begin(), all.end(), t) == all.end())
+				all.push_back(t);
+		for (const auto& t : all)
+		{
+			auto e = doc->CreateElement("div");
+			const bool on = std::find(m_saveTags.begin(), m_saveTags.end(), t) != m_saveTags.end();
+			e->SetClassNames(on ? "pbs-tag on" : "pbs-tag");
+			e->SetInnerRML(Rml::StringUtilities::EncodeRml(t));
+			auto* chip = tagBox->AppendChild(std::move(e));
+			juceRmlUi::EventListener::AddClick(chip, [this, t, chip]
+			{
+				const auto it = std::find(m_saveTags.begin(), m_saveTags.end(), t);
+				const bool add = it == m_saveTags.end();
+				if (add)
+					m_saveTags.push_back(t);
+				else
+					m_saveTags.erase(it);
+				chip->SetClass("on", add);
+			});
+		}
+		auto in = doc->CreateElement("input");
+		in->SetClassNames("pbs-newtag");
+		in->SetAttribute("type", "text");
+		in->SetAttribute("maxlength", 20);
+		auto* newTag = tagBox->AppendChild(std::move(in));
+		juceRmlUi::EventListener::Add(newTag, Rml::EventId::Keydown, [this, newTag](Rml::Event& _e)
+		{
+			if (juceRmlUi::helper::getKeyIdentifier(_e) != Rml::Input::KI_RETURN)
+				return;
+			_e.StopPropagation();
+			auto* field = dynamic_cast<Rml::ElementFormControlInput*>(newTag);
+			const auto text = field ? juce::String(field->GetValue()).trim().toLowerCase().toStdString() : std::string();
+			if (!text.empty() && std::find(m_saveTags.begin(), m_saveTags.end(), text) == m_saveTags.end())
+				m_saveTags.push_back(text);
+			// rebuilt after this event: the field that sent it must not be removed under it
+			juce::MessageManager::callAsync([this, alive = m_alive]
+			{
+				if (*alive && m_saveTagBox)
+					buildSaveTags();
+			});
+		});
+	}
+
+	void PresetBar::openSaveDialog()
+	{
+		if (!m_source.canSave())
+			return;
+		closePopups();
+		const auto current = m_source.getCurrent();
+		const auto info = current ? m_source.getInfo(*current) : PresetSource::Info{};
+		m_saveTags = current ? getTags(info) : std::vector<std::string>{};
+
+		m_saveShade = createPopup("pbs-shade");
+		m_saveBox = createPopup("pbs");
+		if (!m_saveBox)
+			return;
+		auto* doc = m_saveBox->GetOwnerDocument();
+
+		// centred in the window
+		const auto docSize = doc->GetBox().GetSize(Rml::BoxArea::Border);
+		const auto em = m_root ? m_root->GetComputedValues().font_size() : 14.0f;
+		m_saveBox->SetProperty("left", std::to_string(std::max(0.0f, (docSize.x - 28.2f * em) * 0.5f)) + "px");
+		m_saveBox->SetProperty("top", std::to_string(std::max(0.0f, (docSize.y - 20.0f * em) * 0.4f)) + "px");
+
+		const auto add = [&](Rml::Element* _parent, const char* _tag, const std::string& _class, const std::string& _text = {})
+		{
+			auto e = doc->CreateElement(_tag);
+			e->SetClassNames(_class);
+			if (!_text.empty())
+				e->SetInnerRML(Rml::StringUtilities::EncodeRml(_text));
+			return _parent->AppendChild(std::move(e));
+		};
+
+		add(m_saveBox, "div", "pbs-title", "SAVE PRESET");
+		add(m_saveBox, "div", "pbs-label", "Name");
+		auto* name = add(m_saveBox, "input", "pbs-name");
+		name->SetAttribute("type", "text");
+		name->SetAttribute("maxlength", 32);
+		const auto initial = info.user ? info.name : (current ? info.name + " 2" : std::string("My preset"));
+		if (auto* in = dynamic_cast<Rml::ElementFormControlInput*>(name))
+			in->SetValue(initial);
+
+		add(m_saveBox, "div", "pbs-label", "Tags (click to add)");
+		m_saveTagBox = add(m_saveBox, "div", "pbs-tags");
+		buildSaveTags();
+
+		add(m_saveBox, "div", "pbs-note", "Saved with the plug-in, so every song can use it. Factory presets are never overwritten.");
+		auto* buttons = add(m_saveBox, "div", "pbs-buttons");
+		const auto getName = [name]
+		{
+			auto* in = dynamic_cast<Rml::ElementFormControlInput*>(name);
+			return in ? juce::String(in->GetValue()).trim().toStdString() : std::string();
+		};
+		const auto doSave = [this, getName](const std::optional<size_t> _replace)
+		{
+			const auto n = getName();
+			if (n.empty())
+				return;
+			const auto tags = m_saveTags;
+			const auto saved = m_source.save(n, tags, _replace);
+			// the tags go with the key the preset will have; the processor's and the DB's keys are known once saved
+			if (saved)
+				setTags(m_source.getInfo(*saved).key, tags);
+			else
+				m_pendingTags = {n, tags}; // stored asynchronously (PatchDB): tagged once it shows up, see refresh()
+			closePopups();
+			refresh();
+		};
+		auto* cancel = add(buttons, "div", "pbr-btn", "Cancel");
+		juceRmlUi::EventListener::AddClick(cancel, [this] { closePopups(); });
+		if (info.user && current)
+		{
+			auto* replace = add(buttons, "div", "pbr-btn", "Replace " + info.name);
+			juceRmlUi::EventListener::AddClick(replace, [doSave, current] { doSave(current); });
+		}
+		auto* saveNew = add(buttons, "div", "pbr-btn pbr-pri", "Save as new");
+		juceRmlUi::EventListener::AddClick(saveNew, [doSave] { doSave(std::nullopt); });
+
+		juceRmlUi::EventListener::Add(name, Rml::EventId::Keydown, [this, doSave](Rml::Event& _e)
+		{
+			const auto key = juceRmlUi::helper::getKeyIdentifier(_e);
+			if (key == Rml::Input::KI_RETURN)
+				doSave(std::nullopt);
+			else if (key == Rml::Input::KI_ESCAPE)
+				closePopups();
+			else
+				return;
+			_e.StopPropagation();
+		});
+		name->Focus();
 	}
 
 	void PresetBar::openFullList(Rml::Event& _event)
@@ -494,23 +919,6 @@ namespace jucePluginEditorLib
 		});
 		_event.StopPropagation();
 		menu.runModal(_event);
-	}
-
-	void PresetBar::save()
-	{
-		if (!m_name || !m_source.canSave())
-			return;
-		const auto current = m_source.getCurrent();
-		const auto info = current ? m_source.getInfo(*current) : PresetSource::Info{};
-		// a preset of the user's is offered under its own name: saving it again replaces it
-		const auto initial = info.user ? info.name : (current ? info.name + " 2" : std::string("My preset"));
-		const std::optional<size_t> replace = info.user ? current : std::nullopt;
-		new juceRmlUi::InplaceEditor(m_name, initial, [this, replace, name = info.name](const std::string& _name)
-		{
-			// a different name makes a new preset, the same name of a user preset replaces it
-			m_source.save(_name, {}, _name == name ? replace : std::nullopt);
-			refresh();
-		});
 	}
 
 	void PresetBar::selectAb(const int _slot)

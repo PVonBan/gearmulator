@@ -17,7 +17,9 @@ set(SOURCES
 	pluginEditor.cpp pluginEditor.h
 	pluginEditorWindow.cpp pluginEditorWindow.h
 	pluginEditorState.cpp pluginEditorState.h
+	patchDbPresetSource.cpp patchDbPresetSource.h patchDbPresetUi.h
 	presetBar.cpp presetBar.h presetSource.h processorPresetSource.h
+	presetBrowser.cpp presetBrowser.h
 	pluginProcessor.cpp pluginProcessor.h
 	pluginEntry.h
 	mcpEditorTools.cpp mcpEditorTools.h

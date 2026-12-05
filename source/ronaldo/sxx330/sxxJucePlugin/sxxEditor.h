@@ -2,6 +2,7 @@
 
 #include "jucePluginEditorLib/pluginEditor.h"
 #include "jucePluginEditorLib/tempoSyncUi.h"
+#include "jucePluginEditorLib/patchDbPresetUi.h"
 
 #include "jucePluginLib/patchdb/patch.h"
 #include "sxxLib/types.h"
@@ -40,6 +41,7 @@ namespace sxxJucePlugin
 
 		// every control shows its value below it
 		bool supportsParameterTooltips() const override { return false; }
+		bool usePresetBar() const override { return true; }
 
 	private:
 		// the ROM name and the algorithms its factory programs reach, again once a reboot found a ROM
@@ -75,7 +77,9 @@ namespace sxxJucePlugin
 		std::unique_ptr<LcdMainParam> m_lcdMainParam;	// a drag over the parameter on the display's second line edits it
 		std::unique_ptr<MeterLeds> m_meterLeds;
 		std::unique_ptr<MidiLed> m_midiLed;
-		std::unique_ptr<jucePluginEditorLib::TempoSyncUi> m_tempoUi;	// the notes that make a time follow the host's tempo
+		std::unique_ptr<jucePluginEditorLib::TempoSyncUi> m_tempoUi;
+		// the shared preset bar, the browser in the BROWSER page and the arrows beside the NAME display
+		std::unique_ptr<jucePluginEditorLib::PatchDbPresetUi> m_presetUi;	// the notes that make a time follow the host's tempo
 
 
 		std::vector<synthLib::SMidiEvent> m_idleMidi;

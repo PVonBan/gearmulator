@@ -1,0 +1,48 @@
+<template name="presetbrowser">
+<head>
+	<link type="text/rcss" href="tus_presetbrowser.rcss"/>
+</head>
+<body>
+	<!-- The preset browser of the TUS effects, board B (presetBrowser.h). Sizes in em of the host's font size. -->
+	<div class="pbr">
+		<div class="pbr-left">
+			<div class="pbr-lab">ALGORITHM</div>
+			<div id="pbrCategories" class="pbr-filters"></div>
+			<div class="pbr-lab pbr-labtags">TAGS</div>
+			<div id="pbrTags" class="pbr-filters"></div>
+		</div>
+		<div class="pbr-main">
+			<div class="pbr-top">
+				<input id="pbrSearch" class="pbr-search" type="text" maxlength="40"/>
+				<div id="pbrChipAll" class="pbr-chip">All</div>
+				<div id="pbrChipFav" class="pbr-chip">Favourites</div>
+				<div id="pbrChipUser" class="pbr-chip">User</div>
+				<div id="pbrChipRecent" class="pbr-chip">Recent</div>
+				<div class="pbr-space"></div>
+				<div id="pbrCount" class="pbr-count"></div>
+			</div>
+			<div class="pbr-head">
+				<div class="pbr-cstar"></div>
+				<div id="pbrSortName" class="pbr-cname pbr-sort">NAME</div>
+				<div id="pbrSortCategory" class="pbr-ccat pbr-sort">ALGORITHM</div>
+				<div id="pbrSortBank" class="pbr-cbank pbr-sort">BANK</div>
+			</div>
+			<div id="pbrList" class="pbr-list"></div>
+			<div class="pbr-keys">↑ ↓ hear · Enter keep · Esc back · F favourite</div>
+		</div>
+		<div class="pbr-info">
+			<div class="pbr-lab">SELECTED · PLAYING</div>
+			<div id="pbrInfoName" class="pbr-infoname"></div>
+			<div class="pbr-kv"><span class="pbr-k">Algorithm</span><span id="pbrInfoCategory" class="pbr-v"></span></div>
+			<div class="pbr-kv"><span class="pbr-k">Bank</span><span id="pbrInfoBank" class="pbr-v"></span></div>
+			<div class="pbr-kv"><span class="pbr-k">Loaded before</span><span id="pbrInfoBefore" class="pbr-v"></span></div>
+			<div class="pbr-lab">TAGS</div>
+			<div id="pbrInfoTags" class="pbr-infotags"></div>
+			<div id="pbrKeep" class="pbr-btn pbr-pri">Keep</div>
+			<div id="pbrBack" class="pbr-btn">Back</div>
+			<div id="pbrFav" class="pbr-btn">Add to favourites</div>
+			<div id="pbrDelete" class="pbr-btn">Delete (your own only)</div>
+		</div>
+	</div>
+</body>
+</template>

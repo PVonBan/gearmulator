@@ -11,6 +11,11 @@
 
 	<body onload="ol3sInit()" debugger="0" id="Root" rootScale="0.5">
 
+		<!-- The shared preset bar (jucePluginData/tus_presetbar.rml), filled by the editor. Below it the unit; folded
+		     (the bar's first button), the front panel alone. -->
+		<div id="presetBarHost" class="pbhost"></div>
+		<div class="unit">
+
 		<!-- Full unit background (top panel + empty bottom area baked in). -->
 		<img class="bg" src="background.png"/>
 
@@ -52,6 +57,10 @@
 		     region that presses the same switch. -->
 		<img class="abs encoderBody" src="encoder.png" style="left: 1059dp; top: 96dp;"/>
 		<img id="encoderLed" class="abs ledEncoder" src="enc_led_on.png" style="left: 1179dp; top: 86dp;"/>
+		<!-- Previous / next preset beside the LCD (board E): the same list as the bar's arrows. Holding one repeats, the
+		     wheel over the LCD steps too. -->
+		<button id="pbPanelUp" class="abs pb-panelarrow olArrow" title="Previous preset" style="left: 930dp; top: 146dp;"><svg src="tus_pb_up.svg"/></button>
+		<button id="pbPanelDown" class="abs pb-panelarrow olArrow" title="Next preset" style="left: 930dp; top: 196dp;"><svg src="tus_pb_down.svg"/></button>
 		<div id="encoder" class="abs encClick" style="left: 1059dp; top: 96dp;"/>
 		<button id="btEncPushLed" class="abs encClickLed" style="left: 1179dp; top: 86dp;"/>
 
@@ -66,7 +75,9 @@
 		<!-- Both pages sit straight on the brushed metal of background.png, no
 		     panel of their own. -->
 		<div class="abs lowerPanel browserPanel" tabpage="1" tabgroup="ol3sLower">
-			<template src="patchmanager"/>
+			<!-- The shared preset browser (jucePluginData/tus_presetbrowser.rml), filled by the editor; it replaces
+			     the four-column patch manager view -->
+			<div id="presetBrowserHost" class="pbrowserhost"></div>
 		</div>
 
 		<div class="abs lowerPanel editorPanel" tabpage="0" tabgroup="ol3sLower" data-model="partCurrent">
@@ -182,5 +193,6 @@
 			</div>
 		</div>
 
+		</div>
 	</body>
 </rml>

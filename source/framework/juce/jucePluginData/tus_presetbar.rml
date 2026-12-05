@@ -1,6 +1,7 @@
 <template name="presetbar">
 <head>
 	<link type="text/rcss" href="tus_presetbar.rcss"/>
+	<link type="text/rcss" href="tus_presetbrowser.rcss"/>
 </head>
 <body>
 	<!-- The preset bar of the TUS effects, board A. Sizes are in em: the skin's presetBarHost sets the font size in

@@ -100,6 +100,12 @@
 /* only the rack strip and the two page tabs, neither of which shows as open */
 body.folded
 {
+	height: 401dp;
+}
+
+/* the bar (67dp) stays */
+body.folded .unit
+{
 	height: 334dp;
 }
 

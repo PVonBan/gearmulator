@@ -13,10 +13,12 @@
 #include "juce_events/juce_events.h"
 
 #include <array>
+#include <memory>
 
 namespace jucePluginEditorLib
 {
 	class Processor;
+	class PatchDbPresetUi;
 }
 
 namespace juceRmlUi
@@ -42,6 +44,7 @@ namespace ol3sJucePlugin
 
 		void create() override;
 		bool supportsParameterTooltips() const override { return false; }
+		bool usePresetBar() const override { return true; }
 
 	private:
 		// the bottom bar's ROM name
@@ -61,6 +64,9 @@ namespace ol3sJucePlugin
 		void updateLeds(uint8_t _leds);
 
 		Ol3sController& m_controller;
+
+		// the shared preset bar, the browser in the BROWSER tab and the arrows beside the LCD
+		std::unique_ptr<jucePluginEditorLib::PatchDbPresetUi> m_presetUi;
 
 		std::unique_ptr<Ol3sLcd> m_lcd;
 		pluginLib::ParameterListener m_algorithmListener;

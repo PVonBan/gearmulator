@@ -1,6 +1,7 @@
 #pragma once
 
 #include <functional>
+#include <memory>
 #include <optional>
 #include <string>
 #include <vector>
@@ -57,6 +58,20 @@ namespace jucePluginEditorLib
 		void setFavourite(const PresetSource::Info& _info, bool _favourite);
 		std::vector<std::string> getRecentKeys() const;
 
+		// A preset's tags: its own (the PatchDB's) and those given to it with Save, kept in the config by key
+		std::vector<std::string> getTags(const PresetSource::Info& _info) const;
+		void setTags(const std::string& _key, const std::vector<std::string>& _tags);
+		std::vector<std::string> getAllTags() const;
+
+		// The Save dialog (board C): name, tags, Save as new, Replace for a preset of the user's
+		void openSaveDialog();
+		void closePopups();
+
+		// A panel's own previous / next buttons (board E): a click steps, holding repeats. And an element the wheel
+		// steps over (the panel's display).
+		void addStepButton(Rml::Element* _button, int _direction);
+		void addWheelStep(Rml::Element* _element);
+
 		void setFolded(bool _folded);
 		bool isFolded() const { return m_options.folded; }
 
@@ -72,7 +87,12 @@ namespace jucePluginEditorLib
 		void openQuickList(Rml::Event& _event);
 		void openFullList(Rml::Event& _event);
 		void openMoreMenu(Rml::Event& _event);
-		void save();
+		void save() { openSaveDialog(); }
+		void fillQuickList(const std::string& _search);
+		void selectFromPopup(size_t _index);
+		void buildSaveTags();
+		Rml::Element* createPopup(const std::string& _class);
+		void setPopupFont(Rml::Element* _popup) const;
 		void selectAb(int _slot);
 		void stepZoom(int _direction);
 		void noteRecent(const std::string& _key);
@@ -99,8 +119,34 @@ namespace jucePluginEditorLib
 		bool m_zoomChecked = false;
 		int m_shownFavourite = -1, m_shownModified = -1, m_shownAb = -1;
 
+		// hold-to-repeat of a step button: the direction held, 0 for none, and the ticks to the next step
+		class Repeat final : public juce::Timer
+		{
+		public:
+			explicit Repeat(PresetBar& _bar) : m_bar(_bar) {}
+			void start(int _direction);
+			void stop() { m_direction = 0; stopTimer(); }
+		private:
+			void timerCallback() override;
+			PresetBar& m_bar;
+			int m_direction = 0;
+		};
+		Repeat m_repeat{*this};
+
 		// A/B: the slot that plays and what the other one holds
 		int m_abSlot = 0;
 		std::vector<uint8_t> m_abOther;
+
+		// the quick list and the Save dialog: elements of the document while open
+		Rml::Element* m_quick = nullptr;
+		Rml::Element* m_quickList = nullptr;
+		std::vector<std::pair<Rml::Element*, size_t>> m_quickItems;
+		int m_quickHighlight = -1;
+		Rml::Element* m_saveShade = nullptr;
+		Rml::Element* m_saveBox = nullptr;
+		std::vector<std::string> m_saveTags;
+		Rml::Element* m_saveTagBox = nullptr;
+		std::pair<std::string, std::vector<std::string>> m_pendingTags; // name, tags of a preset still being stored
+		std::shared_ptr<bool> m_alive = std::make_shared<bool>(true);
 	};
 }

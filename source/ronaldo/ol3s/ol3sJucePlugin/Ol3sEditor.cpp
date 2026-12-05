@@ -8,6 +8,7 @@
 
 #include "jucePluginEditorLib/pluginProcessor.h"
 #include "jucePluginEditorLib/patchmanager/patchmanager.h"
+#include "jucePluginEditorLib/patchDbPresetUi.h"
 
 #include "juceRmlUi/juceRmlComponent.h"
 #include "juceRmlUi/rmlElemButton.h"
@@ -35,6 +36,7 @@ namespace ol3sJucePlugin
 
 	Ol3sEditor::~Ol3sEditor()
 	{
+		m_presetUi.reset();
 		stopTimer();
 		cancelPendingUpdate();
 	}
@@ -101,27 +103,16 @@ namespace ol3sJucePlugin
 
 		addButton("btExit",        ButtonBit::Exit);
 
-		// WRITE saves the current patch into the patch manager instead of pressing
-		// the hardware button. Front-panel edits already refresh the cached edit
-		// buffer; ask for it once more anyway; the patch is only read when a menu
-		// entry is picked, so the reply lands long before then.
+		// WRITE saves the current patch as a preset of the user's, with the bar's Save dialog (board C), instead of
+		// pressing the hardware button. Ask for the edit buffer once more anyway: the patch is only read when the
+		// dialog saves, so the reply lands long before then.
 		addClick("btWrite", [this](Rml::Event& _event)
 		{
-			auto* pm = getPatchManager();
-			if (!pm)
+			if (!m_presetUi)
 				return;
 			_event.StopPropagation();
-
 			m_controller.requestEditBuffer();
-
-			juceRmlUi::Menu menu;
-			if (!pm->createSaveMenuEntries(menu, 0, "Patch", 0))
-				return;
-
-			auto* bt = _event.GetCurrentElement();
-			auto pos = bt->GetAbsoluteOffset(Rml::BoxArea::Border);
-			pos.y += bt->GetBox().GetSize().y;
-			menu.runModal(bt, pos);
+			m_presetUi->bar().openSaveDialog();
 		});
 
 		// The EFFECT LED is the indicator for the knob's push switch, so its hit
@@ -141,6 +132,8 @@ namespace ol3sJucePlugin
 
 		// bottom bar: loaded ROM name (version + donate are handled in the skin), also of one a reboot found
 		updateRomName();
+		// 100% = the whole unit 763 points wide, folded or not
+		m_presetUi = std::make_unique<jucePluginEditorLib::PatchDbPresetUi>(*this, "btTabBrowser", "lcd", 100);
 		m_onFirmwareChanged.set(getProcessor().evFirmwareChanged, [this](uint32_t) { updateRomName(); });
 
 		for (size_t i = 0; i < m_assigns.size(); ++i)

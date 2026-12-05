@@ -98,6 +98,7 @@ namespace jucePluginEditorLib
 		m_a = find("pbA");
 		m_b = find("pbB");
 		m_zoom = find("pbZoom");
+		m_out = find("pbOut");
 
 		if (m_fold)
 		{
@@ -155,6 +156,33 @@ namespace jucePluginEditorLib
 		onClick("pbSave", [this] { save(); });
 		if (auto* more = find("pbMore"))
 			EventListener::Add(more, Rml::EventId::Click, [this](Rml::Event& _event) { openMoreMenu(_event); });
+		// Output trim: the framework's output gain, saved with the project, the same value as the slider in the
+		// settings. Drag (right or up raises it, 10 px a dB), the wheel in half dB, double-click for 0 dB.
+		if (m_out)
+		{
+			EventListener::Add(m_out, Rml::EventId::Mousedown, [this](Rml::Event& _event)
+			{
+				const auto pos = juceRmlUi::helper::getMousePos(_event);
+				m_trimDragX = pos.x;
+				m_trimDragY = pos.y;
+				m_trimDragDb = outputTrimDb();
+			});
+			EventListener::Add(m_out, Rml::EventId::Drag, [this](Rml::Event& _event)
+			{
+				const auto pos = juceRmlUi::helper::getMousePos(_event);
+				setOutputTrim(m_trimDragDb + ((pos.x - m_trimDragX) - (pos.y - m_trimDragY)) * 0.1f);
+			});
+			EventListener::Add(m_out, Rml::EventId::Mousescroll, [this](Rml::Event& _event)
+			{
+				const auto wheel = juceRmlUi::helper::getMouseWheelDelta(_event);
+				if (wheel.y == 0.0f)
+					return;
+				_event.StopPropagation();
+				setOutputTrim(outputTrimDb() + (wheel.y > 0.0f ? -0.5f : 0.5f));
+			});
+			EventListener::Add(m_out, Rml::EventId::Dblclick, [this](Rml::Event&) { setOutputTrim(0.0f); });
+		}
+
 		onClick("pbZoomOut", [this] { stepZoom(-1); });
 		onClick("pbZoomIn", [this] { stepZoom(1); });
 		if (m_zoom)
@@ -271,6 +299,12 @@ namespace jucePluginEditorLib
 				m_a->SetClass("on", m_abSlot == 0);
 			if (m_b)
 				m_b->SetClass("on", m_abSlot == 1);
+		}
+
+		if (m_out)
+		{
+			const auto db = outputTrimDb();
+			setText(m_out, std::abs(db) < 0.05f ? std::string("0 dB") : juce::String(db, 1).toStdString() + " dB", m_shownOut);
 		}
 
 		const auto zoom = juce::roundToInt(m_editor.getProcessor().getConfig().getDoubleValue("scale", 100));
@@ -935,6 +969,19 @@ namespace jucePluginEditorLib
 			m_source.restoreState(m_abOther);
 		m_abOther = std::move(now);
 		m_abSlot = _slot;
+		refresh();
+	}
+
+	float PresetBar::outputTrimDb() const
+	{
+		const auto gain = m_editor.getProcessor().getOutputGain();
+		return gain > 0.0f ? 20.0f * std::log10(gain) : -24.0f;
+	}
+
+	void PresetBar::setOutputTrim(float _db)
+	{
+		_db = std::clamp(std::round(_db * 2.0f) / 2.0f, -24.0f, 24.0f); // the settings slider's range, in half dB steps
+		m_editor.getProcessor().setOutputGain(_db == 0.0f ? 1.0f : std::pow(10.0f, _db / 20.0f)); // 0 dB is exactly unity
 		refresh();
 	}
 

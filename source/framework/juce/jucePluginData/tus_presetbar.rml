@@ -17,6 +17,8 @@
 		<div class="pb-sep"></div>
 		<div class="pb-ab" title="Compare two settings: the other keeps its state"><button id="pbA" class="pb-abb">A</button><button id="pbB" class="pb-abb">B</button></div>
 		<div class="pb-space"><span id="FocusedParameterName" class="pb-readname"></span><span id="FocusedParameterValue" class="pb-readvalue"></span></div>
+		<div class="pb-outlabel">OUT</div>
+		<div id="pbOut" class="pb-out" title="Output trim: drag or use the wheel, double-click for 0 dB. The same value as Output Gain in the settings"></div>
 		<button id="pbSave" class="pb-tb" title="Save the current settings as a preset of your own">SAVE</button>
 		<button id="pbMore" class="pb-ib" title="More"><svg class="pb-icon" src="tus_pb_more.svg"/></button>
 		<div class="pb-sep"></div>

@@ -109,8 +109,10 @@ Framework (`jucePluginEditorLib`, templates in `jucePluginData`):
   takes it over without a gap; DigiSpace and CandyVerb use the device's setState.
 
 Per plug-in:
-- DigiSpace, CandyVerb: the old bottom bar is gone (and its OUT trim, which board A does not have; it stays in
-  the settings), the bar is on top; 100% is the new default size (rootScale 0.93 = 800 pt, 0.88 = 880 pt).
+- OUT trim on the bar of all five, just before SAVE (owner, 2026-12-05 8:12 AM ET; not on board A): the
+  framework's output gain, the settings' Output Gain slider, saved with the project. Drag (10 px a dB), the
+  wheel (half dB), double-click for 0 dB, -24..+24 dB.
+- DigiSpace, CandyVerb: the old bottom bar is gone, the bar is on top; 100% is the new default size (rootScale 0.93 = 800 pt, 0.88 = 880 pt).
 - OL-3S: bar on top (body 1531 x 1110 dp), the unit below it in `.unit`; folded 392 dp (bar + panel to the tabs);
   the browser in the BROWSER tab; ▲ ▼ between the LCD and the VALUE knob (`pbPanelUp/Down`), the wheel over the
   LCD steps; WRITE opens the Save dialog.

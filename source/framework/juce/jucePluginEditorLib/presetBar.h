@@ -95,6 +95,8 @@ namespace jucePluginEditorLib
 		void setPopupFont(Rml::Element* _popup) const;
 		void selectAb(int _slot);
 		void stepZoom(int _direction);
+		float outputTrimDb() const;
+		void setOutputTrim(float _db);
 		void noteRecent(const std::string& _key);
 		std::vector<std::string> readList(const char* _configKey) const;
 		void writeList(const char* _configKey, const std::vector<std::string>& _list) const;
@@ -113,6 +115,10 @@ namespace jucePluginEditorLib
 		Rml::Element* m_a = nullptr;
 		Rml::Element* m_b = nullptr;
 		Rml::Element* m_zoom = nullptr;
+		Rml::Element* m_out = nullptr;
+		float m_trimDragDb = 0.0f;
+		float m_trimDragX = 0.0f, m_trimDragY = 0.0f;
+		std::string m_shownOut;
 
 		std::vector<size_t> m_browseList;
 		std::string m_shownName, m_shownNumber, m_shownZoom, m_lastKey;

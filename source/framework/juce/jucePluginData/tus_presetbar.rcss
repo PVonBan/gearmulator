@@ -60,6 +60,14 @@
 	background-color: #26262a; border: 1px #3a3a3e; border-radius: 0.28em; decorator: none; cursor: pointer;
 	font-weight: bold; letter-spacing: 0.1em; color: #e8e4dc;
 }
+.pb-outlabel { margin-right: 0.3em; font-size: 0.8em; font-weight: bold; letter-spacing: 0.12em; color: #a8a39a; pointer-events: none; }
+.pb-out
+{
+	width: 4.6em; height: 2em; line-height: 1.86em; text-align: center; box-sizing: border-box;
+	background-color: #0f0f11; border: 1px #3a3a3e; border-radius: 0.28em;
+	font-weight: bold; color: #f4c63a; white-space: nowrap; cursor: pointer; drag: drag;
+}
+.pb-out:hover { border-color: #8a7040; }
 .pb-zoom { width: 3.2em; text-align: center; font-weight: bold; color: #cfcac1; cursor: pointer; }
 
 /* the quick list's section titles (juceRmlUi::Menu entries with these classes) */

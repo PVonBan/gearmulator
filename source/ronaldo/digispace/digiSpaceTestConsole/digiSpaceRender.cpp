@@ -124,6 +124,9 @@ int main(int _argc, char** _argv)
 				rateSwitchTo = uint32_t(to);
 		}
 		const bool sweep = getenv("DS_SWEEP") != nullptr;
+		double modeAt = -1; int modeTo = 0;
+		if (const char* m = getenv("DS_MODE"))
+			sscanf(m, "%lf:%d", &modeAt, &modeTo);
 		const double silentAt = getenv("DS_SILENT") ? atof(getenv("DS_SILENT")) : -1.0;
 
 		const double transportEvery = getenv("DS_TRANSPORT") ? atof(getenv("DS_TRANSPORT")) : 0.0;
@@ -178,6 +181,14 @@ int main(int _argc, char** _argv)
 				ev.sysex.assign(sysex.begin(), sysex.end());
 				midiIn.push_back(std::move(ev));
 			}
+			if (modeAt >= 0 && pos >= size_t(modeAt * curRate))
+			{
+				const auto sysex = digiSpaceLib::remote::makeSetParam(digiSpaceLib::Param::Mode, uint16_t(modeTo));
+				synthLib::SMidiEvent ev(synthLib::MidiEventSource::Host);
+				ev.sysex.assign(sysex.begin(), sysex.end());
+				midiIn.push_back(std::move(ev));
+				modeAt = -1;
+			}
 			if (pos >= nextTransport)
 			{
 				// stop in this block, start again in the next one
@@ -189,6 +200,10 @@ int main(int _argc, char** _argv)
 				nextTransport = playing ? pos + size_t(transportEvery * curRate) : pos + n;
 			}
 			device.process(ins, outs, n, midiIn, midiOut);
+			for (const auto& e : midiOut)
+				if (const auto msg = digiSpaceLib::remote::parse(e.sysex))
+					if (const auto* pp = std::get_if<digiSpaceLib::Patch>(&*msg))
+						printf("t=%.3f patch back: Mode=%d\n", double(pos) / curRate, int((*pp)[digiSpaceLib::Param::Mode]));
 			++blockIndex;
 			for (size_t i = 0; i < n; ++i)
 			{

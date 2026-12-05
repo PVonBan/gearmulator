@@ -70,6 +70,20 @@ namespace candyVerbJucePlugin
 		getProcessor().updateHostDisplay(juce::AudioProcessorListener::ChangeDetails().withProgramChanged(true));
 	}
 
+	void CandyVerbController::recallPatch(const candyVerbLib::Patch& _preset)
+	{
+		static_cast<CandyVerbProcessor&>(getProcessor()).tempoSync().clear();
+		auto patch = _preset;
+		const auto current = snapshot();
+		// INPUT and BALANCE are physical controls, not stored in presets.
+		patch.set(candyVerbLib::Param::InputLevel, current[candyVerbLib::Param::InputLevel]);
+		patch.set(candyVerbLib::Param::Balance, current[candyVerbLib::Param::Balance]);
+		applyPatch(patch);
+		const auto sysex = candyVerbLib::remote::makePatch(patch);
+		sendSysEx(pluginLib::SysEx(sysex.begin(), sysex.end()));
+		getProcessor().updateHostDisplay(juce::AudioProcessorListener::ChangeDetails().withProgramChanged(true));
+	}
+
 	candyVerbLib::Patch CandyVerbController::snapshot() const
 	{
 		candyVerbLib::Patch patch;

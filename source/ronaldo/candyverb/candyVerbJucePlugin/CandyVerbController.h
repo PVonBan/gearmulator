@@ -37,6 +37,8 @@ namespace candyVerbJucePlugin
 
 		// A memory of the unit into the knobs and the device (Patch::recall).
 		void recallMemory(const candyVerbLib::sysex::Parameters& _memory);
+		// A stored patch (a user preset) into the knobs and the device; INPUT and BALANCE stay as they are.
+		void recallPatch(const candyVerbLib::Patch& _preset);
 		// The knobs, edits not yet at the device included: what the plugin saves.
 		candyVerbLib::Patch snapshot() const;
 

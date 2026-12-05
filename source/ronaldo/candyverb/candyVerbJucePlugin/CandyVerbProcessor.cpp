@@ -1,6 +1,8 @@
 #include "CandyVerbProcessor.h"
 
 #include <algorithm>
+#include <iterator>
+#include <span>
 
 #include "CandyVerbController.h"
 #include "CandyVerbEditor.h"
@@ -29,6 +31,33 @@ namespace candyVerbJucePlugin
 			return result;
 		}
 
+		juce::File getPresetFolder()
+		{
+			return getConfigOptions().getDefaultFile().getParentDirectory().getChildFile("Presets");
+		}
+
+		constexpr const char* g_presetExtension = ".cvpreset";
+		constexpr uint8_t g_presetMagic[4] = {'C', 'V', 'P', 'R'};
+		constexpr uint8_t g_presetVersion = 1;
+		constexpr size_t g_maxPresetNameLength = 32;
+
+		// What a file name can carry on every system; empty if nothing is left
+		juce::String cleanPresetName(const std::string& _name)
+		{
+			const auto raw = juce::String::fromUTF8(_name.c_str());
+			const juce::String forbidden("/\\:*?\"<>|");
+			juce::String name;
+			for (const auto c : raw)
+			{
+				if (c >= 32 && c != 127 && forbidden.indexOfChar(c) < 0)
+					name += juce::String::charToString(c);
+			}
+			name = name.trim();
+			while (name.startsWithChar('.'))
+				name = name.substring(1).trim();
+			return name.substring(0, int(g_maxPresetNameLength)).trim();
+		}
+
 		constexpr const char* g_romMissing = "The DEP-5 firmware 1.6 (a 32 KiB image or the two 16 KiB EPROM dumps) was not found.";
 	}
 
@@ -40,6 +69,7 @@ namespace candyVerbJucePlugin
 			::candyVerbJucePlugin::getConfigOptions(), pluginLib::initProcessorProperties())
 	{
 		m_rom = candyVerbLib::Rom::find();
+		loadUserPresets();
 
 		if (m_rom)
 		{
@@ -136,11 +166,156 @@ namespace candyVerbJucePlugin
 	// same rule), which would replace an edited patch with the factory memory.
 	void CandyVerbProcessor::setCurrentProgram(const int _index)
 	{
-		if (_index < 0 || _index >= getNumPrograms() || _index == m_currentProgram || !m_rom)
+		if (!isFactoryPreset(_index) || _index == m_currentPreset || !m_rom)
 			return;
-		m_currentProgram = _index;
-		if (const auto memory = candyVerbLib::Rom(m_rom->data).factoryMemory(static_cast<size_t>(_index)))
-			static_cast<CandyVerbController&>(getController()).recallMemory(*memory);
+		recallPreset(_index);
+	}
+
+	std::optional<candyVerbLib::Patch> CandyVerbProcessor::getPresetPatch(const int _index)
+	{
+		if (isUserPreset(_index))
+			return m_userPresets[size_t(_index - FactoryPresetCount)].patch;
+		if (!isFactoryPreset(_index))
+			return {};
+		// Read once: the panel compares against the current preset several times a second
+		if (!m_factoryPatchesRead && m_rom)
+		{
+			const candyVerbLib::Rom rom(m_rom->data);
+			for (size_t i = 0; i < m_factoryPatches.size(); ++i)
+			{
+				if (const auto memory = rom.factoryMemory(i))
+				{
+					candyVerbLib::Patch patch;
+					patch.recall(*memory);
+					m_factoryPatches[i] = patch;
+				}
+			}
+			m_factoryPatchesRead = true;
+		}
+		return m_factoryPatches[size_t(_index)];
+	}
+
+	bool CandyVerbProcessor::recallPreset(const int _index)
+	{
+		const auto patch = getPresetPatch(_index);
+		if (!patch)
+			return false;
+		m_currentPreset = _index;
+		if (isFactoryPreset(_index))
+			m_currentProgram = _index;
+		static_cast<CandyVerbController&>(getController()).recallPatch(*patch);
+		return true;
+	}
+
+	void CandyVerbProcessor::selectPreset(const int _index)
+	{
+		if (_index >= 0 && _index < getPresetCount())
+			recallPreset(_index);
+	}
+
+	// By what the firmware is sent, so a function the algorithm does not use cannot make the preset look edited
+	bool CandyVerbProcessor::isCurrentPresetModified()
+	{
+		if (!hasController())
+			return false;
+		const auto preset = getPresetPatch(m_currentPreset);
+		if (!preset)
+			return false;
+		const auto knobs = static_cast<CandyVerbController&>(getController()).snapshot();
+		return preset->toApr() != knobs.toApr();
+	}
+
+	std::string CandyVerbProcessor::getPresetName(const int _index)
+	{
+		if (isUserPreset(_index))
+			return m_userPresets[size_t(_index - FactoryPresetCount)].name;
+		const auto number = _index + 1;
+		return (number < 10 ? "0" : "") + std::to_string(number) + " " + getProgramName(_index).toStdString();
+	}
+
+	void CandyVerbProcessor::loadUserPresets()
+	{
+		m_userPresets.clear();
+		const auto folder = getPresetFolder();
+		if (!folder.isDirectory())
+			return;
+		for (const auto& file : folder.findChildFiles(juce::File::findFiles, false, juce::String("*") + g_presetExtension))
+		{
+			juce::MemoryBlock data;
+			if (!file.loadFileAsData(data) || data.getSize() <= sizeof(g_presetMagic) + 1)
+				continue;
+			const auto* bytes = static_cast<const uint8_t*>(data.getData());
+			if (!std::equal(std::begin(g_presetMagic), std::end(g_presetMagic), bytes) || bytes[sizeof(g_presetMagic)] != g_presetVersion)
+				continue;
+			const auto message = candyVerbLib::remote::parse(
+				std::span<const uint8_t>(bytes + sizeof(g_presetMagic) + 1, data.getSize() - sizeof(g_presetMagic) - 1));
+			const auto* patch = message ? std::get_if<candyVerbLib::Patch>(&*message) : nullptr;
+			if (!patch)
+				continue;
+			m_userPresets.push_back({file.getFileNameWithoutExtension().toStdString(), *patch});
+		}
+		std::sort(m_userPresets.begin(), m_userPresets.end(), [](const UserPreset& _a, const UserPreset& _b)
+		{
+			return juce::String(_a.name).compareIgnoreCase(juce::String(_b.name)) < 0;
+		});
+	}
+
+	std::string CandyVerbProcessor::saveUserPreset(const std::string& _name)
+	{
+		if (!hasController())
+			return {};
+		const auto base = cleanPresetName(_name);
+		if (base.isEmpty())
+			return {};
+
+		// Only the preset that is current is overwritten by its own name; any other taken name gets a number
+		const auto current = m_currentPreset.load();
+		const auto exists = [this](const juce::String& _candidate)
+		{
+			return std::any_of(m_userPresets.begin(), m_userPresets.end(), [&](const UserPreset& _p)
+			{
+				return juce::String(_p.name).equalsIgnoreCase(_candidate);
+			});
+		};
+		const auto currentName = isUserPreset(current) ? juce::String(getPresetName(current)) : juce::String();
+		auto name = base;
+		for (int n = 2; exists(name) && !name.equalsIgnoreCase(currentName); ++n)
+		{
+			const auto suffix = " " + juce::String(n);
+			name = base.substring(0, int(g_maxPresetNameLength) - suffix.length()).trim() + suffix;
+		}
+
+		const auto sysex = candyVerbLib::remote::makePatch(static_cast<CandyVerbController&>(getController()).snapshot());
+		std::vector<uint8_t> bytes(std::begin(g_presetMagic), std::end(g_presetMagic));
+		bytes.push_back(g_presetVersion);
+		bytes.insert(bytes.end(), sysex.begin(), sysex.end());
+
+		const auto folder = getPresetFolder();
+		if (!folder.createDirectory().wasOk())
+			return {};
+		if (!folder.getChildFile(name + g_presetExtension).replaceWithData(bytes.data(), bytes.size()))
+			return {};
+
+		loadUserPresets();
+		for (size_t i = 0; i < m_userPresets.size(); ++i)
+		{
+			if (juce::String(m_userPresets[i].name).equalsIgnoreCase(name))
+				m_currentPreset = FactoryPresetCount + int(i);
+		}
+		return name.toStdString();
+	}
+
+	bool CandyVerbProcessor::deleteUserPreset(const int _index)
+	{
+		if (!isUserPreset(_index))
+			return false;
+		const auto name = m_userPresets[size_t(_index - FactoryPresetCount)].name;
+		if (!getPresetFolder().getChildFile(juce::String(name) + g_presetExtension).deleteFile())
+			return false;
+		loadUserPresets();
+		// Stay where the list was: the preset that took its place, or the last one
+		recallPreset(getPresetCount() > FactoryPresetCount ? std::min(_index, getPresetCount() - 1) : int(m_currentProgram));
+		return true;
 	}
 
 	const juce::String CandyVerbProcessor::getProgramName(const int _index)
@@ -173,8 +348,13 @@ namespace candyVerbJucePlugin
 	{
 		jucePluginEditorLib::Processor::saveChunkData(_s);
 		m_tempoSync.save(_s);
-		baseLib::ChunkWriter cw(_s, "CVPG", 1);
-		_s.write(static_cast<uint8_t>(m_currentProgram));
+		{
+			baseLib::ChunkWriter cw(_s, "CVPG", 1);
+			_s.write(static_cast<uint8_t>(m_currentProgram));
+		}
+		// The user preset the panel shows, by name; none: the factory memory above
+		baseLib::ChunkWriter cw(_s, "CVPU", 1);
+		_s.write(isUserPreset(m_currentPreset) ? getPresetName(m_currentPreset) : std::string());
 	}
 
 	void CandyVerbProcessor::loadChunkData(baseLib::ChunkReader& _cr)
@@ -185,7 +365,19 @@ namespace candyVerbJucePlugin
 		{
 			const auto program = _bs.read<uint8_t>();
 			if (program < getNumPrograms())
+			{
 				m_currentProgram = program; // the state carries the patch itself
+				m_currentPreset = program;
+			}
+		});
+		_cr.add("CVPU", 1, [this](baseLib::BinaryStream& _bs, uint32_t)
+		{
+			const auto name = _bs.readString();
+			for (size_t i = 0; i < m_userPresets.size(); ++i)
+			{
+				if (!name.empty() && m_userPresets[i].name == name)
+					m_currentPreset = FactoryPresetCount + int(i);
+			}
 		});
 	}
 }

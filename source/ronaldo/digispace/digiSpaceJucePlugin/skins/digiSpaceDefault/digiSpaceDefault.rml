@@ -11,5 +11,21 @@
 			<button class="mode" isToggle="1" param="Mode" valueOn="0" style="left: 150.6dp; top: 264.0dp; width: 125.7dp; height: 35.0dp;"></button><img class="state hover" src="digispace_mode0.png" style="left: 129dp; top: 242dp; width: 163dp; height: 76dp;"/><button class="mode" isToggle="1" param="Mode" valueOn="1" style="left: 276.4dp; top: 264.0dp; width: 130.0dp; height: 35.0dp;"></button><img class="state hover" src="digispace_mode1.png" style="left: 259dp; top: 242dp; width: 164dp; height: 72dp;"/><button class="mode" isToggle="1" param="Mode" valueOn="2" style="left: 406.4dp; top: 264.0dp; width: 129.6dp; height: 35.0dp;"></button><img class="state hover" src="digispace_mode2.png" style="left: 389dp; top: 242dp; width: 164dp; height: 72dp;"/><button class="mode" isToggle="1" param="Mode" valueOn="3" style="left: 536.0dp; top: 264.0dp; width: 130.0dp; height: 35.0dp;"></button><img class="state hover" src="digispace_mode3.png" style="left: 520dp; top: 243dp; width: 161dp; height: 71dp;"/><button class="mode" isToggle="1" param="Mode" valueOn="4" style="left: 666.0dp; top: 264.0dp; width: 126.1dp; height: 35.0dp;"></button><img class="state hover" src="digispace_mode4.png" style="left: 650dp; top: 242dp; width: 164dp; height: 75dp;"/>
 		</div>
 		<div class="version" data-model="plugin">v{{versionString}}</div>
+		<!-- Preset bar: the value of the knob under the mouse (filled by the framework), previous / list / next, Save and
+		     Delete, the output trim and the zoom -->
+		<div class="bar">
+			<div id="FocusedParameterName" class="readout name"></div>
+			<div id="FocusedParameterValue" class="readout value"></div>
+			<button id="presetPrev" class="pbtn arrow" title="Previous preset" style="left: 196dp;"><svg src="arrow_left.svg"/></button>
+			<div id="presetName" class="pname" title="Click for the preset list"></div>
+			<button id="presetNext" class="pbtn arrow" title="Next preset" style="left: 402dp;"><svg src="arrow_right.svg"/></button>
+			<button id="presetSave" class="pbtn text" title="Save the current settings as a preset of your own" style="left: 438dp;">SAVE</button>
+			<button id="presetDelete" class="pbtn text" title="Delete this preset of yours" style="left: 494dp;">DELETE</button>
+			<div class="outlabel">OUT</div>
+			<div id="outValue" class="outvalue" title="Output trim: drag or use the wheel, double-click for 0 dB"></div>
+			<button id="zoomOut" class="pbtn arrow" title="Smaller" style="left: 700dp;"><svg src="zoom_minus.svg"/></button>
+			<div id="zoomValue" class="zoomvalue" title="Window size. Ctrl and the wheel zoom too"></div>
+			<button id="zoomIn" class="pbtn arrow" title="Larger" style="left: 788dp;"><svg src="zoom_plus.svg"/></button>
+		</div>
 	</body>
 </rml>

@@ -1,9 +1,13 @@
 #pragma once
 
+#include <array>
 #include <atomic>
 #include <optional>
+#include <string>
+#include <vector>
 #include "jucePluginLib/tempoSync.h"
 
+#include "candyVerbLib/patch.h"
 #include "candyVerbLib/rom.h"
 #include "jucePluginEditorLib/pluginProcessor.h"
 
@@ -36,6 +40,22 @@ namespace candyVerbJucePlugin
 
 		pluginLib::TempoSync& tempoSync() { return m_tempoSync; }
 
+		// The panel's presets: the 99 factory memories, then the user's own, sorted by name. The host's program list
+		// stays the factory memories (a host does not expect that list to grow). Message thread only.
+		static constexpr int FactoryPresetCount = int(candyVerbLib::sysex::MemoryCount);
+		int getPresetCount() const { return FactoryPresetCount + int(m_userPresets.size()); }
+		int getCurrentPreset() const { return m_currentPreset; }
+		static bool isFactoryPreset(const int _index) { return _index >= 0 && _index < FactoryPresetCount; }
+		bool isUserPreset(const int _index) const { return _index >= FactoryPresetCount && _index < getPresetCount(); }
+		std::string getPresetName(int _index);
+		void selectPreset(int _index);
+		// What the firmware plays differs from the current preset's (INPUT and BALANCE are not stored in presets)
+		bool isCurrentPresetModified();
+		// Writes the knobs as a user preset and makes it current. A name that another user preset has gets a number.
+		// Returns the name it was saved under, empty if nothing was saved.
+		std::string saveUserPreset(const std::string& _name);
+		bool deleteUserPreset(int _index);
+
 	protected:
 		void setStateInformation(const void* _data, int _size) override
 		{
@@ -51,7 +71,16 @@ namespace candyVerbJucePlugin
 		uint32_t getDefaultLatencyBlocks() override { return 0; }
 
 	private:
+		struct UserPreset
+		{
+			std::string name;
+			candyVerbLib::Patch patch;
+		};
+
 		std::vector<std::string> findNewFirmwareImages() override;
+		std::optional<candyVerbLib::Patch> getPresetPatch(int _index);
+		void loadUserPresets();
+		bool recallPreset(int _index);
 
 		pluginLib::TempoSync m_tempoSync;
 		// Found again by a reboot while missing, on the message thread, where the reboot reads it. The tempo synced
@@ -59,7 +88,11 @@ namespace candyVerbJucePlugin
 		std::optional<candyVerbLib::Rom::Found> m_rom;
 		// Kept with the state: a VST3 host restores its program parameter after the state and must not find it
 		// different, or JUCE loads that program over the restored patch.
-		std::atomic<int> m_currentProgram{0};
+		std::atomic<int> m_currentProgram{0}; // the last factory memory, what the host sees
+		std::atomic<int> m_currentPreset{0};  // what the panel shows: a factory memory or a user preset
+		std::array<std::optional<candyVerbLib::Patch>, size_t(FactoryPresetCount)> m_factoryPatches;
+		bool m_factoryPatchesRead = false;
+		std::vector<UserPreset> m_userPresets;
 
 		JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(CandyVerbProcessor)
 	};

@@ -1,4 +1,4 @@
-# TUS interface work: hand-off (2026-12-05 4:00 AM ET, updated 6:15 AM ET)
+# TUS interface work: hand-off (2026-12-05 4:00 AM ET, updated 6:15 AM and 8:05 AM ET)
 
 Approved by the owner on 2026-12-05 at 3:56 AM ET: boards A to E on the DCI Design Hub, page
 "TUS plug-ins (DigiSpace, CandyVerb, OL-3S, Triplex)":
@@ -99,12 +99,35 @@ DigiSpace mode pairs and CandyVerb memory changes at full wet: no dropout, dips 
 program's own swell aside: CandyVerb memory 18 builds up over 1.3 s on the unit too), no click.
 
 **The other plug-ins, checked with a program change on a steady input** (`OL_PROGRAM`, `SX_PROGRAM`):
-- **OL-3S: a gap, not yet fixed.** The whole output (dry too) drops about 40 dB for 20 to 100 ms on
-  a patch change, then a 10 ms ramp. Same cure (a twin `ol3s` device, the patch to the standby, cross
-  over), but the OL-3S device (`ol3sLib/ol3s.cpp`, 1474 lines, live-edit and readback for the editor)
-  is a separate job. First item for the next chat.
-- **Triplex R:** a dip of about 5 dB for 0.3 s at 0.8 s after the change (no silence). D and X: under
-  2 dB. Look at R's wet leg once OL-3S is done; no gap to fix in D or X.
+- **OL-3S: fixed 2026-12-05 8:05 AM ET** (was: the whole output, dry too, down about 40 dB for 20 to 100 ms on a
+  patch change, then a 10 ms ramp). `ol3sLib/ol3sDevice.{h,cpp}`: `Ol3sDevice` is now two `Ol3s` units (it was
+  `Ol3s` plus the factory reset). A program change, or a whole patch DT1 into the temporary buffer (the patch
+  manager's load, also inside the controller's edit envelope), goes to the resting unit once 0.5 s has played. That
+  unit first gets the playing unit's 100 patch memories (SRAM 0x0000-0x3777, 100 records of 142 bytes, found by
+  diffing the Standard and Guitar factory resets; recalls and menus never write there, a patch-99 DT1 lands at
+  0x36ed), its System Function block when it differs, and its INPUT level. From the change on it takes all the host's
+  MIDI and the editor follows it (`emitFullState`). It plays the new patch once its CSP muted and came back at full
+  fader (`CSPDispatcher::isMuted()` / `faderGain()`, new), or 0.5 s with no mute, or 3 s at most; then 0.25 s warm-up and
+  a 0.25 s crossover (gains halfway between sin²/cos² and sin/cos: the board cannot read a patch's direct/effect mix,
+  so either is within 1.5 dB). Decisions on a 32-sample grid; when nothing is changing the one unit runs the whole
+  host block as before. Checks: 356 of 364 matrix hashes identical to the build before; the 8 that changed are the
+  `OL_SWEEP` scenes (a program change every 16 blocks, now taken over). `ol_matrix.sh` 0 failures in 306 runs. A
+  change at 2 s on a steady input (p0>5, 4>13, 13>40, 40>0, 19>64): no dropout (base -40 to -77 dB), level goes
+  straight to the new patch's own; block sizes 32/64/128/256 give one hash. Known limit: a program map edited on the
+  panel in the session is not copied (its SRAM place is not found; it is not saved with the session either).
+- **Found, not fixed (was there before):** an OL-3S host sample-rate change while playing can give a burst of a few
+  samples up to 10x full scale about 0.2 s after the switch (base build, no patch change: `OL_STEADY=1
+  OL_RATE=2.4:44100 OL_BLOCK=333`, p0, peak 10.4; `OL_RATE=1.5:44100`, block 256, peak 6.7). The matrix misses it
+  (pluck input, peak limit 4). Look at the converter/analog stage on `setSamplerate`.
+- **Triplex R, looked at 8:05 AM ET, left as it is:** the old patch keeps playing for about 0.8 s after the change,
+  then the SRV-330's mute relay (bit 1 of the relay port, `sxxLib/device.cpp`) cuts the wet leg while the program
+  loads, and the new reverb starts from an empty memory: a dip of 3 to 6 dB for about 0.3 s with the dry signal
+  untouched and no click (largest steps after the change are the noise input's own). That is the unit's own
+  behaviour, not a gap; the same twin cure would hide it if the owner wants that. D and X: under 2 dB, nothing to do.
+- **Triplex opens at 1483 pt: answered.** Not the framework: the owner's own configs hold a saved zoom,
+  `Triplex-R-330.xml` scale 169.42 (876.5 x 1.694 = 1485 pt), `Triplex-D-330.xml` 158.13, X 100. A window resized
+  by its corner is saved as the zoom (`EditorWindow::resized`). Item 3's fixed steps should snap such a value to
+  the nearest step on load.
 
 To hear the fix: Actions › "Review plug-ins (macOS)" on `ui/2026-12-05` (it now also builds CandyVerb
 and Triplex R/D/X; artifact `tus-effects-macos`).
@@ -126,8 +149,7 @@ and Triplex R/D/X; artifact `tus-effects-macos`).
 
 ## Next chat, in order
 
-1. OL-3S patch-change gap (above), then the Triplex R dip.
-2. The interface, items 1 to 7 above. It needs the JUCE plug-ins configured (compile-check here, the
+1. The interface, items 1 to 7 above (the OL-3S gap is fixed and the Triplex R dip and size answered, see above). It needs the JUCE plug-ins configured (compile-check here, the
    owner's Mac run to see it). Start from the shared bar (item 1) in `jucePluginData` so all five use
-   one template, then zoom (3, find the Triplex 1483 pt cause first), fold (2), the browser (4) and
+   one template, then zoom (3; the Triplex 1483 pt cause is a saved zoom, see above), fold (2), the browser (4) and
    quick list / Save (5), the ▲ ▼ arrows and `background.png` edits (6), A/B (7).

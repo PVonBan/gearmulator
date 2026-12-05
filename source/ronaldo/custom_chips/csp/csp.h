@@ -118,6 +118,11 @@ public:
   // Config register A's load mode
   inline bool isLoadMode() const { return cspStatic->loadMode; }
 
+  // Config register B's mute bit and the output fader it drives (0x7ff = full level). A host that runs two
+  // devices reads them to tell when a reloaded program plays again.
+  inline bool isMuted() const { return cspStatic->muted; }
+  inline int32_t faderGain() const { return m_runtime->faderGain; }
+
   inline void hostWrite(size_t address, uint8_t data)
   {
     cspJit->hostWrite(address, data);

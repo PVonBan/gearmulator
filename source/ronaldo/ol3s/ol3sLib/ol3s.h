@@ -45,9 +45,13 @@
 namespace boss
 {
 	class Ol3sMcu;
+	class Ol3sDevice;
 
 	class Ol3s : public synthLib::Device
 	{
+		// runs two of these and hands each the host's MIDI and audio itself, see ol3sDevice.h
+		friend class Ol3sDevice;
+
 	public:
 		Ol3s();
 		Ol3s(const synthLib::DeviceCreateParams& _params);

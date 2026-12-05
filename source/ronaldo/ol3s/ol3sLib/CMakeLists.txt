@@ -7,7 +7,7 @@ add_library(ol3sLib STATIC)
 set(SOURCES
 	ol3s.cpp ol3s.h
 	ol3sliveedit.cpp ol3sliveedit.h
-	ol3sDevice.h
+	ol3sDevice.cpp ol3sDevice.h
 	ol3s_mcu.h
 	ol3smiditypes.h
 	ol3ssysex.cpp ol3ssysex.h

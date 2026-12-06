@@ -736,12 +736,26 @@ namespace sxxJucePlugin
 				// "AlgorithmNumber"
 				for (auto* e = focus; e && info.name.empty(); e = e->GetParentNode())
 				{
-					if (!e->IsClassSet("knobItem"))
-						continue;
-					if (auto* title = e->QuerySelector(".knobTitle"))
-						info.name = title->GetInnerRML();
+					// an editor knob's title, or the label of a front panel band (MIX, INPUT, VOLUME, ALGORITHM)
+					if (e->IsClassSet("knobItem"))
+					{
+						if (auto* title = e->QuerySelector(".knobTitle"))
+							info.name = title->GetInnerRML();
+					}
+					else if (e->IsClassSet("fpBand"))
+					{
+						if (auto* label = e->QuerySelector(".fpKLabel, .fpLabel"))
+						{
+							// printed in capitals: "MIX" reads as "Mix"
+							info.name = label->GetInnerRML();
+							for (size_t i = 1; i < info.name.size(); ++i)
+								if (info.name[i - 1] != ' ')
+									info.name[i] = static_cast<char>(std::tolower(static_cast<unsigned char>(info.name[i])));
+						}
+						break;
+					}
 				}
-				if (info.name.empty())
+				if (info.name.empty() && p->getDescription().displayName != p->getDescription().name)
 					info.name = p->getDescription().displayName;
 				if (info.name.empty())
 				{

@@ -458,8 +458,12 @@ int main(const int _argc, char* _argv[])
 							deviceBuffer.setSample(c, s, v);
 					}
 				}
-				else if (!script.empty())
+				else
+				{
+					// The device processes in place: without this the plugin's last output was its next input, a
+					// feedback loop that kept the meters and the editor busy in what was meant as an idle test
 					deviceBuffer.clear();
+				}
 			}
 
 			processBlock(i);

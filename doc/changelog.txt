@@ -18,9 +18,6 @@ Framework:
         draw what is already on screen is skipped, and the search for tempo
         labels no longer runs before every frame.
 
-- [Fix] Studio One: a skin that folds part of itself away (Triplex) left an
-        empty band in the plug-in window.
-
 Triplex R-330 / D-330 / X-330:
 
 - [Imp] New interface: a front panel in the JV-2080, RSP-550 and JP-8000

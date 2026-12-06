@@ -16,6 +16,11 @@ namespace Rml
 	class Event;
 }
 
+namespace juceRmlUi
+{
+	class Menu;
+}
+
 namespace jucePluginEditorLib
 {
 	class Editor;
@@ -37,7 +42,7 @@ namespace jucePluginEditorLib
 			// The grid button: the product's browser, or, without one, the full list as a menu
 			std::function<void()> onBrowse;
 			// The zoom steps in percent and the default; the window never opens taller than about 85% of the screen
-			std::vector<int> zoomSteps{75, 90, 100, 110, 125, 150};
+			std::vector<int> zoomSteps{75, 90, 100, 110, 125, 150, 175, 200};
 			int defaultZoom = 100;
 		};
 
@@ -76,6 +81,9 @@ namespace jucePluginEditorLib
 		void setFolded(bool _folded);
 		bool isFolded() const { return m_options.folded; }
 
+		// A product's own sections of the ⋯ menu (View, MIDI, Unit, Help...), added after the bar's own entries
+		void setMoreMenuExtension(std::function<void(juceRmlUi::Menu&)> _extend) { m_extendMore = std::move(_extend); }
+
 		void refresh();
 
 		// the zoom the window opens at: the saved step, or the default, or the largest step whose window fits the screen
@@ -105,6 +113,7 @@ namespace jucePluginEditorLib
 		Editor& m_editor;
 		PresetSource& m_source;
 		Options m_options;
+		std::function<void(juceRmlUi::Menu&)> m_extendMore;
 
 		Rml::Element* m_root = nullptr;
 		Rml::Element* m_number = nullptr;

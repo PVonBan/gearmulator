@@ -541,3 +541,9 @@ scrollbarvertical sliderbar
 body:not(.folded) .fpEditor .edOpen { display: block; }
 body:not(.folded) .fpEditor .edClosed { display: none; }
 body:not(.folded) .fpEditor { color: #5AA8E6; border-color: #5AA8E6; background-color: #16283A; }
+
+/* editor views: the accent of the selected view, group and block */
+.vwBtn.selected { color: #5AA8E6; border-color: #5AA8E6; background-color: #16283A; }
+.grpTab.selected { color: #5AA8E6; border-color: #5AA8E6; background-color: #16283A; }
+.flBlk.selected { border: 2dp #5AA8E6; background-color: #16283A; }
+.sec.grpSelected { border-color: #5AA8E6; }

@@ -565,3 +565,9 @@ body:not(.folded) .fpEditor .edClosed { display: none; }
 body:not(.folded) .fpEditor { color: #F07A3C; border-color: #F07A3C; background-color: #3B2216; }
 
 .fpLcdSmall { background-color: #080808; }
+
+/* editor views: the accent of the selected view, group and block */
+.vwBtn.selected { color: #F07A3C; border-color: #F07A3C; background-color: #3A2016; }
+.grpTab.selected { color: #F07A3C; border-color: #F07A3C; background-color: #3A2016; }
+.flBlk.selected { border: 2dp #F07A3C; background-color: #3A2016; }
+.sec.grpSelected { border-color: #F07A3C; }

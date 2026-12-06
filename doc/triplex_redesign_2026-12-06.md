@@ -78,5 +78,17 @@ Controller page 1 (R-330): Mix, Time, Pre-delay, Size, High cut, Low cut, ER lev
   folded height 309dp, Editor (lua `editorToggle`) and About (`url` attribute), bar fold hidden when the skin has
   `btEditor`, meter IN | OUT (`btMeterIn` / `btMeterOut`, OUT = the processor's output levels). Mac build OK.
 - 2026-12-06 11:05 AM: D-330 (RSP-550 look) and X-330 (JP-8000 look) front panels, the same markup and code.
-- Next: the editor area itself (view switch, Tabs restyled from the existing pages, Flow, Graph); meter LEDs are the
-  unit's 7 per side for now.
+- 2026-12-06 11:30 AM: the editor area and the T0 menus, all three plug-ins.
+  - Views (triplex.lua `setupEditorViews`, triplex.rcss "editor views"): Tabs | Flow | Graph above the pages,
+    saved as skin variable `editView`, Ctrl/Cmd+1/2/3. Groups are built from the skin: every `.sec` of the
+    algorithm's edit family, then the other effect pages; a page the algorithm doesn't use is a dimmed tab that
+    says so (`grpHint`). Family / page conditions are evaluated in lua (the bound classes update a frame later).
+  - Flow: IN, the groups in page order as blocks with a coloured cap (time / space / tone / dynamics / modulation)
+    and their first control's value, parallel sections (L / R, A / B, bands) as lanes of up to three rows, OUT; the
+    selected block's section below. The order is the skin's section order, not yet the manuals' routing.
+  - Graph: every section's graph, the selected group's controls with its graph, group tabs below.
+  - ⋯ menu (sxxEditor `addMoreMenuSections`, PresetBar `setMoreMenuExtension`): preset copy / paste, View
+    (Editor, Edit view, Zoom), MIDI learn, Unit settings, Help (shortcuts, About). Algorithm picker grouped in
+    families (combo attribute `families`, juceRmlUi ElemComboBox). Zoom 100-200 % for Triplex (13dp text is 10 pt
+    at 100 %), the bar's default steps now 75-200.
+- Next: the Flow routing per algorithm from the SRV/SDE/SDX-330 manuals' block diagrams; 24-segment meters (open).

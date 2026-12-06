@@ -178,6 +178,50 @@ namespace juceRmlUi
 		return result;
 	}
 
+	namespace
+	{
+		// The attribute families="Reverb:0-18;Plate:19-28;..." groups the list into submenus by value range (the
+		// Triplex algorithm pickers, board T0). Values outside every range stay in the top level.
+		struct Family
+		{
+			std::string name;
+			int first = 0;
+			int last = 0;
+		};
+
+		std::vector<Family> parseFamilies(const std::string& _attr)
+		{
+			std::vector<Family> result;
+			size_t pos = 0;
+			while (pos < _attr.size())
+			{
+				auto end = _attr.find(';', pos);
+				if (end == std::string::npos)
+					end = _attr.size();
+				const auto item = _attr.substr(pos, end - pos);
+				pos = end + 1;
+				const auto colon = item.rfind(':');
+				if (colon == std::string::npos)
+					continue;
+				Family f;
+				f.name = item.substr(0, colon);
+				const auto range = item.substr(colon + 1);
+				const auto dash = range.find('-');
+				try
+				{
+					f.first = std::stoi(range.substr(0, dash));
+					f.last = dash == std::string::npos ? f.first : std::stoi(range.substr(dash + 1));
+				}
+				catch (...)
+				{
+					continue;
+				}
+				result.push_back(f);
+			}
+			return result;
+		}
+	}
+
 	void ElemComboBox::onClick(const Rml::Event&)
 	{
 		if (m_options.empty())
@@ -290,6 +334,11 @@ namespace juceRmlUi
 
 		std::set<std::string> seenLabels;
 
+		const auto families = parseFamilies(GetAttribute<Rml::String>("families", ""));
+		std::vector<juce::PopupMenu> subs(families.size());
+		std::vector<bool> subCurrent(families.size(), false);
+		std::vector<bool> subAdded(families.size(), false);
+
 		for (size_t i = 0; i < m_options.size(); ++i)
 		{
 			const auto& option = m_options[i];
@@ -300,8 +349,53 @@ namespace juceRmlUi
 			if (m_collapseDuplicates && !seenLabels.insert(option.text).second)
 				continue;
 
+			const auto text = juce::String::fromUTF8(option.text.c_str());
+			const bool current = option.value == currentValue;
+
+			size_t fam = families.size();
+			for (size_t f = 0; f < families.size(); ++f)
+			{
+				if (option.value >= families[f].first && option.value <= families[f].last)
+				{
+					fam = f;
+					break;
+				}
+			}
+
 			// item ids must be positive, 0 is "dismissed"
-			menu.addItem(static_cast<int>(i) + 1, juce::String::fromUTF8(option.text.c_str()), true, option.value == currentValue);
+			if (fam < families.size())
+			{
+				subs[fam].addItem(static_cast<int>(i) + 1, text, true, current);
+				subCurrent[fam] = subCurrent[fam] || current;
+				// a family's submenu goes where its first entry is
+				if (!subAdded[fam])
+				{
+					subAdded[fam] = true;
+					menu.addItem(-static_cast<int>(fam) - 1, {}, false);	// placeholder, replaced below
+				}
+				continue;
+			}
+			menu.addItem(static_cast<int>(i) + 1, text, true, current);
+		}
+
+		if (!families.empty())
+		{
+			// rebuild with the families' submenus in the placeholders' places
+			juce::PopupMenu grouped;
+			for (juce::PopupMenu::MenuItemIterator it(menu); it.next();)
+			{
+				const auto& item = it.getItem();
+				if (item.itemID < 0)
+				{
+					const auto f = static_cast<size_t>(-item.itemID - 1);
+					grouped.addSubMenu(juce::String::fromUTF8(families[f].name.c_str()), subs[f], true, nullptr, subCurrent[f]);
+				}
+				else
+				{
+					grouped.addItem(item.itemID, item.text, item.isEnabled, item.isTicked);
+				}
+			}
+			menu = grouped;
 		}
 
 		// The document may be reloaded while the popup is up - a driver change rebuilds the

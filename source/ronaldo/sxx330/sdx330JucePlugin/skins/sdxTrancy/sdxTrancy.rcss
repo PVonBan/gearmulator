@@ -540,3 +540,9 @@ body:not(.folded) .fpEditor { color: #0B0B0B; border-color: #0B0B0B; background-
 .fpModel { color: #0B0B0B; }
 .fpSelBtn.on { color: #FF8A3D; }
 body:not(.folded) .fpEditor { color: #FF8A3D; border-color: #FF8A3D; }
+
+/* editor views: the accent of the selected view, group and block */
+.vwBtn.selected { color: #FF8A3D; border-color: #FF8A3D; background-color: #3A2414; }
+.grpTab.selected { color: #FF8A3D; border-color: #FF8A3D; background-color: #3A2414; }
+.flBlk.selected { border: 2dp #FF8A3D; background-color: #3A2414; }
+.sec.grpSelected { border-color: #FF8A3D; }

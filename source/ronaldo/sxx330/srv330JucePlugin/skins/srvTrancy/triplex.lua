@@ -3395,6 +3395,352 @@ local function setupSpaces()
 	end)
 end
 
+-- ---- editor views (boards T6 / T8 / T15 / T16) ------------------------------------------------
+
+-- The editor area shows the edit pages three ways: Tabs (one tab per function group), Flow (the
+-- algorithm as blocks, the selected block's controls below) and Graph (the graphs of the algorithm,
+-- the selected group's controls with them). The groups come from the skin itself: every section
+-- (.sec) of the algorithm's edit family, then the other effect pages (Gate, Pitch, EQ, Control...).
+-- A page the algorithm doesn't use stays as a dimmed tab. The selected group is shared by the views.
+-- The conditions that hide families and pages are evaluated here, because the bound classes only
+-- update on the next frame, after a parameter change reaches lua.
+
+-- in a function of its own: the file's main chunk is at Lua's 200 locals
+local setupEditorViews = (function()
+
+local ED_VIEWS = { "tabs", "flow", "graph" }
+local ED_GRAPHS = ".graphBox, .dlyGraph, .lfoGraph, .spaceGraph, .envGraph"
+local ED_PAGES = {
+	btTabAlgorithm = "Algorithm", btTabEdit = "Edit", btTabGate = "Gate", btTabReverb = "Reverb",
+	btTabEqualizer = "EQ", btTabCtrlAssign = "Control", btTabPitch = "Pitch", btTabDucking = "Ducking",
+	btTabModulation = "Modulation", btTabThreeD = "3D", btTabLevel = "Level",
+}
+-- what a block does, for its coloured cap (time / space / tone / dynamics / modulation)
+local ED_KINDS = {
+	{ "dyn",   { "GATE", "DUCK", "NON%-LINEAR", "ENVELOPE", "LEVEL", "OUTPUT", "OVERDRIVE" } },
+	{ "time",  { "DELAY", "TAP", "FEEDBACK", "TEMPO", "EARLY", "PRE" } },
+	{ "mod",   { "CHORUS", "LFO", "MODULATION", "PHASE", "ENSEMBLE", "SPEED", "VOICE", "PITCH", "FLANG", "VINTAGE", "SPEAKER" } },
+	{ "tone",  { "DAMP", "EQ", "LOW", "HIGH", "MID", "BAND" } },
+	{ "space", { "ROOM", "PLATE", "3D", "PAN", "AMBIENCE", "SPACE", "REVERB" } },
+}
+
+local Ed = { view = "tabs", sel = nil, groups = {}, cond = {}, subEls = {}, subParams = {} }
+
+local function edDisabled(el, v)
+	local expr = el and el:GetAttribute("data-class-juceConditionDisabled")
+	if not expr or expr == "" or expr == "false" then return false end
+	if expr == "true" then return true end
+	local f = Ed.cond[expr]
+	if f == nil then
+		local s = expr:gsub("AlgorithmNumber_value", "v"):gsub("&&", " and "):gsub("||", " or ")
+		s = s:gsub("!=", "~="):gsub("!", " not ")
+		f = load("local v = ... return " .. s) or false
+		Ed.cond[expr] = f
+	end
+	if not f then return el:IsClassSet("juceConditionDisabled") end
+	local ok, r = pcall(f, v)
+	return ok and r and true or false
+end
+
+local function edLabel(t)
+	t = (t or ""):gsub("^%s+", ""):gsub("%s+$", "")
+	local out = {}
+	for w in t:gmatch("%S+") do
+		if #w <= 2 or w:find("%d") then out[#out + 1] = w
+		else out[#out + 1] = w:sub(1, 1) .. w:sub(2):lower() end
+	end
+	local s = table.concat(out, " ")
+	return s
+end
+
+local function edKind(title)
+	local t = (title or ""):upper()
+	for _, k in ipairs(ED_KINDS) do
+		for _, pat in ipairs(k[2]) do
+			if t:find(pat) then return k[1] end
+		end
+	end
+	return "space"
+end
+
+-- a parallel lane: a section of a pair or set that runs side by side (L / R, voice A / B, bands)
+local function edLaneSet(title)
+	local t = (title or ""):upper()
+	local base = t:match("^(.-)%s+[LR]$") or t:match("^(.-)%s+[AB]$")
+	if base then return base end
+	if t == "LOW" or t == "LOW-MID" or t == "MID" or t == "HIGH-MID" or t == "HIGH" then return "BANDS" end
+	return nil
+end
+
+local function edFirstParam(el)
+	local k = el and el:QuerySelector("knob")
+	return k and k:GetAttribute("param") or nil
+end
+
+local function edText(p)
+	if not p then return "" end
+	local ok, t = pcall(params.getText, p)
+	return ok and t or ""
+end
+
+local function edPageFor(n)
+	local list = document:QuerySelectorAll(".effectPage")
+	for i = 1, #list do
+		if list[i]:GetAttribute("tabpage") == n then return list[i] end
+	end
+	return nil
+end
+
+local function edCollect()
+	local v = params.get("AlgorithmNumber") or 0
+	local groups = {}
+	local bar = document:QuerySelector(".layoutTabButtons")
+	if not bar then return groups end
+	local btns = bar:QuerySelectorAll(".btTab")
+	for i = 1, #btns do
+		local b = btns[i]
+		local cls
+		for c, _ in pairs(ED_PAGES) do
+			if b:IsClassSet(c) then cls = c end
+		end
+		local page = edPageFor(b:GetAttribute("tabbutton"))
+		local title, dis
+		if cls == "btTabEdit" and page then
+			local fams = page:QuerySelectorAll(".editFamily")
+			for f = 1, #fams do
+				if not edDisabled(fams[f], v) then
+					local secs = fams[f]:QuerySelectorAll(".sec")
+					for s = 1, #secs do
+						if not edDisabled(secs[s], v) then
+							local te = secs[s]:QuerySelector(".secTitle")
+							local st = te and te.inner_rml or "Edit"
+							groups[#groups + 1] = { key = "e" .. #groups + 1 .. st, label = edLabel(st), title = st,
+								btn = b, sec = secs[s], flow = true, kind = edKind(st), lane = edLaneSet(st),
+								graph = secs[s]:QuerySelector(ED_GRAPHS) ~= nil, param = edFirstParam(secs[s]) }
+						end
+					end
+				end
+			end
+		elseif cls and page then
+			title = ED_PAGES[cls]
+			dis = edDisabled(b, v)
+			-- a page the algorithm doesn't use, named like one of its sections (the R-330 gate), is left out
+			local dup = false
+			for _, g in ipairs(groups) do
+				if dis and g.label:upper() == title:upper() then dup = true end
+			end
+			if dup then title = nil end
+		end
+		if cls and page and cls ~= "btTabEdit" and ED_PAGES[cls] and title then
+			groups[#groups + 1] = { key = "p" .. cls, label = title, title = title:upper(), btn = b, page = page,
+				dis = dis, flow = cls ~= "btTabAlgorithm" and cls ~= "btTabCtrlAssign",
+				kind = edKind(title), param = edFirstParam(page) }
+		end
+	end
+	return groups
+end
+
+local function edFind(key)
+	for _, g in ipairs(Ed.groups) do
+		if g.key == key then return g end
+	end
+	return nil
+end
+
+local function edApply()
+	local g = edFind(Ed.sel)
+	if g == nil or g.dis then
+		g = nil
+		for _, c in ipairs(Ed.groups) do
+			if not c.dis and c.sec then g = c; break end
+		end
+		if g == nil then
+			for _, c in ipairs(Ed.groups) do
+				if not c.dis then g = c; break end
+			end
+		end
+		Ed.sel = g and g.key or nil
+	end
+	if g then g.btn:Click() end
+	local graphView = Ed.view == "graph"
+	for _, c in ipairs(Ed.groups) do
+		if c.sec then
+			local mine = g ~= nil and c.key == g.key
+			c.sec:SetClass("grpHide", not mine and not (graphView and c.graph))
+			c.sec:SetClass("grpGraphOnly", graphView and not mine)
+			c.sec:SetClass("grpSelected", graphView and mine)
+		end
+	end
+	local tabs = document:QuerySelectorAll(".grpTab")
+	for i = 1, #tabs do
+		tabs[i]:SetClass("selected", g ~= nil and tabs[i]:GetAttribute("data-k") == g.key)
+	end
+	local blks = document:QuerySelectorAll(".flBlk")
+	for i = 1, #blks do
+		blks[i]:SetClass("selected", g ~= nil and blks[i]:GetAttribute("data-k") == g.key)
+	end
+end
+
+local function edHint(text)
+	local h = document:GetElementById("grpHint")
+	if h then h.inner_rml = text or "" end
+end
+
+local function edSelect(key)
+	local g = edFind(key)
+	if not g then return end
+	if g.dis then
+		edHint(g.label .. ": not used by this algorithm")
+		return
+	end
+	edHint("")
+	Ed.sel = key
+	edApply()
+end
+
+local function edBlock(g, h)
+	local sub = edText(g.param)
+	return '<div class="flBlk" data-k="' .. g.key .. '" style="height: ' .. h .. 'dp;"><div class="flCap cap-' .. g.kind ..
+		'"/><div class="flName">' .. g.title .. '</div><div class="flSub" data-p="' .. (g.param or "") .. '">' .. sub .. '</div></div>'
+end
+
+local FLOW_H = 128
+
+local function edBuildFlow()
+	local host = document:GetElementById("flowChain")
+	if not host then return end
+	-- columns: a block on its own, or a set of parallel lanes (up to three rows a column)
+	local cols, i, list = {}, 1, {}
+	for _, g in ipairs(Ed.groups) do
+		if g.flow and not g.dis then list[#list + 1] = g end
+	end
+	while i <= #list do
+		local g = list[i]
+		if g.lane then
+			local set = { g }
+			local j = i + 1
+			while j <= #list and list[j].lane == g.lane do set[#set + 1] = list[j]; j = j + 1 end
+			-- up to three rows a column, the lanes spread evenly over the columns
+			local ncol = math.ceil(#set / 3)
+			local per = math.ceil(#set / ncol)
+			for k = 1, #set, per do
+				local col = {}
+				for m = k, math.min(k + per - 1, #set) do col[#col + 1] = set[m] end
+				cols[#cols + 1] = col
+			end
+			i = j
+		else
+			cols[#cols + 1] = { g }
+			i = i + 1
+		end
+	end
+	local rml = '<div class="flEnd">IN<div class="flSub">' .. edText("InputGain") .. '</div></div>'
+	for _, col in ipairs(cols) do
+		local n = #col
+		local h = math.floor((FLOW_H - 8 * (n - 1)) / n)
+		rml = rml .. '<div class="flWire"/><div class="flCol">'
+		for _, g in ipairs(col) do rml = rml .. edBlock(g, h) end
+		rml = rml .. '</div>'
+	end
+	rml = rml .. '<div class="flWire"/><div class="flEnd">OUT<div class="flSub">' .. edText("Balance") .. '</div></div>'
+	host.inner_rml = rml
+	Ed.subEls = {}
+	local blks = host:QuerySelectorAll(".flBlk")
+	for k = 1, #blks do
+		local key = blks[k]:GetAttribute("data-k")
+		blks[k]:AddEventListener("click", function() edSelect(key) end)
+	end
+	local subs = host:QuerySelectorAll(".flSub")
+	for k = 1, #subs do
+		local p = subs[k]:GetAttribute("data-p")
+		if p and p ~= "" then
+			Ed.subEls[#Ed.subEls + 1] = { el = subs[k], p = p }
+			if not Ed.subParams[p] then
+				Ed.subParams[p] = true
+				pcall(params.onChange, p, function()
+					for _, s in ipairs(Ed.subEls) do
+						if s.p == p then s.el.inner_rml = edText(p) end
+					end
+				end)
+			end
+		end
+	end
+end
+
+local function edBuildTabs()
+	local host = document:GetElementById("grpTabs")
+	if not host then return end
+	local rml = ""
+	for _, g in ipairs(Ed.groups) do
+		rml = rml .. '<div class="grpTab' .. (g.dis and " dimmed" or "") .. '" data-k="' .. g.key .. '"' ..
+			(g.dis and ' title="Not used by this algorithm"' or "") .. '>' .. g.label .. '</div>'
+	end
+	host.inner_rml = rml
+	local tabs = host:QuerySelectorAll(".grpTab")
+	for k = 1, #tabs do
+		local key = tabs[k]:GetAttribute("data-k")
+		tabs[k]:AddEventListener("click", function() edSelect(key) end)
+	end
+end
+
+local function edRebuild()
+	-- keep the selection on a group of the same name when the algorithm changes
+	local old = edFind(Ed.sel)
+	Ed.groups = edCollect()
+	if old then
+		Ed.sel = nil
+		for _, g in ipairs(Ed.groups) do
+			if g.label == old.label and not g.dis then Ed.sel = g.key; break end
+		end
+	end
+	edBuildTabs()
+	edBuildFlow()
+	edHint("")
+	edApply()
+end
+
+function setEditView(view)
+	local idx = 1
+	for i, v in ipairs(ED_VIEWS) do
+		if v == view then idx = i end
+	end
+	Ed.view = ED_VIEWS[idx]
+	for i, v in ipairs(ED_VIEWS) do
+		document:SetClass("vw-" .. v, i == idx)
+		local b = document:GetElementById("vw" .. v:sub(1, 1):upper() .. v:sub(2))
+		if b then b:SetClass("selected", i == idx) end
+	end
+	skinvars.set("editView", idx - 1)
+	edApply()
+end
+
+local function setupEditorViews()
+	if not document:GetElementById("grpTabs") then return end
+	local saved = skinvars.get("editView") or 0
+	Ed.groups = edCollect()
+	edBuildTabs()
+	edBuildFlow()
+	setEditView(ED_VIEWS[(saved or 0) + 1] or "tabs")
+	params.onChange("AlgorithmNumber", function() edRebuild() end)
+	skinvars.onChange("editView", function(value)
+		local v = ED_VIEWS[(value or 0) + 1]
+		if v and v ~= Ed.view then setEditView(v) end
+	end)
+	-- Ctrl (Cmd) + 1 / 2 / 3 switch the view while the editor is open
+	document:AddEventListener("keydown", function(ev)
+		local p = ev.parameters
+		if not (p.ctrl_key == 1 or p.meta_key == 1) or document:IsClassSet("folded") then return end
+		local k = p.key_identifier
+		if k >= 3 and k <= 5 then
+			setEditView(ED_VIEWS[k - 2])
+			ev:StopPropagation()
+		end
+	end)
+end
+
+return setupEditorViews
+end)()
+
 -- ---- setup ------------------------------------------------------------------------------------
 
 function triplexInit()
@@ -3415,4 +3761,5 @@ function triplexInit()
 	setupPointGraph("roomCanvas", ROOM)
 	setupPointGraph("duckCanvas", DUCK)
 	setupPointGraph("rotorCanvas", ROTOR)
+	setupEditorViews()
 end

@@ -982,6 +982,8 @@ namespace jucePluginEditorLib
 			if (auto* state = m_editor.getProcessor().getEditorState())
 				state->setGuiScale(m_options.defaultZoom);
 		});
+		if (m_extendMore)
+			m_extendMore(menu);
 		_event.StopPropagation();
 		menu.runModal(_event);
 	}

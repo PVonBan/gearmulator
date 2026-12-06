@@ -1123,3 +1123,52 @@ body.folded .button_browser:hover { decorator: image(button_browser_hover fill);
 {
 	font-size: 30dp;
 }
+
+/* ---- editor views (boards T6 / T8 / T15 / T16): Tabs | Flow | Graph ----------------------------
+   The accent colours of the selected switch, tab and block are in each skin's own rcss. */
+
+#imgEffects, .layoutTabButtons { display: none; }
+.edBar { position: absolute; left: 5dp; top: 8dp; width: 320dp; height: 40dp; }
+.vwSwitch { display: flex; flex-direction: row; gap: 0dp; }
+.vwBtn { width: 100dp; height: 36dp; line-height: 34dp; text-align: center; font-size: 17dp; font-weight: bold; color: #CFCFD6;
+	background-color: #25242A; border: 1dp #39383F; box-sizing: border-box; }
+#vwTabs { border-top-left-radius: 8dp; border-bottom-left-radius: 8dp; }
+#vwGraph { border-top-right-radius: 8dp; border-bottom-right-radius: 8dp; }
+.vwBtn:hover { background-color: #303038; }
+
+.grpTabs { position: absolute; left: 330dp; top: 8dp; width: 1140dp; height: 40dp; display: flex; flex-direction: row; gap: 6dp; }
+.grpTab { flex: 0 1 auto; min-width: 54dp; height: 36dp; line-height: 34dp; padding: 0dp 14dp; text-align: center; font-size: 17dp;
+	white-space: nowrap; overflow: hidden; color: #CFCFD6; background-color: #1E1D22; border: 1dp #39383F; border-radius: 8dp;
+	box-sizing: border-box; }
+.grpTab:hover { background-color: #2A2930; }
+.grpTab.dimmed { color: #5E5E66; border-color: #2C2B31; background-color: #18171B; }
+.grpTab.dimmed:hover { background-color: #18171B; }
+.grpHint { position: absolute; right: 11dp; top: 50dp; height: 18dp; font-size: 14dp; color: #8A8A92; white-space: nowrap; }
+body.vw-flow .grpHint { top: 198dp; }
+body.vw-graph .grpHint { top: 652dp; }
+body.vw-graph .grpTabs { left: 5dp; top: 672dp; width: 1464dp; }
+
+.flowChain { display: none; }
+body.vw-flow .flowChain { display: flex; position: absolute; left: 5dp; top: 58dp; width: 1464dp; height: 140dp; flex-direction: row;
+	align-items: center; border-bottom: 1dp #39383F; box-sizing: border-box; padding-bottom: 6dp; }
+.flEnd { flex: 0 0 76dp; height: 56dp; text-align: center; font-size: 15dp; font-weight: bold; color: #CFCFD6; padding-top: 7dp;
+	background-color: #1E1D22; border: 1dp #39383F; border-radius: 6dp; box-sizing: border-box; }
+.flWire { flex: 0 0 16dp; height: 2dp; background-color: #5A5A62; }
+.flCol { flex: 1 1 150dp; min-width: 84dp; display: flex; flex-direction: column; gap: 8dp; }
+.flBlk { position: relative; width: 100%; overflow: hidden; background-color: #25242A; border: 1dp #39383F; border-radius: 6dp;
+	box-sizing: border-box; padding: 9dp 8dp 0dp 8dp; }
+.flBlk:hover { background-color: #303038; }
+.flCap { position: absolute; left: 0dp; top: 0dp; width: 100%; height: 4dp; }
+.cap-time { background-color: #EF7D1F; }
+.cap-space { background-color: #F2C531; }
+.cap-tone { background-color: #EDE8DA; }
+.cap-dyn { background-color: #E0453A; }
+.cap-mod { background-color: #7FB8E8; }
+.flName { font-size: 15dp; font-weight: bold; color: #EEEEF2; white-space: nowrap; overflow: hidden; line-height: 18dp; }
+.flSub { font-size: 14dp; color: #A8A8B0; white-space: nowrap; overflow: hidden; line-height: 18dp; }
+.flEnd .flSub { font-weight: normal; }
+
+body.vw-tabs .effectArea, body.vw-graph .effectArea { top: 58dp; height: 606dp; }
+body.vw-flow .effectArea { top: 206dp; height: 508dp; }
+.sec.grpHide { display: none; }
+.grpGraphOnly .knobItem, .grpGraphOnly .inspector { display: none; }

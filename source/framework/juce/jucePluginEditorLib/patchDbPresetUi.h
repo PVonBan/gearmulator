@@ -30,13 +30,17 @@ namespace jucePluginEditorLib
 	class PatchDbPresetUi
 	{
 	public:
-		PatchDbPresetUi(Editor& _editor, const std::string& _browserTab, const std::string& _wheelId, const int _defaultZoom = 100)
+		PatchDbPresetUi(Editor& _editor, const std::string& _browserTab, const std::string& _wheelId, const int _defaultZoom = 100,
+			std::vector<int> _zoomSteps = {})
 			: m_editor(_editor), m_browserTab(_browserTab)
 		{
 			m_source = std::make_unique<PatchDbPresetSource>(_editor.getProcessor());
 
 			PresetBar::Options options;
 			options.defaultZoom = _defaultZoom;
+			// a skin whose smallest text falls under 10 pt at the lower steps offers only the steps above (DESIGN_GUIDE)
+			if (!_zoomSteps.empty())
+				options.zoomSteps = std::move(_zoomSteps);
 			// as the skin's script left it on load (Triplex starts folded until it was opened once)
 			const auto* root = _editor.getRmlRootElement();
 			const auto* saved = _editor.getProcessor().getSkinVariables().get("folded");

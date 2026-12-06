@@ -55,6 +55,7 @@ namespace sxxJucePlugin
 		// the asterisk over the PROGRAM digits while the patch is edited
 		void updateProgramModified();
 		// The settings need the whole editor: folded, it opens on the parameters page, see triplex.lua
+		void addMoreMenuSections(juceRmlUi::Menu& _menu);
 		void unfoldForSettings();
 
 		// The D-330's "—": a note the unit does not follow, because its time was turned by hand. It is shown, the

@@ -1,6 +1,7 @@
 #include "sxxEditor.h"
 
 #include <algorithm>
+#include <array>
 
 #include <juceRmlPlugin/skinConverter/skinConverterOptions.h>
 
@@ -20,6 +21,7 @@
 #include "sxxLib/srv330sysex.h"
 
 #include "jucePluginEditorLib/pluginProcessor.h"
+#include "jucePluginEditorLib/pluginEditorState.h"
 #include "jucePluginEditorLib/patchmanager/patchmanager.h"
 #include "juceRmlUi/rmlElemButton.h"
 
@@ -42,6 +44,8 @@ namespace sxxJucePlugin
 {
 	namespace
 	{
+		constexpr std::array<int, 6> g_zoomSteps{100, 110, 125, 150, 175, 200};
+
 		// Strip every " (Type ...)" suffix so an algorithm shows its base structure name.
 		std::string stripAlgorithmType(std::string_view _name)
 		{
@@ -182,7 +186,9 @@ namespace sxxJucePlugin
 		installProgramScroll();
 
 		// 100% = the new default size, 990 points wide (rootScale 0.565)
-		m_presetUi = std::make_unique<jucePluginEditorLib::PatchDbPresetUi>(*this, "button_2_browser", "lcd", 100);
+		// Zoom 100 to 200%: the edit pages' smallest text (13dp, 10 pt at 100%) is under the guide's 10 pt floor below 100%
+		m_presetUi = std::make_unique<jucePluginEditorLib::PatchDbPresetUi>(*this, "button_2_browser", "lcd", 100,
+			std::vector<int>{g_zoomSteps.begin(), g_zoomSteps.end()});
 
 		// A skin with its own Editor button (board T14) opens and closes the editor there: the bar's fold button goes
 		if (findChild("btEditor", false))
@@ -192,6 +198,9 @@ namespace sxxJucePlugin
 			if (auto* sep = findChild("pbFoldSep", false))
 				juceRmlUi::helper::setVisible(sep, false);
 		}
+
+		// The ⋯ menu's sections (board T0): Preset, View, MIDI, Unit, Help
+		m_presetUi->bar().setMoreMenuExtension([this](juceRmlUi::Menu& _menu) { addMoreMenuSections(_menu); });
 
 		m_onSettingsOpened.set(onSettingsOpened, [this] { unfoldForSettings(); });
 
@@ -207,6 +216,85 @@ namespace sxxJucePlugin
 		// about five seconds for the browser to list the factory presets, the ROM is read in the background
 		m_factoryPresetsTicks = 500;
 		startTimer(10);
+	}
+
+	void Editor::addMoreMenuSections(juceRmlUi::Menu& _menu)
+	{
+#ifdef JUCE_MAC
+		const std::string ctrl = "Cmd";
+#else
+		const std::string ctrl = "Ctrl";
+#endif
+		auto& vars = getProcessor().getSkinVariables();
+		const auto readVar = [&vars](const char* _name) -> int64_t
+		{
+			const auto* v = vars.get(_name, pluginLib::SkinVariables::Scope::Instance);
+			return v && std::holds_alternative<int64_t>(*v) ? std::get<int64_t>(*v) : 0;
+		};
+
+		// Preset: the patch through the clipboard
+		_menu.addSeparator();
+		_menu.addEntry("Copy preset to clipboard (" + ctrl + "+C)", [this] { copyCurrentPatchToClipboard(); });
+		_menu.addEntry("Paste preset from clipboard (" + ctrl + "+V)", [this] { replaceCurrentPatchFromClipboard(); });
+
+		// View: the editor, its view, the zoom
+		juceRmlUi::Menu view;
+		const bool open = readVar("folded") == 0;
+		if (findChild("btEditor", false))
+		{
+			view.addEntry("Editor", open, [this]
+			{
+				if (auto* bt = findChild("btEditor", false))
+					bt->Click();
+			});
+			juceRmlUi::Menu edit;
+			const auto cur = readVar("editView");
+			const char* names[] = {"Tabs", "Flow", "Graph"};
+			for (int64_t i = 0; i < 3; ++i)
+			{
+				edit.addEntry(std::string(names[i]) + "  (" + ctrl + "+" + std::to_string(i + 1) + ")", cur == i, [this, i]
+				{
+					getProcessor().getSkinVariables().set("editView", i, pluginLib::SkinVariables::Scope::Instance);
+				});
+			}
+			view.addSubMenu("Edit view", std::move(edit));
+		}
+		if (auto* state = getProcessor().getEditorState())
+		{
+			juceRmlUi::Menu zoom;
+			const auto scale = juce::roundToInt(getProcessor().getConfig().getDoubleValue("scale", 100));
+			for (const int s : g_zoomSteps)
+				zoom.addEntry(std::to_string(s) + "%", scale == s, [state, s] { state->setGuiScale(s); });
+			view.addSubMenu("Zoom", std::move(zoom));
+		}
+		_menu.addSubMenu("View", std::move(view));
+
+		// MIDI: learn mode; a control's own mapping is on its right-click menu
+		juceRmlUi::Menu midi;
+		midi.addEntry(isMidiLearnMode() ? "Exit MIDI learn" : "MIDI learn", isMidiLearnMode(), [this]
+		{
+			setMidiLearnMode(!isMidiLearnMode());
+		});
+		midi.addEntry("Right-click a control to learn or clear it", false, false, {});
+		_menu.addSubMenu("MIDI", std::move(midi));
+
+		// Unit: the settings page (ROM, MIDI routing, latency)
+		_menu.addEntry("Unit settings...", [this]
+		{
+			juce::MessageManager::callAsync([this] { showSettings(true); });
+		});
+
+		// Help
+		juceRmlUi::Menu help;
+		help.addEntry(ctrl + "+1 / 2 / 3: Tabs, Flow, Graph", false, false, {});
+		help.addEntry(ctrl + "+C / V: copy, paste the preset", false, false, {});
+		help.addEntry("Double-click the zoom: default size", false, false, {});
+		help.addSeparator();
+		help.addEntry("About The Usual Suspects", []
+		{
+			juce::URL("https://theusualsuspects.io").launchInDefaultBrowser();
+		});
+		_menu.addSubMenu("Help", std::move(help));
 	}
 
 	void Editor::unfoldForSettings()

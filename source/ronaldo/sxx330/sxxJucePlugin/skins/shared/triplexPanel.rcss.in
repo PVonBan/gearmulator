@@ -178,3 +178,14 @@ body.vw-flow .flowChain { height: 196dp; padding: 18dp 0dp 18dp 0dp; }
 body.vw-flow .effectArea { top: 280dp; height: 530dp; }
 .flBlk { min-height: 58dp; }
 .flBlk.flSm { min-height: 44dp; }
+/* the choices and menus in the cards (boards T15 / T16): dark, the one set in the unit's colour */
+.segFace { width: 96dp; height: 78dp; gap: 3dp; }
+.segBtn, .seg4 .segBtn { height: 22dp; line-height: 20dp; font-size: {type.size14}; font-weight: 600; color: {color.editText};
+	background-color: {color.editSwitch}; border: 1dp {color.editLine}; border-radius: 5dp; }
+.segBtn:hover { color: #FFFFFF; border-color: {color.editHint}; }
+.segBtn:checked, .segBtn:checked:hover { color: {color.accent}; background-color: {color.accentDim}; border-color: {color.accent}; }
+.comboFace { width: 96dp; height: 78dp; }
+.cellCombo { width: 96dp; height: 34dp; line-height: 32dp; font-size: {type.size15}; font-weight: 600; color: {color.editText};
+	background-color: {color.editSwitch}; border: 1dp {color.editLine}; border-radius: 6dp; }
+.cellCombo:hover { border-color: {color.accent}; }
+.routeLabel { width: 96dp; font-size: {type.size14}; color: {color.editHint}; }

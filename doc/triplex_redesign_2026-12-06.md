@@ -1,0 +1,71 @@
+# Triplex redesign: approved design and build plan (2026-12-06)
+
+Owner approval: menu structure (board T0) 6:59 AM ET; the family design (board T14) 9:22 AM ET.
+Boards: DCI Design Hub, page "TUS plug-ins" (https://claude.ai/artifact/DgAtSXJwuqG5nyfSfmys7T):
+T14 (approved), T0 (approved menu structure), and as reference T6 / T6b (editor views), T8 (Flow lanes),
+T9 (Editor button, ▲ ▼), T13 (the layout). Rules: dci-core `DESIGN_GUIDE.md` (approved 2026-12-06).
+
+## The three plug-ins
+
+| Plug-in | Hardware | Look | Name colour | Display |
+|---|---|---|---|---|
+| R-330 | SRV-330 Dimensional Space Reverb | JV-2080 (black panel, blue #5AA8E6) | blue | one large yellow-green LCD #A3DB1E, dark text #0B1A01 |
+| D-330 | SDE-330 Dimensional Space Delay | RSP-550 (black, orange #F07A3C) | orange | yellow-green LED program digits #BDE63C + green LCD #22A80C, dark text |
+| X-330 | SDX-330 Dimensional Expander | JP-8000 face in the 2080 blue (#3383B8 → #2A6F9E) | black #0B0B0B | dark LCD #132016, green text #9BE58A |
+
+Colours were sampled from the owner's photo of his RSP-550 and JV-2080 (2026-12-06 7:08 AM); full palettes in the
+board generator (`TriplexT14_Family`, palettes `rsp550` / `jv2080` / `jp8000`). They go into the dci-core tokens file
+as per-plug-in tokens when that exists.
+
+## The window (editor closed: how every instance opens)
+
+1. **Shared bar** (no fold button any more): ◀ preset ▶ with quick list, ☆, Browser, A | B, OUT trim, Save, ⋯, zoom.
+2. **Front panel**, 188 tall at 100 %, two columns:
+   - **Left label column** (150 wide): DCI (top of the display band), the model name 34 pt italic bold centred on the
+     display's centre line, DIMENSIONAL SPACE (or DIMENSIONAL) ending on the display's bottom line, the last word
+     (REVERB / DELAY / EXPANDER) one line below. **Editor** button (96 × 28, ▸ / ▾) at the bottom left.
+   - **Control group**, one unit centred horizontally and vertically in the remaining width, all on the display's
+     three lines (top: labels; centre: knob centres, algorithm box, power button, model name; bottom: knob values):
+     Input knob 52 · display 360 × 92 with ▲ ▼ beside it (each half the display's height; they step presets, and the
+     bar's name and quick list follow) · algorithm drop-down (box centred on the centre line) · Mix knob 64 (the focus)
+     · Volume knob 52 · power button (bypass, kept as is).
+   - **Meter band** under the display, same width: L / R horizontal LED meter, dB scale −36 … 0 / CLIP, **IN | OUT**
+     selector at its bottom left (what the meter shows).
+   - **About** button (96 × 28, external-link icon) at the far right on the Editor button's line: opens
+     https://theusualsuspects.io in the browser.
+3. **Separator line.** The Editor button stays above it, always in the same place.
+4. **Editor area** below the line, closed by default; opened / closed by the Editor button, saved with the project.
+   Same height in every view; the window never resizes when switching views or algorithms.
+
+## The editor (open)
+
+- **View switch** at the top of the editor area: Tabs | Flow | Graph (⋯ › View › Edit view; Ctrl+1 / 2 / 3).
+  The selected section is shared by all three views.
+- **Tabs** (T1): one tab per function group; groups the algorithm doesn't use are dimmed and say why.
+- **Flow** (T2 / T8): the algorithm as blocks left to right, split into up to three rows inside the fixed area; a
+  block cap shows its job (time / space / tone / dynamics). Real routing per algorithm from the manuals' block diagrams.
+- **Graph** (T5): time picture (pre-delay, early reflections, tail) and frequency picture (damping), draggable,
+  computed from the parameters (not an analyser); group tabs below.
+- R-330 groups and every parameter with its firmware range: board T0 column 4. **D-330 and X-330 editor views are not
+  designed yet**: their groups come from `parameterDescriptions_sde330.json` / `_sdx330.json` (19 and 16 algorithms);
+  first step of the build is one board each (Tabs / Flow / Graph), owner approval, then code.
+
+## Menus (approved, board T0)
+
+Shared bar items · ⋯ menu: Preset, Edit (undo / redo, copy / paste, initialise), Compare, View (Editor, Edit view,
+Zoom, values, tooltips, reset size), MIDI (learn, clear, controller pages, program change map), Unit (ROM info, rate,
+reset, latency), Help (manual, shortcuts, report, About) · right-click on every control (type value, default, MIDI
+learn / forget, lock, link, copy / paste, add to controller page) · algorithm picker grouped in families · keyboard.
+Controller page 1 (R-330): Mix, Time, Pre-delay, Size, High cut, Low cut, ER level, Volume.
+
+## Build plan (next chat)
+
+1. Boards: D-330 and X-330 editor views (Tabs / Flow / Graph); owner approval.
+2. Shared code in `framework/juce/jucePluginEditorLib` + `jucePluginData`: the front-panel layout (label column,
+   centred control group on the display's lines, horizontal meter with IN | OUT, Editor / About buttons), the editor
+   area with the view switch, Tabs pages from the parameter descriptions. RmlUi limits from `tus_ui_handoff_2026-12-05.md`
+   apply (no text-overflow, no removing an element inside its own event, flex children need heights in popups).
+3. Per plug-in: palette, display style, model text; R-330 first, then D-330, X-330.
+4. Flow and Graph views: the block layouts per algorithm family; the two graph controls.
+5. DESIGN_GUIDE review checklist, Linux compile check, Mac build on the M5 (dci-amps `mac-run.yml`, runner `dci-mac`,
+   checkout `~/dci-cache/gearmulator-ui`), download link for the owner.

@@ -175,8 +175,15 @@ namespace jucePluginEditorLib
 	void PatchDbPresetSource::select(const size_t _index)
 	{
 		rebuild();
-		if (auto* p = pm(); p && _index < m_entries.size())
-			p->setSelectedPatch(part(), m_entries[_index].patch);
+		auto* p = pm();
+		if (!p || _index >= m_entries.size())
+			return;
+		// The overload that takes the search the patch is from: it loads the patch into the device (activatePatch:
+		// the Triplex's ROM programs as a program change). The one without only marks the patch as selected.
+		const auto& e = m_entries[_index];
+		const auto it = m_searches.find(e.source);
+		if (it != m_searches.end())
+			p->setSelectedPatch(part(), e.patch, it->second);
 	}
 
 	void PatchDbPresetSource::restoreState(const std::vector<uint8_t>& _state)

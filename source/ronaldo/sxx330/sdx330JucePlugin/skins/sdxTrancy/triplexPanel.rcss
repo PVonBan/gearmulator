@@ -190,3 +190,8 @@ body.vw-flow .effectArea { top: 280dp; height: 530dp; }
 	background-color: #101013; border: 1dp #3A5068; border-radius: 6dp; }
 .cellCombo:hover { border-color: #FF8A3D; }
 .routeLabel { width: 96dp; font-size: 14dp; color: #A9B8C6; }
+.flowSel { display: none; }
+body.vw-flow .flowSel { display: block; position: absolute; left: 22dp; top: 272dp; height: 30dp; line-height: 30dp; font-size: 16dp;
+	color: #A9B8C6; white-space: nowrap; }
+.flowSelName { font-weight: bold; color: #D3DEE8; }
+body.vw-flow .effectArea { top: 308dp; height: 510dp; }

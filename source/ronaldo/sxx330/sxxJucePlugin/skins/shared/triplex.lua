@@ -3766,8 +3766,27 @@ local function edApply()
 		tabs[i]:SetClass("selected", tabs[i]:GetAttribute("data-k") == k)
 	end
 	local blks = document:QuerySelectorAll(".flBlk")
+	local selName = nil
 	for i = 1, #blks do
-		blks[i]:SetClass("selected", blks[i]:GetAttribute("data-k") == k)
+		local on = blks[i]:GetAttribute("data-k") == k
+		blks[i]:SetClass("selected", on)
+		if on and not selName then
+			local n = blks[i]:QuerySelector(".flName")
+			selName = n and n.inner_rml or nil
+		end
+	end
+	-- the Flow view names the selected block over its controls (board T16)
+	local cap = document:GetElementById("flowSel")
+	if not cap then
+		local chain = document:GetElementById("flowChain")
+		if chain then
+			cap = chain.parent_node:AppendChild(document:CreateElement("div"))
+			cap.id = "flowSel"
+			cap:SetClass("flowSel", true)
+		end
+	end
+	if cap then
+		cap.inner_rml = selName and ("<span class=\"flowSelName\">" .. selName .. "</span> \xc2\xb7 selected block") or ""
 	end
 end
 

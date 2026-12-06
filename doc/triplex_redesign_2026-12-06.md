@@ -91,13 +91,50 @@ Controller page 1 (R-330): Mix, Time, Pre-delay, Size, High cut, Low cut, ER lev
     (Editor, Edit view, Zoom), MIDI learn, Unit settings, Help (shortcuts, About). Algorithm picker grouped in
     families (combo attribute `families`, juceRmlUi ElemComboBox). Zoom 100-200 % for Triplex (13dp text is 10 pt
     at 100 %), the bar's default steps now 75-200.
-- Still to do (the whole list, 11:40 AM ET):
-  1. Flow routing per algorithm from the SRV / SDE / SDX-330 manuals' block diagrams (now: the pages' section order).
-  2. T0 items not built: Edit (undo / redo, initialise), Compare section, MIDI (clear all, controller pages, program
-     change map), Unit (ROM info, rate, reset, latency as their own entries; now one "Unit settings..."), and on the
-     control right-click: type a value, default, add to controller page (paste value, MIDI learn, lock, link exist).
-  3. The full DESIGN_GUIDE review checklist (contrast measured, keyboard focus visible, targets at 100 %); only the
-     text floor and zoom range were checked.
-  4. The owner's visual check of c5cac10 and any fixes from it.
-  5. 24-segment meters (open question; the unit's 7 LEDs a side now).
-  6. Merge ui/2026-12-05 to main (tools/merge_main.sh --wait) once the owner approves the look.
+- Still to do: the complete list (11:45 AM ET), checked against this spec, board T0 and the DESIGN_GUIDE checklist.
+
+  A. Built, but not as approved (fix first)
+   1. Group tabs: the approved fixed sets (R-330 T0 column 4; D-330 Delay, Feedback, Modulation, Pitch, 3D space,
+      Envelope, Damping, EQ, Control; X-330 Modulation, Bands, Voices, Detune, Flanger, Space, Mode, EQ, Control),
+      always all shown, dimmed when unused. Built: the current algorithm's own section names (Taps, Tempo, Pan / 3D...).
+   2. Meter scale: approved −36 … 0 / CLIP; built −15 … OVER.
+   3. Flow: routing per algorithm from the manuals' block diagrams; built in the pages' section order.
+   4. Graph (R-330): the approved time picture (pre-delay, early reflections, tail) and frequency picture (damping);
+      built from the existing per-section graphs. Check against T5 / T15 / T16 and add what is missing.
+   5. Shared code: the plan puts the panel and editor area in jucePluginEditorLib / jucePluginData; built as three
+      copies of the same skin files (triplex.lua / .rcss identical). Move to shared, or record the decision.
+
+  B. T0 menus not built
+   6. ⋯ Edit: undo / redo, initialise (copy / paste preset is there).
+   7. ⋯ Compare section (A | B on the bar and "Copy A to B" exist).
+   8. ⋯ View: values, tooltips (Editor, Edit view, Zoom, default size are there).
+   9. ⋯ MIDI: clear all, controller pages, program change map (learn mode is there).
+  10. ⋯ Unit: ROM info, rate, reset, latency as entries (now one "Unit settings...").
+  11. ⋯ Help: manual, report a problem (shortcuts, About are there).
+  12. Right-click on a control: type a value, default, copy value, add to controller page (paste value, MIDI learn /
+      forget, lock, link exist).
+  13. Controller pages: R-330 page 1 (Mix, Time, Pre-delay, Size, High cut, Low cut, ER level, Volume); D-330 and
+      X-330 pages to define and approve.
+  14. Keyboard: tab order, visible focus, every control by keyboard, Esc closes popups (only Ctrl+1/2/3 now).
+
+  C. DESIGN_GUIDE checklist not yet run (each passes or is fixed)
+  15. Sharp at every zoom on 1x and 2x displays and when moving between monitors; window fits 1366 × 768 at 100 %.
+  16. Every gesture in the Controls table; double-click and Alt-click reset; every value typed and shown with its unit.
+  17. Contrast measured (4.5 : 1 text, 3 : 1 marks, APCA advisory); no state by colour alone (the dimmed tabs, the
+      IN | OUT switch, power).
+  18. VoiceOver / Narrator read names and values.
+  19. Preset change without clicks; browser audition reverts on Esc; undo / redo; project reload restores the editor
+      state, view, A / B; destructive actions confirm; factory presets protected.
+  20. Idle editor under 1 % of a core, opens within 300 ms; host automation both ways in two hosts.
+  21. No RmlUi / JUCE warnings in the log on open, resize, close.
+  22. Colours and sizes from dci-core tokens (the tokens file doesn't exist yet: per-plug-in palettes go there).
+
+  D. Checks and delivery
+  23. The owner's look at the c5cac10 build, and fixes.
+  24. DigiSpace, CandyVerb, OL-3S still right after the shared bar change (zoom 175 / 200 %, ⋯ menu hook).
+  25. 24-segment meters: owner decision (the unit's 7 LEDs a side now).
+  26. doc/changelog.txt entry (Triplex: [Imp] new interface) per the repo's release notes rule.
+  27. Merge ui/2026-12-05 to main once approved; Mac build of main.
+
+  Outside Triplex, from the same chat: Guitar Shop 0.5.2 interface fixes (queued in its own chat); the offered
+  shared-skill write-ups (board method, photo-sampled palettes, twin-unit crossover, SRAM diff by two resets).

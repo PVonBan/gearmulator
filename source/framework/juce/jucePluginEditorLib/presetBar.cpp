@@ -268,6 +268,18 @@ namespace jucePluginEditorLib
 		}
 
 		setText(m_number, info.number, m_shownNumber);
+
+		// A skin may show the preset on its front panel too (Triplex: the display's program line and name)
+		if (auto* root = m_editor.getRmlRootElement())
+		{
+			auto number = current && !info.number.empty() ? info.number : std::string("---");
+			if (number.size() < 3 && std::all_of(number.begin(), number.end(), [](const char _c) { return _c >= '0' && _c <= '9'; }))
+				number.insert(0, 3 - number.size(), '0');
+			setText(root->GetElementById("panelPresetNumber"), number, m_shownPanelNumber);
+			setText(root->GetElementById("panelPresetName"), current ? info.name : std::string(), m_shownPanelName);
+			if (auto* screen = root->GetElementById("panelScreen"))
+				screen->SetClass("noPreset", !current);
+		}
 		setText(m_nameText, current ? info.name : std::string("(not a preset)"), m_shownName);
 		if (m_name)
 			m_name->SetClass("user", info.user);

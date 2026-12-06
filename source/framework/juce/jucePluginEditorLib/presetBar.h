@@ -176,6 +176,7 @@ namespace jucePluginEditorLib
 
 		std::vector<size_t> m_browseList;
 		std::string m_shownName, m_shownNumber, m_shownZoom, m_lastKey;
+		std::string m_shownPanelNumber, m_shownPanelName;
 		bool m_zoomChecked = false;
 		int m_shownFavourite = -1, m_shownModified = -1, m_shownAb = -1;
 

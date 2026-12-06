@@ -1,6 +1,7 @@
 # Triplex redesign: approved design and build plan (2026-12-06)
 
-Owner approval: menu structure (board T0) 6:59 AM ET; the family design (board T14) 9:22 AM ET.
+Owner approval: menu structure (board T0) 6:59 AM ET; the family design (board T14) 9:22 AM ET; the D-330 and X-330
+editor views (boards T15, T16) 11:01 AM ET.
 Boards: DCI Design Hub, page "TUS plug-ins" (https://claude.ai/artifact/DgAtSXJwuqG5nyfSfmys7T):
 T14 (approved), T0 (approved menu structure), and as reference T6 / T6b (editor views), T8 (Flow lanes),
 T9 (Editor button, ▲ ▼), T13 (the layout). Rules: dci-core `DESIGN_GUIDE.md` (approved 2026-12-06).
@@ -46,9 +47,10 @@ as per-plug-in tokens when that exists.
   block cap shows its job (time / space / tone / dynamics). Real routing per algorithm from the manuals' block diagrams.
 - **Graph** (T5): time picture (pre-delay, early reflections, tail) and frequency picture (damping), draggable,
   computed from the parameters (not an analyser); group tabs below.
-- R-330 groups and every parameter with its firmware range: board T0 column 4. **D-330 and X-330 editor views are not
-  designed yet**: their groups come from `parameterDescriptions_sde330.json` / `_sdx330.json` (19 and 16 algorithms);
-  first step of the build is one board each (Tabs / Flow / Graph), owner approval, then code.
+- R-330 groups and every parameter with its firmware range: board T0 column 4. D-330 (T15): Delay, Feedback,
+  Modulation, Pitch, 3D space, Envelope, Damping, EQ, Control; Graph = taps and repeats over time. X-330 (T16):
+  Modulation, Bands, Voices, Detune, Flanger, Space, Mode, EQ, Control; Graph = the L / R LFOs and the band split.
+  Flow sizes its blocks from the number of lanes so the chain and the selected block's controls always fit.
 
 ## Menus (approved, board T0)
 
@@ -69,3 +71,12 @@ Controller page 1 (R-330): Mix, Time, Pre-delay, Size, High cut, Low cut, ER lev
 4. Flow and Graph views: the block layouts per algorithm family; the two graph controls.
 5. DESIGN_GUIDE review checklist, Linux compile check, Mac build on the M5 (dci-amps `mac-run.yml`, runner `dci-mac`,
    checkout `~/dci-cache/gearmulator-ui`), download link for the owner.
+
+## Progress
+
+- 2026-12-06 9:46 AM: R-330 front panel built (4d0757a): T14 panel over the old rack art, page area moved up 92dp,
+  folded height 309dp, Editor (lua `editorToggle`) and About (`url` attribute), bar fold hidden when the skin has
+  `btEditor`, meter IN | OUT (`btMeterIn` / `btMeterOut`, OUT = the processor's output levels). Mac build OK.
+- 2026-12-06 11:05 AM: D-330 (RSP-550 look) and X-330 (JP-8000 look) front panels, the same markup and code.
+- Next: the editor area itself (view switch, Tabs restyled from the existing pages, Flow, Graph); meter LEDs are the
+  unit's 7 per side for now.

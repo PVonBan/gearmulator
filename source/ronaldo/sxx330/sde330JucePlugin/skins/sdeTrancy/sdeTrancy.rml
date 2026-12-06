@@ -14,70 +14,81 @@
 		<!-- The shared preset bar (jucePluginData/tus_presetbar.rml), filled by the editor; the unit below it -->
 		<div id="presetBarHost" class="pbhost"></div>
 		<div class="unit">
-		<img class="background" src="background.png"/>
+		<img class="background" src="background.png" style="top: -92dp;"/>
 
 		<div style="width: 100%; height: 100%; display: flex;" data-model="partCurrent">
 
-			<knob class="abs rotary_small" style="top: 126dp; left: 177dp" id="Balance" param="Balance"/>
-			<knob class="abs rotary_small" style="top: 126dp; left: 358dp" id="Volume" param="Volume"/>
-			<knob class="abs rotary_small" style="top: 126dp; left: 539dp" id="InputGain" param="InputGain"/>
-			<div class="abs stripValue" style="left: 166dp;">{{Balance_text}}</div>
-			<div class="abs stripValue" style="left: 347dp;">{{Volume_text}}</div>
-			<div class="abs stripValue" style="left: 528dp;">{{InputGain_text}}</div>
-
-			<!-- LCD. A double click renames the patch -->
-			<!-- PROGRAM. A drag or the wheel steps through the factory presets, the asterisk says the patch is edited -->
-			<div class="lcdContainer" style="width: 100dp; padding-top: 120dp; padding-left: 953dp">
-				<div id="lcdSmall" class="lcd lcdSmall" lcdBackgroundColor="2f2619" lcdTextColor="F4C63A"/></div>
-			<div id="programModified" class="abs programModified">*</div>
-
-			<div class="lcdContainer" style="width: 330dp; padding-top: 120dp; padding-left: 26dp">
-				<div id="lcd" class="lcd lcdLarge" lcdBackgroundColor="2f2619" lcdTextColor="F4C63A"/></div>
-
-			<!-- Stereo level meter — two vertical stripes (L/R) of 7 LEDs each, digital
-			     scale referenced to 0 dBFS: OVER, 0, -3, -6, -9, -12, -15 (top→bottom).
-			     OVER = clip (red), 0 dB = warning (yellow), -3..-15 dB = signal (green). -->
-			<div class="abs ledMeterContainer" style="left: 709dp; top: 110dp; width: 141dp;">
-				<div class="ledStripe" id="ledMeterLeft">
-					<div id="ledMeter_L_6" class="led ledRed"/>
-					<div id="ledMeter_L_5" class="led ledYellow"/>
-					<div id="ledMeter_L_4" class="led ledGreen"/>
-					<div id="ledMeter_L_3" class="led ledGreen"/>
-					<div id="ledMeter_L_2" class="led ledGreen"/>
-					<div id="ledMeter_L_1" class="led ledGreen"/>
-					<div id="ledMeter_L_0" class="led ledGreen"/>
+			<!-- Front panel (board T14, approved 2026-12-06): a label column, one control group centred on the display's
+			     three lines (top: labels, centre: knob centres, algorithm box, power; bottom: values), the meter band under the
+			     display, Editor bottom left, About bottom right. Opaque, over the old rack art -->
+			<div class="fp">
+				<div class="fpLabel">
+					<div class="fpMaker">DCI</div>
+					<div class="fpModel">D-330</div>
+					<div class="fpSub fpSub1">DIMENSIONAL SPACE</div>
+					<div class="fpSub fpSub2">DELAY</div>
 				</div>
-				<div class="ledStripe" id="ledMeterRight">
-					<div id="ledMeter_R_6" class="led ledRed"/>
-					<div id="ledMeter_R_5" class="led ledYellow"/>
-					<div id="ledMeter_R_4" class="led ledGreen"/>
-					<div id="ledMeter_R_3" class="led ledGreen"/>
-					<div id="ledMeter_R_2" class="led ledGreen"/>
-					<div id="ledMeter_R_1" class="led ledGreen"/>
-					<div id="ledMeter_R_0" class="led ledGreen"/>
+				<div class="fpGroup">
+					<div class="fpCol">
+						<div class="fpBand fpKnobBand"><div class="fpKLabel">INPUT</div><knob class="rotary_small fpKnob" id="InputGain" param="InputGain"/><div class="fpKValue">{{InputGain_text}}</div></div>
+						<div class="fpMeterBand"></div>
+					</div>
+					<div class="fpCol">
+						<div class="fpBand fpDispRow">
+							<div class="fpDisplay">
+								<div class="fpLcd fpLcdSmall"><div id="lcdSmall" class="lcd lcdSmall" lcdBackgroundColor="080808" lcdTextColor="BDE63C"/></div>
+								<div class="fpLcd fpLcdLarge"><div id="lcd" class="lcd lcdLarge" lcdBackgroundColor="22A80C" lcdTextColor="062A02"/></div>
+							</div>
+							<div class="fpArrows">
+								<button id="pbPanelUp" class="pb-panelarrow fpArrow" title="Previous preset"><svg src="tus_pb_up.svg"/></button>
+								<button id="pbPanelDown" class="pb-panelarrow fpArrow" title="Next preset"><svg src="tus_pb_down.svg"/></button>
+							</div>
+						</div>
+						<div class="fpMeterBand fpMeter">
+							<div class="fpMeterRow"><div class="fpCh">L</div><div class="fpLeds" id="ledMeterLeft">
+								<div id="ledMeter_L_0" class="led ledGreen"/><div id="ledMeter_L_1" class="led ledGreen"/><div id="ledMeter_L_2" class="led ledGreen"/><div id="ledMeter_L_3" class="led ledGreen"/><div id="ledMeter_L_4" class="led ledGreen"/><div id="ledMeter_L_5" class="led ledYellow"/><div id="ledMeter_L_6" class="led ledRed"/>
+							</div></div>
+							<div class="fpMeterRow"><div class="fpCh">R</div><div class="fpLeds" id="ledMeterRight">
+								<div id="ledMeter_R_0" class="led ledGreen"/><div id="ledMeter_R_1" class="led ledGreen"/><div id="ledMeter_R_2" class="led ledGreen"/><div id="ledMeter_R_3" class="led ledGreen"/><div id="ledMeter_R_4" class="led ledGreen"/><div id="ledMeter_R_5" class="led ledYellow"/><div id="ledMeter_R_6" class="led ledRed"/>
+							</div></div>
+							<div class="fpMeterFoot">
+								<div class="fpSel"><button id="btMeterIn" class="fpSelBtn on" title="The meter shows the input">IN</button><button id="btMeterOut" class="fpSelBtn" title="The meter shows the output">OUT</button></div>
+								<div class="fpScale"><span>-15</span><span>-12</span><span>-9</span><span>-6</span><span>-3</span><span>0</span><span>OVER</span></div>
+							</div>
+						</div>
+					</div>
+					<div class="fpCol">
+						<div class="fpBand fpAlgoBand"><div class="fpKLabel fpAlgoLabel">ALGORITHM</div>
+							<combo param="AlgorithmNumber" id="AlgorithmNumber" class="fpAlgo" popup="window"></combo></div>
+						<div class="fpMeterBand"></div>
+					</div>
+					<div class="fpCol">
+						<div class="fpBand fpKnobBand"><div class="fpKLabel">MIX</div><knob class="rotary_small fpKnob fpKnobMain" id="Balance" param="Balance"/><div class="fpKValue">{{Balance_text}}</div></div>
+						<div class="fpMeterBand"></div>
+					</div>
+					<div class="fpCol">
+						<div class="fpBand fpKnobBand"><div class="fpKLabel">VOLUME</div><knob class="rotary_small fpKnob" id="Volume" param="Volume"/><div class="fpKValue">{{Volume_text}}</div></div>
+						<div class="fpMeterBand"></div>
+					</div>
+					<div class="fpCol">
+						<div class="fpBand fpPowerBand"><button class="fpPower" id="btBypass" title="On / bypass"><span class="pwDot"/><span class="pwOn">ON</span><span class="pwOff">BYPASS</span></button></div>
+						<div class="fpMeterBand"></div>
+					</div>
 				</div>
+				<button class="fpFootBtn fpEditor" id="btEditor" onclick="editorToggle()"><svg class="edIcon edClosed" src="tus_pb_unfold.svg"/><svg class="edIcon edOpen" src="tus_pb_fold.svg"/><span>Editor</span></button>
+				<button class="fpFootBtn fpAbout" id="btAbout" url="https://theusualsuspects.io" title="Opens theusualsuspects.io in your browser">About</button>
 			</div>
 
-			<div id="ledMidi" class="abs led ledGreen" style="left: 884dp; top: 172dp;"/>
+			<!-- Kept for the code that looks them up; not shown in this layout -->
+			<div id="programModified" class="abs programModified fpHidden">*</div>
+			<div id="ledMidi" class="abs led ledGreen fpHidden"/>
+			<button class="abs btSave fpHidden" id="btSave"/>
 
-			<!-- ALGO, in a window of its own: folded, the editor is too short for the list -->
-			<combo param="AlgorithmNumber" id="AlgorithmNumber" class="jucePos comboxtext3" popup="window" style="left: 1106dp; top: 200dp; width: 334dp; height: 48dp; line-height: 45dp;"></combo>
+			<!-- The page tabs, hidden: the Editor button opens the edit page, the bar's Browser button the browser -->
+			<button id="button_1_param" class="jucePos juceButton button_param fpHidden" isToggle="1" tabbutton="0" tabgroup="pages" onmousedown="pageTabDown('page_1_param')" onclick="pageTabClick()" style="left: 128dp; top: 191dp; width: 230dp; height: 44.5dp;"/>
+			<button id="button_2_browser" class="jucePos juceButton button_browser fpHidden" isToggle="1" tabbutton="1" tabgroup="pages" onmousedown="pageTabDown('page_2_browser')" onclick="pageTabClick()" style="left: 358dp; top: 191dp; width: 230dp; height: 44.5dp;"/>
 
-			<!-- Previous / next preset beside the NAME display (board E), in the space the wider display surround of
-			     background.png makes: the same list as the bar's arrows. Holding one repeats, the wheel over the LCD steps -->
-			<button id="pbPanelUp" class="abs pb-panelarrow txArrow" title="Previous preset" style="left: 1437dp; top: 141dp;"><svg src="tus_pb_up.svg"/></button>
-			<button id="pbPanelDown" class="abs pb-panelarrow txArrow" title="Next preset" style="left: 1437dp; top: 191dp;"><svg src="tus_pb_down.svg"/></button>
-
-			<!-- SAVE into the browser, and BYPASS, the one key of the unit's own panel that is left, in the well the
-			     art has for them -->
-			<button class="abs btSave" style="left: 1539dp; top: 86dp;" id="btSave"/>
-			<button class="abs btBypass" style="left: 1539dp; top: 168dp;" id="btBypass"/>
-
-			<!-- The page tabs. The one that is open folds the editor to the rack strip, triplex.lua -->
-			<button id="button_1_param" class="jucePos juceButton button_param" isToggle="1" tabbutton="0" tabgroup="pages" onmousedown="pageTabDown('page_1_param')" onclick="pageTabClick()" style="left: 128dp; top: 283dp; width: 230dp; height: 44.5dp;"/>
-			<button id="button_2_browser" class="jucePos juceButton button_browser" isToggle="1" tabbutton="1" tabgroup="pages" onmousedown="pageTabDown('page_2_browser')" onclick="pageTabClick()" style="left: 358dp; top: 283dp; width: 230dp; height: 44.5dp;"/>
-
-			<div id="page_1_param" class="jucePos" tabgroup="pages" tabpage="0" style="left: 131dp; top: 340dp; width: 1480dp; height: 720dp;">
+			<div id="page_1_param" class="jucePos" tabgroup="pages" tabpage="0" style="left: 131dp; top: 248dp; width: 1480dp; height: 720dp;">
 				<img id="imgEffects" class="jucePos" data-model="plugin" src="effects_line.png" style="left: 0dp; top: 53dp;"/>
 
 				<!-- A tab is hidden while the current algorithm has no parameter on it -->
@@ -3404,7 +3415,7 @@
 				</div>
 			</div>
 
-			<div id="page_2_browser" class="jucePos" tabgroup="pages" tabpage="1" style="left: 131dp; top: 340dp; width: 1480dp; height: 720dp;">
+			<div id="page_2_browser" class="jucePos" tabgroup="pages" tabpage="1" style="left: 131dp; top: 248dp; width: 1480dp; height: 720dp;">
 				<div id="container-patchmanager" class="jucePos" style="left: 3dp; top: 10dp; width: 1475dp; height: 680dp;">
 					<div id="presetBrowserHost" class="pbrowserhost"></div>
 				</div>

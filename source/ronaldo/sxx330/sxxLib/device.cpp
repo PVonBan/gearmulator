@@ -804,6 +804,18 @@ namespace sxxLib
 			if (muteEnabled)
 				wet = 0.0f;
 
+			if (const auto m = m_programChangeMute.load(std::memory_order_relaxed))
+			{
+				wet = 0.0f;
+				m_programChangeMute.store(m - 1, std::memory_order_relaxed);
+			}
+
+			// 5 ms at the unit's 44.1 kHz
+			constexpr uint32_t rampLength = 220;
+			wet = m_wetRamp.next(wet, rampLength);
+			dry = m_dryRamp.next(dry, rampLength);
+			const float volume = m_volumeRamp.next(state.m_Volume, rampLength);
+
 			// The DSP path is getInternalLatencyInputToOutput() samples late, so the dry signal
 			// is held back by the same amount first - otherwise a partly wet mix would sum two
 			// copies of the input that are out of step with each other.
@@ -813,8 +825,8 @@ namespace sxxLib
 			// Volume is the master output gain — it scales the dry+wet sum so the
 			// knob attenuates both paths together rather than only the effect bus.
 			decltype(m_outputDelay)::Frame out{
-				(dryIn[0] * dry + _outputs[0][sample] * wet) * state.m_Volume,
-				(dryIn[1] * dry + _outputs[1][sample] * wet) * state.m_Volume};
+				(dryIn[0] * dry + _outputs[0][sample] * wet) * volume,
+				(dryIn[1] * dry + _outputs[1][sample] * wet) * volume};
 
 			// The plugin reports getExtraLatencySamples() of latency to the host. Every other
 			// device holds its output back by that much through its audio ring buffer; this one
@@ -1132,6 +1144,9 @@ namespace sxxLib
 					block->romSize = srv330::romPatchSize(m_rom.getDeviceType());
 					const auto raw = srv330::encodeRomPatch(*block);
 					loadEditBufferIntoScratchSlot(raw.data());
+					// the effect path jumps when the firmware switches to the new program (about 40 ms later on
+					// the SDE-330): hold it silent across the switch, the dry signal goes on
+					m_programChangeMute.store(kProgramChangeMuteSamples, std::memory_order_relaxed);
 				}
 			}
 		}

@@ -1,5 +1,7 @@
 #pragma once
 
+#include <atomic>
+
 #include <array>
 #include <deque>
 #include <map>
@@ -205,6 +207,44 @@ namespace sxxLib
 		// the extra latency the plugin reports to the host. See processAudio.
 		synthLib::DelayLine<2> m_dryAlign;
 		synthLib::DelayLine<2> m_outputDelay;
+
+		// The wet, dry and volume gains move to a new value in a straight line over a few milliseconds instead of
+		// at once: the mute relay the firmware opens while it switches programs, bypass, and Balance or Volume set by
+		// a preset each stepped the output and clicked. A ramp ends exactly on its target, so a steady output is the
+		// same as before.
+		struct GainRamp
+		{
+			float value = -1.0f;	// not set yet: the first target is taken at once
+			float target = 0.0f;
+			float step = 0.0f;
+			uint32_t remaining = 0;
+
+			float next(float _target, uint32_t _length)
+			{
+				if (value < 0.0f)
+				{
+					value = target = _target;
+					return value;
+				}
+				if (_target != target)
+				{
+					target = _target;
+					remaining = _length;
+					step = (target - value) / static_cast<float>(_length);
+				}
+				if (remaining)
+				{
+					--remaining;
+					value = remaining ? value + step : target;
+				}
+				return value;
+			}
+		};
+		GainRamp m_wetRamp, m_dryRamp, m_volumeRamp;
+
+		// samples the effect path stays silent after a program load, see interceptActiveEditBufferLoad
+		static constexpr uint32_t kProgramChangeMuteSamples = 44100 * 150 / 1000;
+		std::atomic<uint32_t> m_programChangeMute{0};
 
 		// SysEx goes to the firmware one message at a time, see pumpSysex().
 		void queueSysex(const synthLib::SMidiEvent& _ev);

@@ -475,6 +475,17 @@ namespace jucePluginEditorLib
 			_popup->SetProperty("font-size", std::to_string(m_root->GetComputedValues().font_size()) + "px");
 	}
 
+	void PresetBar::closePopupsLater()
+	{
+		// after the event that asks for it: removing the popup while one of its elements handles an event would
+		// destroy that element under the event
+		juce::MessageManager::callAsync([this, alive = m_alive]
+		{
+			if (*alive)
+				closePopups();
+		});
+	}
+
 	void PresetBar::closePopups()
 	{
 		m_quickItems.clear();
@@ -517,6 +528,7 @@ namespace jucePluginEditorLib
 		list->SetClassNames("pbq-list");
 		m_quickList = m_quick->AppendChild(std::move(list));
 
+		using juceRmlUi::EventListener;
 		auto foot = doc->CreateElement("div");
 		foot->SetClassNames("pbq-foot");
 		auto* footer = m_quick->AppendChild(std::move(foot));
@@ -527,16 +539,35 @@ namespace jucePluginEditorLib
 			b->SetInnerRML(Rml::StringUtilities::EncodeRml(_text));
 			juceRmlUi::EventListener::AddClick(footer->AppendChild(std::move(b)), std::move(_action));
 		};
-		addButton(m_options.onBrowse ? "Open browser" : "All presets", [this]
+		if (m_options.onBrowse)
 		{
-			closePopups();
-			if (m_options.onBrowse)
+			addButton("Open browser", [this]
+			{
+				closePopupsLater();
 				m_options.onBrowse();
-		});
+			});
+		}
+		else
+		{
+			// the whole list as a menu, by category: what the grid button opens without a browser
+			auto b = doc->CreateElement("div");
+			b->SetClassNames("pbr-btn");
+			b->SetInnerRML("All presets");
+			EventListener::Add(footer->AppendChild(std::move(b)), Rml::EventId::Click, [this](Rml::Event& _e)
+			{
+				openFullList(_e);
+				closePopupsLater();
+			});
+		}
 		if (m_source.canSave())
-			addButton("Save...", [this] { closePopups(); openSaveDialog(); });
+		{
+			addButton("Save...", [this]
+			{
+				closePopupsLater();
+				juce::MessageManager::callAsync([this, alive = m_alive] { if (*alive) openSaveDialog(); });
+			});
+		}
 
-		using juceRmlUi::EventListener;
 		EventListener::Add(search, Rml::EventId::Change, [this, search](Rml::Event&)
 		{
 			if (auto* in = dynamic_cast<Rml::ElementFormControlInput*>(search))
@@ -546,7 +577,7 @@ namespace jucePluginEditorLib
 		{
 			const auto key = juceRmlUi::helper::getKeyIdentifier(_e);
 			if (key == Rml::Input::KI_ESCAPE)
-				closePopups();
+				closePopupsLater();
 			else if ((key == Rml::Input::KI_DOWN || key == Rml::Input::KI_UP) && !m_quickItems.empty())
 			{
 				if (m_quickHighlight >= 0)
@@ -581,7 +612,7 @@ namespace jucePluginEditorLib
 
 	void PresetBar::selectFromPopup(const size_t _index)
 	{
-		closePopups();
+		closePopupsLater();
 		m_source.select(_index);
 		refresh();
 	}
@@ -851,11 +882,11 @@ namespace jucePluginEditorLib
 				setTags(m_source.getInfo(*saved).key, tags);
 			else
 				m_pendingTags = {n, tags}; // stored asynchronously (PatchDB): tagged once it shows up, see refresh()
-			closePopups();
+			closePopupsLater();
 			refresh();
 		};
 		auto* cancel = add(buttons, "div", "pbr-btn", "Cancel");
-		juceRmlUi::EventListener::AddClick(cancel, [this] { closePopups(); });
+		juceRmlUi::EventListener::AddClick(cancel, [this] { closePopupsLater(); });
 		if (info.user && current)
 		{
 			auto* replace = add(buttons, "div", "pbr-btn", "Replace " + info.name);
@@ -870,7 +901,7 @@ namespace jucePluginEditorLib
 			if (key == Rml::Input::KI_RETURN)
 				doSave(std::nullopt);
 			else if (key == Rml::Input::KI_ESCAPE)
-				closePopups();
+				closePopupsLater();
 			else
 				return;
 			_e.StopPropagation();

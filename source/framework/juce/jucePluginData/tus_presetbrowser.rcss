@@ -55,10 +55,11 @@
 .pbr-btn.disabled { opacity: 0.45; pointer-events: none; }
 
 /* The quick list (board C), a popup under the preset name */
-.pbq { position: absolute; z-index: 100; width: 22em; max-height: 30em; display: flex; flex-direction: column;
+.pbq { position: absolute; z-index: 100; width: 22em; display: block;
 	background-color: #1d1d1f; border: 1px #4a4a50; border-radius: 0.4em; font-family: Roboto; color: #e8e4dc; }
-.pbq-search { margin: 0.6em; height: 1.9em; padding: 0em 0.5em; background-color: #0f0f11; border: 1px #d9773f; border-radius: 0.28em; color: #e8e4dc; font-size: 1em; }
-.pbq-list { flex: 1; overflow-y: auto; padding-bottom: 0.3em; }
+.pbq-search { display: block; margin: 0.6em; height: 1.9em; padding: 0em 0.5em; background-color: #0f0f11; border: 1px #d9773f; border-radius: 0.28em; color: #e8e4dc; font-size: 1em; }
+/* a block with a height limit, not a flex child: in a popup without a set height a flex child got none */
+.pbq-list { display: block; max-height: 24em; overflow-y: auto; padding-bottom: 0.3em; }
 .pbq-sec { padding: 0.4em 0.9em 0.15em 0.9em; font-size: 0.8em; font-weight: bold; letter-spacing: 0.16em; color: #a8a39a; }
 .pbq-item { display: flex; flex-direction: row; padding: 0.3em 0.9em; cursor: pointer; white-space: nowrap; }
 .pbq-item:hover, .pbq-item.hl { background-color: #2a2a2e; }

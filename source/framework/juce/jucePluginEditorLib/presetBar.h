@@ -66,6 +66,7 @@ namespace jucePluginEditorLib
 		// The Save dialog (board C): name, tags, Save as new, Replace for a preset of the user's
 		void openSaveDialog();
 		void closePopups();
+		void closePopupsLater();
 
 		// A panel's own previous / next buttons (board E): a click steps, holding repeats. And an element the wheel
 		// steps over (the panel's display).

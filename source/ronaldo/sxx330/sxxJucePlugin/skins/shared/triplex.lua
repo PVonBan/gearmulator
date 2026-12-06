@@ -3530,25 +3530,53 @@ do
 		},
 		pages = { btTabEqualizer = "eq", btTabCtrlAssign = "ctl" },
 		page1 = { "InputGain", "Balance", "Volume", "Rate", "Depth", "PrDly", "Phase", "OutLv" },
-		-- the SDX-330 skin has no block diagrams: the chains follow each algorithm's parameter set
-		flows = {
-			{ 0, 0, { B("PRE DELAY", "mod", "PrDly"), P({ B("CHORUS L", "mod", "Rate") }, { B("CHORUS R", "mod", "Phase") }), B("PAN", "space", "Pan-L"), EQ } },
-			{ 1, 1, { B("PRE DELAY", "mod", "PrDly"), P({ B("CHORUS L", "mod", "Rate") }, { B("CHORUS R", "mod", "Phase") }), B("3D", "space", "AzmtL"), EQ } },
-			{ 2, 2, { B("3D PANNER", "space", "AzmtL"), EQ } },
-			{ 3, 3, { B("SPACE CHORUS", "mod", "Rate"), B("MODE", "mode", "SpcMd"), EQ } },
-			{ 4, 4, { B("CROSSOVER", "bands", "Xover"), P({ LO }, { HI }), EQ } },
-			{ 5, 5, { B("CROSSOVER", "bands", "LMXov"), P({ LO }, { B("MID CHORUS", "bands", "Md-Rt") }, { HI }), EQ } },
-			{ 6, 6, { B("CROSSOVER", "bands", "LoxLM"), P({ LO }, { B("LOW-MID CHORUS", "bands", "LM-Rt") }, { B("HIGH-MID CHORUS", "bands", "HM-Rt") }, { HI }), EQ } },
-			{ 7, 7, { B("LFO", "mod", "Rate"), B("VOICES 1-8", "voices", "Dpt-1"), EQ } },
-			{ 8, 8, { B("LFO", "mod", "Rate"), B("16 PHASE", "voices", "16PMd"), EQ } },
-			{ 9, 9, { P({ B("DETUNE L 1-3", "detune", "L1Pit") }, { B("DETUNE R 1-3", "detune", "R1Pit") }), EQ } },
-			{ 10, 10, { B("ENSEMBLE", "mod", "Rate"), EQ } },
-			{ 11, 11, { B("WAVE CHORUS", "mod", "WvLFO"), EQ } },
-			{ 12, 12, { B("VINTAGE CHORUS", "mod", "Rate"), B("MODE", "mode", "VinMd"), EQ } },
-			{ 13, 13, { B("FLANGER", "flanger", "Manu"), B("LFO", "mod", "Rate"), EQ } },
-			{ 14, 14, { B("OVERDRIVE", "mode", "OD-SW"), B("ROTARY", "mode", "RtSpd"), EQ } },
-			{ 15, 15, { B("CHORUS", "mod", "Rate"), B("AMBIENCE", "space", "AmLvl"), EQ } },
-		},
+		-- from the block diagrams in the SDX-330 owner's manual, chapter 3 (pages 42 to 57)
+		flows = (function()
+			local IN, EL, TL = B("INPUT MODE", "space", "Input"), B("EFFECT LEVEL", "mod", "E.Lvl"), B("TOTAL LEVEL", "mod", "T.Lvl")
+			local PD, SUM = B("PRE DELAY", "mod", "PrDly"), B("L + R", "mod", nil)
+			local LFO = B("LFO", "mod", "Rate")
+			local function stereo(lfo, tail)
+				local f = { IN, P({ PD, B("CHORUS L", "mod", "Depth") }, { lfo }, { PD, B("CHORUS R", "mod", "Phase") }) }
+				for _, t in ipairs(tail) do f[#f + 1] = t end
+				f[#f + 1] = EL
+				f[#f + 1] = EQ
+				return f
+			end
+			local function band(n, pre)
+				return { B(n .. " PRE DELAY", "bands", pre .. "-PD"), B(n .. " CHORUS", "bands", pre .. "-Rt") }
+			end
+			-- four bands side by side: one block per band (pre delay and chorus), or the names do not fit
+			local function one(n, pre) return { B(n .. " CHORUS", "bands", pre .. "-Rt") } end
+			local function mix(n, pre) return { B(n .. " MIX", "bands", pre .. "Mix") } end
+			return {
+				{ 0, 0, stereo(LFO, { B("CROSS MIX", "mod", "XMix"), P({ B("PAN L", "space", "Pan-L") }, { B("PAN R", "space", "Pan-R") }) }) },
+				{ 1, 1, stereo(LFO, { P({ B("3D EFFECTS L", "space", "AzmtL") }, { B("3D EFFECTS R", "space", "AzmtR") }) }) },
+				{ 2, 2, { SUM, PD, B("3D EFFECTS", "space", "Start"), EL, EQ } },
+				{ 3, 3, { IN, B("SPACE CHORUS", "mode", "SpcMd"), TL, EQ } },
+				{ 4, 4, { IN, B("CROSSOVER", "bands", "Xover"), P(band("LOW", "Lo"), band("HIGH", "Hi")), P(mix("LOW", "Lo"), mix("HIGH", "Hi")), EL, EQ } },
+				{ 5, 5, { IN, B("CROSSOVERS", "bands", "LMXov"), P(band("LOW", "Lo"), band("MID", "Md"), band("HIGH", "Hi")),
+					P(mix("LOW", "Lo"), mix("MID", "Md"), mix("HIGH", "Hi")), EL, EQ } },
+				{ 6, 6, { SUM, B("CROSSOVERS", "bands", "LMxHM"),
+					P(one("LOW", "Lo"), one("LOW-MID", "LM"), one("HI-MID", "HM"), one("HIGH", "Hi")),
+					P(mix("LOW", "Lo"), mix("LOW-MID", "LM"), mix("HI-MID", "HM"), mix("HIGH", "Hi")), EL, EQ } },
+				{ 7, 7, { IN, P({ B("PRE DELAY 1-8 L", "voices", "PD-1"), B("CHORUS 1-8 L", "voices", "Dpt-1") },
+					{ LFO, B("PHASE / POLARITY", "voices", "Ph-1") },
+					{ B("PRE DELAY 1-8 R", "voices", "PD-1"), B("CHORUS 1-8 R", "voices", "Pol-1") }), B("MIX 1-8", "voices", "Mix-1"), EL, EQ } },
+				{ 8, 8, { SUM, PD, P({ B("16 PHASE CHORUS", "voices", "16PMd") }, { B("LFO", "mod", "Depth") }), EL, EQ } },
+				{ 9, 9, { IN, PD, P({ B("PITCH L 1-3", "detune", "L1Pit") }, { B("PITCH R 1-3", "detune", "R1Pit") }),
+					P({ B("LEVEL / PAN L 1-3", "detune", "L1Lvl") }, { B("LEVEL / PAN R 1-3", "detune", "R1Lvl") }), EL, EQ } },
+				{ 10, 10, { IN, P({ B("ENSEMBLE L", "mode", "Mode") }, { B("ENSEMBLE R", "mode", "Mode") }), EL, EQ } },
+				{ 11, 11, stereo(B("LFO", "mod", "WvLFO"), { B("CROSS MIX", "mod", "XMix") }) },
+				{ 12, 12, { SUM, B("VINTAGE CHORUS", "mod", "Intns"), B("OUTPUT MODE", "mode", "VinMd"), EL, EQ } },
+				{ 13, 13, { IN, P({ B("FLANGER L", "flanger", "Manu") }, { B("LFO", "mod", "Rate") }, { B("FLANGER R", "flanger", "Resnc") }), EL, EQ } },
+				{ 14, 14, { B("OVERDRIVE", "mode", "OD-SW"), B("CONTROL", "mode", "RtSpd"), P({ B("HORN", "mode", "HFast") }, { B("ROTOR", "mode", "RFast") }),
+					B("MIX BALANCE", "mode", "R:H"), EL, EQ } },
+				{ 15, 15, { IN, P({ PD, B("FILTER L", "mod", "ChFrq"), B("CHORUS L", "mod", "Depth") },
+					{ B("FILTER", "space", "AmFrq"), B("AMBIENCE", "space", "AmDcy") },
+					{ PD, B("FILTER R", "mod", "ChFil"), B("CHORUS R", "mod", "Rate") }),
+					P({ B("CHORUS LEVEL", "mod", "ChLvl") }, { B("AMBIENCE LEVEL", "space", "AmLvl") }), EL, EQ } },
+			}
+		end)(),
 	}
 end
 
@@ -3762,11 +3790,11 @@ local function edFlowFor(v)
 	return {}
 end
 
-local function edBlockRml(b, h)
+local function edBlockRml(b, h, small)
 	local g = edGroupDef(b.g)
 	local kind = ({ eq = "tone", damp = "tone", bands = "tone", gate = "dyn", env = "dyn", mode = "dyn", dly = "time", fb = "time", er = "time",
 		pitch = "mod", mod = "mod", cho = "mod", voices = "mod", detune = "mod", flanger = "mod" })[b.g] or "space"
-	return '<div class="flBlk" data-k="' .. b.g .. '" title="' .. (g and g.label or "") .. '" style="height: ' .. h .. 'dp;"><div class="flCap cap-' .. kind ..
+	return '<div class="flBlk' .. (small and " flSm" or "") .. '" data-k="' .. b.g .. '" title="' .. (g and g.label or "") .. '" style="height: ' .. h .. 'dp;"><div class="flCap cap-' .. kind ..
 		'"/><div class="flName">' .. b.n .. '</div><div class="flSub" data-p="' .. (b.p or "") .. '">' .. edText(b.p) .. '</div></div>'
 end
 
@@ -3791,7 +3819,7 @@ local function edBuildFlow()
 					rml = rml .. '<div class="flLane">'
 					for bi, b in ipairs(st.lanes[r]) do
 						if bi > 1 then rml = rml .. '<div class="flWire"/>' end
-						rml = rml .. edBlockRml(b, h)
+						rml = rml .. edBlockRml(b, h, rows > 2)
 					end
 					rml = rml .. '</div>'
 				end

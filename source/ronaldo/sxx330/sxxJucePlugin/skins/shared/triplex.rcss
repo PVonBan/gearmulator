@@ -1161,6 +1161,9 @@ body.vw-flow .flowChain { display: flex; position: absolute; left: 5dp; top: 56d
 .flLane .flWire { flex: 0 0 10dp; }
 .flBlk { position: relative; width: 100%; overflow: hidden; background-color: #25242A; border: 1dp #39383F; border-radius: 6dp;
 	box-sizing: border-box; padding: 9dp 8dp 0dp 8dp; }
+.flBlk.flSm { padding-top: 5dp; }
+.flSm .flName { font-size: 13dp; line-height: 16dp; }
+.flSm .flSub { display: none; }
 .flBlk:hover { background-color: #303038; }
 .flCap { position: absolute; left: 0dp; top: 0dp; width: 100%; height: 4dp; }
 .cap-time { background-color: #EF7D1F; }

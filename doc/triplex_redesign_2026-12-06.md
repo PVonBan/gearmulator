@@ -103,8 +103,11 @@ Controller page 1 (R-330): Mix, Time, Pre-delay, Size, High cut, Low cut, ER lev
     tokens/dci-tokens.json, generated styles; 24 the other TUS plug-ins built and installed; 26 changelog.
   - Found and fixed: the T14 front panel never rendered (LCD canvas filled the panel, the unit art covered the bar)
     since 4d0757a; now checked with scripts/editor_snapshot.sh (pluginTester -window, headless X).
-  - Open: X-330 Flow follows each algorithm's parameter set (the SDX-330 manual is a scanned PDF this session could
-    not fetch); 20 idle editor about 6 % of a core in Logic (52.7 % open vs 46.2 % closed, AUHostingService), over
+  - 1:40 PM: X-330 Flow redrawn from the block diagrams in the SDX-330 owner's manual (chapter 3, pages 42 to 57,
+    supplied by the owner): input mode / L + R sum, pre delays, LFO and chorus lanes, cross mix, pans, 3D effects,
+    band splits and mixes, effect / total level, EQ, for all 16 algorithms; stacks of three get a compact block.
+    Checked in headless captures of every algorithm. Not yet in the build installed on the Mac.
+  - Open: 20 idle editor about 6 % of a core in Logic (52.7 % open vs 46.2 % closed, AUHostingService), over
     the 1 % target, cause not found (frames already idle at 2 per second); host automation in two hosts, preset
     click-free / audition, 1x display and monitor moves, VoiceOver (Logic hosts the AU out of process, keys and the
     reader could not be driven) not run; 23 owner's look; 27 merge to main (not granted).

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <atomic>
+#include <initializer_list>
 #include <memory>
 #include <mutex>
 #include <variant>
@@ -98,6 +99,14 @@ namespace juceRmlUi
 		CanvasFrame* canvasFrame() const { return m_canvasFrame.get(); }
 		bool discardRepeatedDraws(bool _discard);
 
+		// A frame that draws exactly what the last one drew is not sent to the renderer: the screen already shows
+		// it. RmlUi has no "nothing changed" flag, so every draw call of the frame is hashed between
+		// beginFrameSignature() and discardUnchangedFrame(); the latter drops the frame and returns true when it
+		// matches the previous one and nothing but draw calls was queued.
+		void beginFrameSignature(uintptr_t _viewport);
+		bool discardUnchangedFrame();
+		void invalidateFrameSignature();
+
 		void setRenderer(RenderInterface* _renderer, const RendererConfig& _config);
 
 		void setTextureParameters(const uint32_t _maxTextureSize, const bool _npotTextureSupported);
@@ -165,6 +174,15 @@ namespace juceRmlUi
 			std::copy(_span.begin(), _span.end(), vertices.begin());
 			return vertices;
 		}
+
+		void frameSig(std::initializer_list<uintptr_t> _values);
+
+		uint64_t m_sigHash = 0;
+		uint64_t m_sigPrevHash = 0;
+		size_t m_sigCount = 0;
+		size_t m_sigQueued = 0;
+		bool m_sigActive = false;
+		bool m_sigPrevValid = false;
 
 		std::unique_ptr<CanvasFrame> m_canvasFrame;
 		DataProvider& m_dataProvider;

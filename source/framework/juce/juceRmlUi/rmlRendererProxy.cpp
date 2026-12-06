@@ -48,6 +48,7 @@ namespace juceRmlUi
 
 	void RendererProxy::RenderGeometry(Rml::CompiledGeometryHandle _geometry, Rml::Vector2f _translation, Rml::TextureHandle _texture)
 	{
+		frameSig({1, _geometry, CanvasFrame::floatBits(_translation.x), CanvasFrame::floatBits(_translation.y), _texture});
 		if (auto* f = canvasFrame())
 		{
 			if (f->insideCanvas)
@@ -184,6 +185,7 @@ namespace juceRmlUi
 
 	void RendererProxy::EnableScissorRegion(bool _enable)
 	{
+		frameSig({2, uintptr_t(_enable)});
 		if (auto* f = canvasFrame()) f->commands.push_back({CanvasFrame::ScissorEnabled, _enable});
 		addRenderFunction([this, _enable]
 		{
@@ -193,6 +195,7 @@ namespace juceRmlUi
 
 	void RendererProxy::SetScissorRegion(Rml::Rectanglei _region)
 	{
+		frameSig({3, uintptr_t(_region.Left()), uintptr_t(_region.Top()), uintptr_t(_region.Right()), uintptr_t(_region.Bottom())});
 		if (auto* f = canvasFrame())
 			f->commands.push_back({CanvasFrame::Scissor, uintptr_t(_region.Left()), uintptr_t(_region.Top()),
 				uintptr_t(_region.Right()), uintptr_t(_region.Bottom())});
@@ -204,6 +207,7 @@ namespace juceRmlUi
 
 	void RendererProxy::EnableClipMask(const bool _enable)
 	{
+		frameSig({4, uintptr_t(_enable)});
 		if (auto* f = canvasFrame()) f->commands.push_back({CanvasFrame::ClipEnabled, _enable});
 		addRenderFunction([this, _enable]
 		{
@@ -213,6 +217,7 @@ namespace juceRmlUi
 
 	void RendererProxy::RenderToClipMask(Rml::ClipMaskOperation _operation, Rml::CompiledGeometryHandle _geometry, Rml::Vector2f _translation)
 	{
+		frameSig({5, uintptr_t(_operation), _geometry, CanvasFrame::floatBits(_translation.x), CanvasFrame::floatBits(_translation.y)});
 		if (auto* f = canvasFrame())
 			f->commands.push_back({CanvasFrame::Clip, uintptr_t(_operation), _geometry,
 				CanvasFrame::floatBits(_translation.x), CanvasFrame::floatBits(_translation.y)});
@@ -227,6 +232,16 @@ namespace juceRmlUi
 
 	void RendererProxy::SetTransform(const Rml::Matrix4f* _transform)
 	{
+		{
+			uintptr_t bits = 6;
+			if (_transform)
+			{
+				const float* d = _transform->data();
+				for (int i = 0; i < 16; ++i)
+					bits = bits * 1099511628211ull + CanvasFrame::floatBits(d[i]);
+			}
+			frameSig({6, uintptr_t(_transform != nullptr), bits});
+		}
 		if (auto* f = canvasFrame())
 		{
 			if (_transform) f->eligible = false;
@@ -521,6 +536,49 @@ namespace juceRmlUi
 		m_enqueuedFunctions.clear();
 	}
 
+	void RendererProxy::beginFrameSignature(const uintptr_t _viewport)
+	{
+		std::lock_guard lock(m_mutex);
+		m_sigHash = 1469598103934665603ull;
+		m_sigCount = 0;
+		m_sigQueued = m_enqueuedFunctions.size();
+		m_sigActive = true;
+		m_sigHash = (m_sigHash ^ _viewport) * 1099511628211ull;
+	}
+
+	void RendererProxy::frameSig(std::initializer_list<uintptr_t> _values)
+	{
+		std::lock_guard lock(m_mutex);
+		if (!m_sigActive)
+			return;
+		for (const auto v : _values)
+			m_sigHash = (m_sigHash ^ static_cast<uint64_t>(v)) * 1099511628211ull;
+		++m_sigCount;
+	}
+
+	bool RendererProxy::discardUnchangedFrame()
+	{
+		std::lock_guard renderLock(m_mutexRender);
+		std::lock_guard lock(m_mutex);
+		m_sigActive = false;
+		// Only a frame made of draw calls alone, the same ones as the frame on screen, may be dropped: anything
+		// else queued - geometry or textures created, updated or released, layers, filters, shaders, work queued
+		// before the frame - is a change, and a frame still waiting to be drawn means the screen is not there yet.
+		const bool same = m_sigPrevValid && m_sigQueued == 0 && m_sigCount == m_enqueuedFunctions.size() &&
+			m_renderFunctions.empty() && m_sigHash == m_sigPrevHash;
+		m_sigPrevHash = m_sigHash;
+		m_sigPrevValid = true;
+		if (same)
+			m_enqueuedFunctions.clear();
+		return same;
+	}
+
+	void RendererProxy::invalidateFrameSignature()
+	{
+		std::lock_guard lock(m_mutex);
+		m_sigPrevValid = false;
+	}
+
 	namespace
 	{
 		void release(Rml::RenderInterface* _r, const RendererProxy::HandleCompiledGeometry& _h) { _r->ReleaseGeometry(_h.handle); }
@@ -532,6 +590,7 @@ namespace juceRmlUi
 
 	void RendererProxy::setRenderer(Rml::RenderInterface* _renderer, const RendererConfig& _config)
 	{
+		invalidateFrameSignature();
 		std::lock_guard lockR(m_mutexRender);
 
 		if (m_renderer)

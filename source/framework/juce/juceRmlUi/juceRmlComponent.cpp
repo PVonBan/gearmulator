@@ -1254,9 +1254,19 @@ namespace juceRmlUi
 			{
 				auto* canvasFrame = m_renderProxy->canvasFrame();
 				if (canvasFrame) canvasFrame->begin();
+				const auto renderSize = getRenderSize();
+				m_renderProxy->beginFrameSignature(static_cast<uintptr_t>(renderSize.x) << 16 | static_cast<uintptr_t>(renderSize.y));
 				m_rmlContext->Render();
+				// An idle editor re-renders on its half-second tick and after every enqueued update, mostly to draw
+				// what is already on screen: a whole frame of the window for nothing, 6 % of a core in Logic. Such a
+				// frame is dropped here. A screenshot always needs its frame.
+				if (m_screenshotState == ScreenshotState::NoScreenshot && m_renderProxy->discardUnchangedFrame())
+				{
+					holdFrame = true;
+					++m_unchangedFrames;
+				}
 #ifdef RMLUI_METAL_RENDERER
-				if (canvasFrame && m_renderType == Renderer::Metal)
+				if (!holdFrame && canvasFrame && m_renderType == Renderer::Metal)
 					holdFrame = presentCachedCanvas(*canvasFrame);
 #endif
 				if (!holdFrame) m_renderProxy->finishFrame();

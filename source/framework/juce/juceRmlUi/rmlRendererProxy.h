@@ -106,6 +106,9 @@ namespace juceRmlUi
 		void beginFrameSignature(uintptr_t _viewport);
 		bool discardUnchangedFrame();
 		void invalidateFrameSignature();
+		// 0 unchanged, 1 first frame, 2 work queued before the frame, 3 resources made in the frame, 4 last frame
+		// not drawn yet, 5 different draw calls
+		int lastDrawReason() const { return m_lastDrawReason; }
 
 		void setRenderer(RenderInterface* _renderer, const RendererConfig& _config);
 
@@ -183,6 +186,7 @@ namespace juceRmlUi
 		size_t m_sigQueued = 0;
 		bool m_sigActive = false;
 		bool m_sigPrevValid = false;
+		int m_lastDrawReason = 0;
 
 		std::unique_ptr<CanvasFrame> m_canvasFrame;
 		DataProvider& m_dataProvider;

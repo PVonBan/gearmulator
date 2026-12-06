@@ -1,5 +1,8 @@
 #include "juceRmlComponent.h"
 
+#include <cstdio>
+#include <cstdlib>
+
 #include <cassert>
 #include <algorithm> // std::transform
 
@@ -1168,6 +1171,24 @@ namespace juceRmlUi
 		if (m_config.offlineRendering)
 			return;
 
+		// With TUS_FRAME_STATS set, how often frames are updated and why they are drawn goes to the log every 10 s
+		static const bool frameStats = std::getenv("TUS_FRAME_STATS") != nullptr;
+		if (frameStats)
+		{
+			++m_frameStats.updates;
+			const auto now = juce::Time::getMillisecondCounterHiRes();
+			if (m_frameStats.start <= 0.0)
+				m_frameStats.start = now;
+			if (now - m_frameStats.start >= 10000.0)
+			{
+				const auto& r = m_frameStats.drawReasons;
+				std::fprintf(stderr, "Frame stats: %.2f updates/s, %u requests, unchanged %u, first %u, queued work %u, resources %u, not drawn yet %u, different %u, idle tick %.1f s\n",
+					m_frameStats.updates * 1000.0 / (now - m_frameStats.start), m_frameStats.enqueues, r[0], r[1], r[2], r[3], r[4], r[5], m_idleTick);
+				m_frameStats = {};
+				m_frameStats.start = now;
+			}
+		}
+
 		RmlInterfaces::ScopedAccess access(*this);
 
 		if (m_screenshotState == ScreenshotState::ScreenshotReady)
@@ -1274,6 +1295,7 @@ namespace juceRmlUi
 					++m_unchangedFrames;
 					unchangedFrame = true;
 				}
+				m_frameStats.drawReasons[std::clamp(m_renderProxy->lastDrawReason(), 0, 5)]++;
 #ifdef RMLUI_METAL_RENDERER
 				if (!holdFrame && canvasFrame && m_renderType == Renderer::Metal)
 					holdFrame = presentCachedCanvas(*canvasFrame);
@@ -1421,6 +1443,7 @@ namespace juceRmlUi
 	void RmlComponent::enqueueUpdate(const uint32_t _followUpFrames)
 	{
 		m_idleTick = g_minIdleTick;
+		++m_frameStats.enqueues;
 		// Layout and style changes can need follow-up frames. A canvas texture change only needs its first frame.
 		m_pendingUpdates = std::max(m_pendingUpdates, _followUpFrames);
 

@@ -566,6 +566,9 @@ namespace juceRmlUi
 		// before the frame - is a change, and a frame still waiting to be drawn means the screen is not there yet.
 		const bool same = m_sigPrevValid && m_sigQueued == 0 && m_sigCount == m_enqueuedFunctions.size() &&
 			m_renderFunctions.empty() && m_sigHash == m_sigPrevHash;
+		// why a frame was drawn, for the frame statistics (TUS_FRAME_STATS)
+		m_lastDrawReason = same ? 0 : !m_sigPrevValid ? 1 : m_sigQueued ? 2 : m_sigCount != m_enqueuedFunctions.size() ? 3 :
+			!m_renderFunctions.empty() ? 4 : 5;
 		m_sigPrevHash = m_sigHash;
 		m_sigPrevValid = true;
 		if (same)

@@ -5,8 +5,8 @@
 		<link type="text/rcss" href="tus_default.rcss"/>
 		<link type="text/rcss" href="tus_juceskin.rcss"/>
 		<link type="text/rcss" href="srvTrancy.rcss"/>
-		<link type="text/rcss" href="triplexPanel.rcss"/>
 		<link type="text/rcss" href="triplex.rcss"/>
+		<link type="text/rcss" href="triplexPanel.rcss"/>
 		<script src="triplex.lua"></script>
 	</head>
 
@@ -36,13 +36,14 @@
 					</div>
 					<div class="fpCol">
 						<div class="fpBand fpDispRow">
-							<div class="fpDisplay">
-								<div class="fpLcd fpLcdSmall"><div id="lcdSmall" class="lcd lcdSmall" lcdBackgroundColor="A3DB1E" lcdTextColor="0B1A01"/></div>
-								<div class="fpLcd fpLcdLarge"><div id="lcd" class="lcd lcdLarge" lcdBackgroundColor="A3DB1E" lcdTextColor="0B1A01"/></div>
+							<div class="fpDisplay" id="panelScreen">
+								<div class="fpScreen"><div class="fpScrLines"><div class="fpScrProg">PROGRAM <span id="panelPresetNumber">---</span></div><div class="fpScrName" id="panelPresetName"></div><div class="fpScrAlgo" id="panelAlgoName"></div></div></div>
+								<!-- the unit's own LCD, kept for its edit messages but not shown: board T14 shows the preset and the algorithm -->
+								<div class="fpHidden"><div class="fpLcd fpLcdSmall"><div id="lcdSmall" class="lcd lcdSmall" lcdBackgroundColor="A3DB1E" lcdTextColor="0B1A01"/></div><div class="fpLcd fpLcdLarge"><div id="lcd" class="lcd lcdLarge" lcdBackgroundColor="A3DB1E" lcdTextColor="0B1A01"/></div></div>
 							</div>
 							<div class="fpArrows">
-								<button id="pbPanelUp" class="pb-panelarrow fpArrow" title="Previous preset"><svg src="tus_pb_up.svg"/></button>
-								<button id="pbPanelDown" class="pb-panelarrow fpArrow" title="Next preset"><svg src="tus_pb_down.svg"/></button>
+								<button id="pbPanelUp" class="pb-panelarrow fpArrow" title="Previous preset"><svg src="triplex_up.svg"/></button>
+								<button id="pbPanelDown" class="pb-panelarrow fpArrow" title="Next preset"><svg src="triplex_down.svg"/></button>
 							</div>
 						</div>
 						<div class="fpMeterBand fpMeter">
@@ -72,12 +73,12 @@
 						<div class="fpMeterBand"></div>
 					</div>
 					<div class="fpCol">
-						<div class="fpBand fpPowerBand"><button class="fpPower" id="btBypass" title="On / bypass"><span class="pwDot"/><span class="pwOn">ON</span><span class="pwOff">BYPASS</span></button></div>
+						<div class="fpBand fpPowerBand"><button class="fpPower" id="btBypass" title="On / bypass"><svg class="pwIcon pwIconOn" src="triplex_power_on.svg"/><svg class="pwIcon pwIconOff" src="triplex_power_off.svg"/><span class="pwOn">ON</span><span class="pwOff">BYPASS</span></button></div>
 						<div class="fpMeterBand"></div>
 					</div>
 				</div>
-				<button class="fpFootBtn fpEditor" id="btEditor" onclick="editorToggle()"><svg class="edIcon edClosed" src="tus_pb_unfold.svg"/><svg class="edIcon edOpen" src="tus_pb_fold.svg"/><span>Editor</span></button>
-				<button class="fpFootBtn fpAbout" id="btAbout" url="https://theusualsuspects.io" title="Opens theusualsuspects.io in your browser">About</button>
+				<button class="fpFootBtn fpEditor" id="btEditor" onclick="editorToggle()"><svg class="edIcon edClosed" src="triplex_ed_closed.svg"/><svg class="edIcon edOpen" src="triplex_ed_open.svg"/><span>Editor</span></button>
+				<button class="fpFootBtn fpAbout" id="btAbout" url="https://theusualsuspects.io" title="Opens theusualsuspects.io in your browser"><span>About</span><svg class="edIcon" src="triplex_link.svg"/></button>
 			</div>
 
 			<!-- Kept for the code that looks them up; not shown in this layout -->
@@ -89,14 +90,14 @@
 			<button id="button_1_param" class="jucePos juceButton button_param fpHidden" isToggle="1" tabbutton="0" tabgroup="pages" onmousedown="pageTabDown('page_1_param')" onclick="pageTabClick()" style="left: 128dp; top: 191dp; width: 230dp; height: 44.5dp;"/>
 			<button id="button_2_browser" class="jucePos juceButton button_browser fpHidden" isToggle="1" tabbutton="1" tabgroup="pages" onmousedown="pageTabDown('page_2_browser')" onclick="pageTabClick()" style="left: 358dp; top: 191dp; width: 230dp; height: 44.5dp;"/>
 
-			<div id="page_1_param" class="jucePos" tabgroup="pages" tabpage="0" style="left: 131dp; top: 248dp; width: 1480dp; height: 720dp;">
+			<div id="page_1_param" class="jucePos" tabgroup="pages" tabpage="0" style="left: 0dp; top: 245dp; width: 1753dp; height: 824dp;">
 				<img id="imgEffects" class="jucePos" data-model="plugin" src="effects_line.png" style="left: 0dp; top: 53dp;"/>
 				<!-- The editor views (boards T6 / T8 / T15 / T16): Tabs | Flow | Graph; group tabs and the flow chain are built by triplex.lua -->
 				<div class="edBar">
 					<div class="vwSwitch">
-						<button class="vwBtn" id="vwTabs" onclick="setEditView('tabs')">Tabs</button>
-						<button class="vwBtn" id="vwFlow" onclick="setEditView('flow')">Flow</button>
-						<button class="vwBtn" id="vwGraph" onclick="setEditView('graph')">Graph</button>
+						<button class="vwBtn" id="vwTabs" onclick="setEditView('tabs')"><svg class="vwIcon" src="triplex_vw_tabs.svg"/><span>Tabs</span></button>
+						<button class="vwBtn" id="vwFlow" onclick="setEditView('flow')"><svg class="vwIcon" src="triplex_vw_flow.svg"/><span>Flow</span></button>
+						<button class="vwBtn" id="vwGraph" onclick="setEditView('graph')"><svg class="vwIcon" src="triplex_vw_graph.svg"/><span>Graph</span></button>
 					</div>
 				</div>
 				<div id="grpTabs" class="grpTabs" data-product="R"/>

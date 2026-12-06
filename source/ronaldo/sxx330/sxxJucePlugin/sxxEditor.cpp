@@ -212,6 +212,22 @@ namespace sxxJucePlugin
 				juceRmlUi::helper::setVisible(sep, false);
 		}
 
+		// The bar of board T14: Browser and Save as words, filled arrows, the trim as 0.0 dB
+		m_presetUi->bar().setOutAlwaysOneDecimal(true);
+		if (auto* browse = findChild("pbBrowse", false))
+		{
+			browse->SetInnerRML("Browser");
+			browse->SetClass("pb-ib", false);
+			browse->SetClass("pb-tb", true);
+		}
+		if (auto* save = findChild("pbSave", false))
+			save->SetInnerRML("Save");
+		for (const auto& [id, src] : {std::pair<const char*, const char*>{"pbPrev", "triplex_prev.svg"}, {"pbNext", "triplex_next.svg"}})
+		{
+			if (auto* button = findChild(id, false))
+				button->SetInnerRML(std::string("<svg class=\"pb-icon\" src=\"") + src + "\"/>");
+		}
+
 		// The ⋯ menu's sections (board T0): Preset, View, MIDI, Unit, Help
 		m_presetUi->bar().setMoreMenuExtension([this](juceRmlUi::Menu& _menu) { addMoreMenuSections(_menu); });
 

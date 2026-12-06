@@ -156,11 +156,8 @@ namespace sxxJucePlugin
 			auto* led = _leds[i];
 			if (!led)
 				continue;
-			const bool lit = (_newMask & (1u << i)) != 0;
-			led->SetProperty(Rml::PropertyId::Visibility,
-				Rml::Property(static_cast<int>(lit ? Rml::Style::Visibility::Visible
-				                                   : Rml::Style::Visibility::Hidden),
-				              Rml::Unit::KEYWORD));
+			// an unlit segment stays visible, dark (board T14)
+			led->SetClass("lit", (_newMask & (1u << i)) != 0);
 		}
 		_oldMask = _newMask;
 		return true;

@@ -276,7 +276,12 @@ namespace jucePluginEditorLib
 			if (number.size() < 3 && std::all_of(number.begin(), number.end(), [](const char _c) { return _c >= '0' && _c <= '9'; }))
 				number.insert(0, 3 - number.size(), '0');
 			setText(root->GetElementById("panelPresetNumber"), number, m_shownPanelNumber);
-			setText(root->GetElementById("panelPresetName"), current ? info.name : std::string(), m_shownPanelName);
+			// the same as LED digits, without leading zeros (the D-330's display)
+			auto digits = number;
+			while (digits.size() > 1 && digits[0] == '0')
+				digits.erase(0, 1);
+			setText(root->GetElementById("panelPresetDigits"), digits, m_shownPanelDigits);
+			setText(root->GetElementById("panelPresetName"), current ? info.name : std::string("(not a preset)"), m_shownPanelName);
 			if (auto* screen = root->GetElementById("panelScreen"))
 				screen->SetClass("noPreset", !current);
 		}
@@ -325,7 +330,7 @@ namespace jucePluginEditorLib
 		if (m_out)
 		{
 			const auto db = outputTrimDb();
-			setText(m_out, std::abs(db) < 0.05f ? std::string("0 dB") : juce::String(db, 1).toStdString() + " dB", m_shownOut);
+			setText(m_out, std::abs(db) < 0.05f ? std::string(m_outOneDecimal ? "0.0 dB" : "0 dB") : juce::String(db, 1).toStdString() + " dB", m_shownOut);
 		}
 
 		const auto zoom = juce::roundToInt(m_editor.getProcessor().getConfig().getDoubleValue("scale", 100));

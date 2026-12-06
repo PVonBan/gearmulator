@@ -1,3 +1,6 @@
+-- the graph background, per unit (boards T15 / T16): set by triplexInit from the product
+GRAPH_BG = { "#121214", "#0B0B0C" }
+
 -- The Triplex skins (srvTrancy, sdeTrancy, sdxTrancy) share this file.
 --
 --   folding     BUG-10434: the editor folds to the rack strip and its two page tabs. A click on
@@ -240,8 +243,8 @@ local function drawEq(ctx, w, h)
 	g_eq = L
 
 	local bg = ctx:createLinearGradient(0, 0, 0, h)
-	bg:addColorStop(0, "#1a150d")
-	bg:addColorStop(1, "#0c0a07")
+	bg:addColorStop(0, GRAPH_BG[1])
+	bg:addColorStop(1, GRAPH_BG[2])
 	ctx.fillStyle = bg
 	roundRect(ctx, 0, 0, w, h, 6)
 	ctx:fill()
@@ -729,8 +732,8 @@ end
 local function drawEnv(e, ctx, w, h)
 	local pts, G = envPoints(e, w, h)
 	local bg = ctx:createLinearGradient(0, 0, 0, h)
-	bg:addColorStop(0, "#1a150d")
-	bg:addColorStop(1, "#0c0a07")
+	bg:addColorStop(0, GRAPH_BG[1])
+	bg:addColorStop(1, GRAPH_BG[2])
 	ctx.fillStyle = bg
 	roundRect(ctx, 0, 0, w, h, 6)
 	ctx:fill()
@@ -1016,8 +1019,8 @@ local LFO_COLORS = { "#f4c63a", "#6fb6dd" }
 
 local function drawLfo(l, ctx, w, h)
 	local bg = ctx:createLinearGradient(0, 0, 0, h)
-	bg:addColorStop(0, "#1a150d")
-	bg:addColorStop(1, "#0c0a07")
+	bg:addColorStop(0, GRAPH_BG[1])
+	bg:addColorStop(1, GRAPH_BG[2])
 	ctx.fillStyle = bg
 	roundRect(ctx, 0, 0, w, h, 6)
 	ctx:fill()
@@ -1219,8 +1222,8 @@ end
 local function drawDamp(dp, ctx, w, h)
 	local G = dampGeom(dp, w, h)
 	local bg = ctx:createLinearGradient(0, 0, 0, h)
-	bg:addColorStop(0, "#1a150d")
-	bg:addColorStop(1, "#0c0a07")
+	bg:addColorStop(0, GRAPH_BG[1])
+	bg:addColorStop(1, GRAPH_BG[2])
 	ctx.fillStyle = bg
 	roundRect(ctx, 0, 0, w, h, 6)
 	ctx:fill()
@@ -1433,8 +1436,8 @@ end
 local function drawGate(gt, ctx, w, h)
 	local G = gateGeom(gt, w, h)
 	local bg = ctx:createLinearGradient(0, 0, 0, h)
-	bg:addColorStop(0, "#1a150d")
-	bg:addColorStop(1, "#0c0a07")
+	bg:addColorStop(0, GRAPH_BG[1])
+	bg:addColorStop(1, GRAPH_BG[2])
 	ctx.fillStyle = bg
 	roundRect(ctx, 0, 0, w, h, 6)
 	ctx:fill()
@@ -1628,8 +1631,8 @@ end
 local function drawPitch(ps, ctx, w, h)
 	local G = pitchGeom(ps, w, h)
 	local bg = ctx:createLinearGradient(0, 0, 0, h)
-	bg:addColorStop(0, "#1a150d")
-	bg:addColorStop(1, "#0c0a07")
+	bg:addColorStop(0, GRAPH_BG[1])
+	bg:addColorStop(1, GRAPH_BG[2])
 	ctx.fillStyle = bg
 	roundRect(ctx, 0, 0, w, h, 6)
 	ctx:fill()
@@ -1832,8 +1835,8 @@ end
 local function drawBands(bd, ctx, w, h)
 	local G = bandGeom(bd, w, h)
 	local bg = ctx:createLinearGradient(0, 0, 0, h)
-	bg:addColorStop(0, "#1a150d")
-	bg:addColorStop(1, "#0c0a07")
+	bg:addColorStop(0, GRAPH_BG[1])
+	bg:addColorStop(1, GRAPH_BG[2])
 	ctx.fillStyle = bg
 	roundRect(ctx, 0, 0, w, h, 6)
 	ctx:fill()
@@ -2027,8 +2030,8 @@ end
 local function drawWheel(wh, ctx, w, h)
 	local G = wheelGeom(wh, w, h)
 	local bg = ctx:createLinearGradient(0, 0, 0, h)
-	bg:addColorStop(0, "#1a150d")
-	bg:addColorStop(1, "#0c0a07")
+	bg:addColorStop(0, GRAPH_BG[1])
+	bg:addColorStop(1, GRAPH_BG[2])
 	ctx.fillStyle = bg
 	roundRect(ctx, 0, 0, w, h, 6)
 	ctx:fill()
@@ -2207,8 +2210,8 @@ end
 local function drawFbx(fx, ctx, w, h)
 	local G = fbxGeom(fx, w, h)
 	local bg = ctx:createLinearGradient(0, 0, 0, h)
-	bg:addColorStop(0, "#1a150d")
-	bg:addColorStop(1, "#0c0a07")
+	bg:addColorStop(0, GRAPH_BG[1])
+	bg:addColorStop(1, GRAPH_BG[2])
 	ctx.fillStyle = bg
 	roundRect(ctx, 0, 0, w, h, 6)
 	ctx:fill()
@@ -2367,8 +2370,8 @@ end
 
 local function graphBg(ctx, w, h)
 	local bg = ctx:createLinearGradient(0, 0, 0, h)
-	bg:addColorStop(0, "#1a150d")
-	bg:addColorStop(1, "#0c0a07")
+	bg:addColorStop(0, GRAPH_BG[1])
+	bg:addColorStop(1, GRAPH_BG[2])
 	ctx.fillStyle = bg
 	roundRect(ctx, 0, 0, w, h, 6)
 	ctx:fill()
@@ -2902,8 +2905,8 @@ end
 local function drawDly(d, ctx, w, h)
 	local G = dlyGeom(d, w, h)
 	local bg = ctx:createLinearGradient(0, 0, 0, h)
-	bg:addColorStop(0, "#1a150d")
-	bg:addColorStop(1, "#0c0a07")
+	bg:addColorStop(0, GRAPH_BG[1])
+	bg:addColorStop(1, GRAPH_BG[2])
 	ctx.fillStyle = bg
 	roundRect(ctx, 0, 0, w, h, 6)
 	ctx:fill()
@@ -3197,8 +3200,8 @@ end
 local function drawSpace(sp, ctx, w, h)
 	local pts, cx, cy, R = spacePoints(sp, w, h)
 	local bg = ctx:createLinearGradient(0, 0, 0, h)
-	bg:addColorStop(0, "#1a150d")
-	bg:addColorStop(1, "#0c0a07")
+	bg:addColorStop(0, GRAPH_BG[1])
+	bg:addColorStop(1, GRAPH_BG[2])
 	ctx.fillStyle = bg
 	roundRect(ctx, 0, 0, w, h, 6)
 	ctx:fill()
@@ -3653,7 +3656,8 @@ local function edCollect()
 					local secs = fams[f]:QuerySelectorAll(".sec")
 					for s = 1, #secs do
 						if not edDisabled(secs[s], v) then
-							local u = { btn = b, sec = secs[s], items = {}, has = {}, graph = secs[s]:QuerySelector(ED_GRAPHS) ~= nil }
+							local u = { btn = b, sec = secs[s], items = {}, has = {}, graph = secs[s]:QuerySelector(ED_GRAPHS) ~= nil,
+								graphEl = secs[s]:QuerySelector(ED_GRAPHS) }
 							local ks = secs[s]:QuerySelectorAll(".knobItem")
 							local fallback
 							for k = 1, #ks do
@@ -3707,9 +3711,10 @@ local function edUsed(k)
 	return false
 end
 
+-- with nothing to say, the rule of the views (boards T15 / T16)
 local function edHint(text)
 	local h = document:GetElementById("grpHint")
-	if h then h.inner_rml = text or "" end
+	if h then h.inner_rml = (text and text ~= "") and text or "Same section in every view · the window never changes size" end
 end
 
 local function edApply()
@@ -3743,7 +3748,9 @@ local function edApply()
 	for _, u in ipairs(Ed.units) do
 		if u.sec then
 			local mine = u.has[k] == true
-			u.sec:SetClass("grpHide", not mine and not (graphView and u.graph))
+			-- a graph the current algorithm does not use (Pan / 3D in Stereo Chorus) does not keep its section
+			local graphOn = u.graph and not (u.graphEl and u.graphEl:IsClassSet("juceConditionDisabled"))
+			u.sec:SetClass("grpHide", not mine and not (graphView and graphOn))
 		end
 		-- a page shared by several groups (the R-330's 3D non-linear page) shows the selected group's controls
 		local shared = false
@@ -3917,6 +3924,21 @@ local function edRebuild()
 	edApply()
 end
 
+-- the Tabs view has no graphs (boards T15 / T16): a section is as wide as its cells, the other views keep the
+-- width the graph needs
+local function edFitSections(fit)
+	local list = document:QuerySelectorAll(".sec, .secBody")
+	for i = 1, #list do
+		local el = list[i]
+		local w = el:GetAttribute("data-w")
+		if w == nil then
+			w = tostring(el.style.width or "")
+			el:SetAttribute("data-w", w)
+		end
+		if w ~= "" and w ~= "auto" then el.style.width = fit and "auto" or w end
+	end
+end
+
 function setEditView(view)
 	local idx = 1
 	for i, v in ipairs(ED_VIEWS) do
@@ -3929,6 +3951,7 @@ function setEditView(view)
 		if b then b:SetClass("selected", i == idx) end
 	end
 	skinvars.set("editView", idx - 1)
+	edFitSections(Ed.view == "tabs")
 	if Ed.prod then edApply() end
 end
 
@@ -3987,8 +4010,94 @@ end)()
 
 -- ---- setup ------------------------------------------------------------------------------------
 
+
+-- Value arcs around the knobs (boards T14, T15, T16): a dark track over 270 degrees and the value in the accent colour
+-- from the start of the travel. The panel's Input and Volume trims show the track alone, as on T14
+local KnobArcs = { list = {} }
+
+-- in box units: the strokes element reaches past the knob on every side (.knobArc), the arc runs along its edge
+function KnobArcs.points(from, to)
+	local cx, cy, r = 0.5, 0.5, 0.5
+	local pts = {}
+	local steps = math.max(2, math.floor(48 * (to - from) / 270 + 0.5))
+	for i = 0, steps do
+		local a = math.rad(-135 + from + (to - from) * i / steps)
+		pts[#pts + 1] = { cx + r * math.sin(a), cy - r * math.cos(a) }
+	end
+	return pts
+end
+
+function KnobArcs.update(k)
+	local ok, v = pcall(params.get, k.param)
+	if not ok or not v or not k.info then return end
+	local span = (k.info.max or 1) - (k.info.min or 0)
+	local n = span > 0 and (v - (k.info.min or 0)) / span or 0
+	n = math.max(0, math.min(1, n))
+	if k.pointer then
+		local a = math.rad(-135 + 270 * n)
+		k.pointer:setStrokes({ { { 0.5 + 0.12 * math.sin(a), 0.5 - 0.12 * math.cos(a) }, { 0.5 + 0.42 * math.sin(a), 0.5 - 0.42 * math.cos(a) } } })
+	end
+	if k.value then
+		if n <= 0.001 then k.value:setStrokes({}) else k.value:setStrokes({ KnobArcs.points(0, 270 * n) }) end
+	end
+end
+
+function setupKnobArcs()
+	if not (Element and Element.As and Element.As.Strokes) then return end
+	local knobs = document:QuerySelectorAll("knob[param]")
+	for i = 1, #knobs do
+		local el = knobs[i]
+		local p = el:GetAttribute("param")
+		local okInfo, info = pcall(params.getInfo, p)
+		if okInfo and info then
+			local track = el:AppendChild(document:CreateElement("strokes"))
+			track:SetClass("knobArc", true)
+			track:SetClass("knobArcTrack", true)
+			track:SetAttribute("units", "box")
+			local k = { param = p, info = info }
+			el:SetClass("knobFlat", true)
+			local pointer = el:AppendChild(document:CreateElement("strokes"))
+			pointer:SetClass("knobPointer", true)
+			pointer:SetAttribute("units", "box")
+			k.pointer = Element.As.Strokes(pointer)
+			Element.As.Strokes(track):setStrokes({ KnobArcs.points(0, 270) })
+			local trimOnly = el:IsClassSet("fpKnob") and not el:IsClassSet("fpKnobMain")
+			if trimOnly then
+				KnobArcs.update(k)
+				pcall(params.onChange, p, function() KnobArcs.update(k) end)
+			else
+				local value = el:AppendChild(document:CreateElement("strokes"))
+				value:SetClass("knobArc", true)
+				value:SetClass("knobArcValue", true)
+				value:SetAttribute("units", "box")
+				k.value = Element.As.Strokes(value)
+				KnobArcs.update(k)
+				pcall(params.onChange, p, function() KnobArcs.update(k) end)
+			end
+			KnobArcs.list[#KnobArcs.list + 1] = k
+		end
+	end
+end
+
+-- the display's algorithm line (board T14); the preset bar fills the program number and name
+function setupPanelDisplay()
+	local el = document:GetElementById("panelAlgoName")
+	if not el then return end
+	local function update()
+		local ok, t = pcall(params.getText, "AlgorithmNumber")
+		el.inner_rml = ok and t or ""
+	end
+	update()
+	pcall(params.onChange, "AlgorithmNumber", update)
+end
+
 function triplexInit()
+	local tabs = document:GetElementById("grpTabs")
+	if tabs and tabs:GetAttribute("data-product") == "X" then GRAPH_BG = { "#0B121C", "#070B11" } end
 	initFold()
+	setupPanelDisplay()
+	local ok, err = pcall(setupKnobArcs)
+	if not ok then print("knob arcs: " .. tostring(err)) end
 	setupEq()
 	setupRanges()
 	setupEnvelopes()

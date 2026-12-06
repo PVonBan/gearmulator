@@ -84,6 +84,8 @@ namespace jucePluginEditorLib
 		void addWheelStep(Rml::Element* _element);
 
 		void setFolded(bool _folded);
+		// The output trim as "0.0 dB" rather than "0 dB" (Triplex, board T14)
+		void setOutAlwaysOneDecimal(bool _oneDecimal) { m_outOneDecimal = _oneDecimal; m_shownOut.clear(); refresh(); }
 		bool isFolded() const { return m_options.folded; }
 
 		// A product's own sections of the ⋯ menu (View, MIDI, Unit, Help...), added after the bar's own entries
@@ -173,10 +175,11 @@ namespace jucePluginEditorLib
 		float m_trimDragDb = 0.0f;
 		float m_trimDragX = 0.0f, m_trimDragY = 0.0f;
 		std::string m_shownOut;
+		bool m_outOneDecimal = false;
 
 		std::vector<size_t> m_browseList;
 		std::string m_shownName, m_shownNumber, m_shownZoom, m_lastKey;
-		std::string m_shownPanelNumber, m_shownPanelName;
+		std::string m_shownPanelNumber, m_shownPanelName, m_shownPanelDigits;
 		bool m_zoomChecked = false;
 		int m_shownFavourite = -1, m_shownModified = -1, m_shownAb = -1;
 

@@ -14,8 +14,8 @@
 .fpKnobBand { display: flex; flex-direction: column; align-items: center; justify-content: space-between; width: 96dp; }
 .fpKLabel { font-size: 14dp; font-weight: bold; color: #C1C1BD; letter-spacing: 1dp; line-height: 13dp; height: 13dp; }
 .fpKValue { font-size: 15dp; font-weight: bold; color: #EDEDEA; line-height: 13dp; height: 13dp; }
-.fpKnob { width: 67dp; height: 67dp; }
-.fpKnobMain { width: 82dp; height: 82dp; }
+.fpKnob { position: relative; width: 50dp; height: 50dp; }
+.fpKnobMain { width: 58dp; height: 58dp; }
 .fpDispRow { display: flex; flex-direction: row; gap: 8dp; }
 .fpDisplay { width: 464dp; height: 119dp; box-sizing: border-box; padding: 6dp; background-color: #0A0A0A; border: 1dp #3C3C3C; border-radius: 10dp;
 	display: flex; flex-direction: row; gap: 6dp; }
@@ -52,11 +52,14 @@
 .fpFootBtn:hover { background-color: #343434; }
 .fpEditor { left: 31dp; }
 .fpAbout { right: 31dp; }
-.fpEditor { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 8dp; }
+.fpEditor, .fpAbout { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 8dp; }
+.fpAbout .edIcon { width: 14dp; height: 14dp; }
 .edIcon { width: 16dp; height: 16dp; pointer-events: none; }
 .fpEditor .edOpen { display: none; }
-.pwDot { width: 10dp; height: 10dp; border-radius: 5dp; background-color: #5BC98A; }
-.fpPower:ledOn .pwDot { background-color: #F2B84B; }
+.pwIcon { width: 17dp; height: 17dp; pointer-events: none; }
+.fpPower .pwIconOff { display: none; }
+.fpPower:ledOn .pwIconOn { display: none; }
+.fpPower:ledOn .pwIconOff { display: block; }
 body:not(.folded) .fpEditor .edOpen { display: block; }
 body:not(.folded) .fpEditor .edClosed { display: none; }
 body:not(.folded) .fpEditor { color: #F07A3C; border-color: #F07A3C; background-color: #3A2016; }
@@ -73,3 +76,106 @@ body:not(.folded) .fpEditor { color: #F07A3C; border-color: #F07A3C; background-
 .fpLcd .lcd { position: absolute; left: 8dp; top: 8dp; right: 8dp; bottom: 8dp; width: auto; height: auto; padding: 0dp; flex: none; }
 /* the unit's art behind the edit pages is moved up under the panel: it must not draw over the preset bar */
 .unit { clip: always; }
+
+/* the display (board T14): the preset's number and name and the algorithm, in the board's mono type; the D-330 has
+   its program number in LED digits beside a green screen. The unit's own LCD stays in the document, not shown */
+.fpScreen { position: relative; flex: 1 1 auto; height: 100%; background-color: #22A80C; border-radius: 5dp; }
+.fpScrLines { position: absolute; left: 18dp; right: 10dp; top: 0dp; bottom: 0dp; display: flex; flex-direction: column; justify-content: center; }
+.fpScrProg { font-family: "JetBrains Mono"; font-weight: 600; font-size: 14dp; line-height: 18dp; color: #0C3A06; white-space: nowrap; }
+.fpScrName { font-family: "JetBrains Mono"; font-weight: bold; font-size: 27dp; line-height: 31dp; color: #062A02; white-space: nowrap; overflow: hidden; }
+.fpScrAlgo { font-family: "JetBrains Mono"; font-weight: 600; font-size: 15.5dp; line-height: 18dp; color: #0C3A06; white-space: nowrap; overflow: hidden; }
+.fpDisplayD { gap: 10dp; }
+.fpDigits { width: 90dp; flex: 0 0 90dp; height: 100%; background-color: #080808; border-radius: 5dp; text-align: center; line-height: 105dp;
+	font-family: "JetBrains Mono"; font-weight: 600; font-size: 41dp; color: #BDE63C; }
+
+/* meter segments (board T14): dark when unlit, the level colour when lit */
+.fpLeds .led, .fpLeds .led.ledGreen, .fpLeds .led.ledYellow, .fpLeds .led.ledRed { background-color: #2A2A30; box-shadow: none; border-radius: 1dp; visibility: visible; }
+.fpLeds .led.ledGreen.lit { background-color: #5BC98A; }
+.fpLeds .led.ledYellow.lit { background-color: #E5C04A; }
+.fpLeds .led.ledRed.lit { background-color: #E5484D; }
+
+/* knob value arcs (boards T14 / T16), drawn by triplex.lua around each knob */
+/* the flat knob of the boards: a dark face with a light pointer, the arcs round it (setupKnobArcs) */
+knob.knobFlat { spriteprefix: none; decorator: image(knobFace.png contain); }
+.knobArc { position: absolute; left: -7dp; top: -7dp; right: -7dp; bottom: -7dp; pointer-events: none; stroke-width: 4dp; }
+.knobPointer { position: absolute; left: 0dp; top: 0dp; right: 0dp; bottom: 0dp; pointer-events: none; stroke-width: 2.5dp; color: #EDEDED; }
+.knobArcTrack { color: #2A2A30; }
+.knobArcValue { color: #F07A3C; }
+body { font-family: Inter; }
+/* the preset field of board T14: dark, the name in the unit's colour */
+.pb-name { background-color: #161618; border-color: #34343a; }
+.pb-name:hover { border-color: #F07A3C; }
+.pb-text, .pb-num { color: #F07A3C; }
+/* the algorithm box: the family dim before the name, a caret at the right (board T14) */
+.cbFamily { color: #A9B8C6; }
+.fpAlgo { decorator: image(triplexCaret.png contain right center); padding-right: 40dp; }
+.fpAlgo { overflow: hidden; white-space: nowrap; }
+
+/* ---- the editor of boards T15 / T16 (and the R-330 to match): one bar with the view switch and the hint, a row of
+   text tabs, the sections as cards of flat knobs with their values under them; in the Tabs view no graphs --------- */
+#page_1_param { left: 0dp; top: 245dp; width: 1753dp; height: 824dp; background-color: #151515; }
+.bottomBar { display: none; }
+.edBar { left: 0dp; top: 0dp; width: 1753dp; height: 70dp; background-color: #1E1E1E; border-bottom: 1dp #3C3C3C; box-sizing: border-box; }
+.vwSwitch { position: absolute; left: 22dp; top: 11dp; height: 46dp; padding: 4dp; box-sizing: border-box; gap: 2dp;
+	background-color: #101012; border: 1dp #3C3C3C; border-radius: 9dp; }
+.vwBtn { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 9dp; width: 106dp; height: 36dp; line-height: 36dp;
+	font-size: 17dp; font-weight: 600; color: #D4D4D0; background-color: transparent; border: 0dp; border-radius: 7dp; }
+#vwTabs, #vwGraph { border-radius: 7dp; }
+.vwBtn:hover { background-color: #1E1E1E; }
+.vwBtn.selected, .vwBtn.selected:hover { color: #F07A3C; background-color: #3A2016; border: 0dp; }
+.vwIcon { width: 16dp; height: 16dp; pointer-events: none; }
+.vwBtn.selected .vwIcon { image-color: #F07A3C; }
+.grpHint, body.vw-flow .grpHint, body.vw-graph .grpHint { top: 26dp; right: 22dp; font-size: 16dp; color: #9A9A96; }
+.grpTabs, body.vw-graph .grpTabs { left: 0dp; top: 70dp; width: 1753dp; height: 52dp; gap: 0dp; padding-left: 15dp; box-sizing: border-box;
+	background-color: #1E1E1E; border-bottom: 1dp #3C3C3C; }
+.grpTab { height: 51dp; line-height: 49dp; padding: 0dp 20dp; min-width: 0dp; font-size: 17dp; font-weight: 600; color: #D4D4D0;
+	background-color: transparent; border: 0dp; border-radius: 0dp; border-bottom: 3dp transparent; }
+.grpTab:hover { background-color: transparent; color: #FFFFFF; }
+.grpTab.selected, .grpTab.selected:hover { color: #F07A3C; background-color: transparent; border-bottom: 3dp #F07A3C; }
+.grpTab.dimmed, .grpTab.dimmed:hover { color: #626260; background-color: transparent; border-color: transparent; }
+body.vw-tabs .effectArea, body.vw-graph .effectArea { left: 22dp; top: 140dp; width: 1709dp; height: 660dp; }
+body.vw-flow .flowChain { left: 22dp; top: 84dp; width: 1709dp; height: 140dp; border-bottom: 1dp #3C3C3C; }
+body.vw-flow .effectArea { left: 22dp; top: 236dp; width: 1709dp; height: 570dp; }
+.flowChain { top: 70dp; }
+
+/* a section: a card, its name in capitals, one row of cells */
+.sec { background-color: #1E1E1E; border: 1dp #3C3C3C; border-radius: 9dp; padding: 6dp 16dp 14dp 16dp; }
+.secTitle { height: 40dp; line-height: 40dp; font-size: 16dp; font-weight: 600; letter-spacing: 1.5dp; color: #D4D4D0; text-transform: uppercase; }
+.knobItem { width: 100dp; height: auto; }
+.knobTitle { width: 100dp; height: 22dp; }
+.knobTitleText { width: 100dp; bottom: 2dp; font-size: 14dp; line-height: 17dp; font-weight: 600; letter-spacing: 1dp; color: #D4D4D0;
+	text-transform: uppercase; white-space: nowrap; }
+.knobFace { width: 100dp; height: 78dp; }
+.knobBack { display: none; }
+.knobBtn { left: 25dp; top: 14dp; width: 50dp; height: 50dp; }
+.knobValue { height: 26dp; line-height: 26dp; min-width: 0dp; padding: 0dp; font-size: 16dp; font-weight: 600; color: #D4D4D0;
+	background-color: transparent; border: 0dp; }
+.editFamily { justify-content: flex-start; gap: 16dp; width: 1709dp; }
+body.vw-tabs .graphBox, body.vw-tabs .lfoGraph, body.vw-tabs .envGraph, body.vw-tabs .dlyGraph, body.vw-tabs .spaceGraph,
+body.vw-tabs .eqGraph { display: none; }
+body.vw-tabs .knobSpacer { display: none; }
+/* Flow (board T16): the chain under the bar, no tab row; the blocks as cards */
+body.vw-flow .grpTabs { display: none; }
+body.vw-flow .flowChain { top: 70dp; height: 156dp; padding: 16dp 0dp 14dp 0dp; }
+body.vw-flow .effectArea { top: 236dp; }
+.flBlk, .flEnd { background-color: #1E1E1E; border: 1dp #3C3C3C; }
+.flBlk:hover { background-color: #3C3C3C; }
+.flWire { background-color: #5BC98A; }
+.flPar { border-left: 2dp #5BC98A; border-right: 2dp #5BC98A; }
+.flName { color: #D4D4D0; text-transform: uppercase; }
+.flSub { color: #9A9A96; }
+.flBlk.selected { border: 2dp #F07A3C; background-color: #3A2016; }
+.flBlk.selected .flName { color: #F07A3C; }
+/* the compact cells look the same as the others now (boards T15 / T16) */
+.knobItem.knobCompact { width: 100dp; height: auto; }
+.knobCompact .knobTitle, .knobCompact .knobTitleText { width: 100dp; }
+.knobCompact .knobTitle { height: 22dp; }
+.knobCompact .knobTitleText { bottom: 2dp; font-size: 14dp; line-height: 17dp; }
+.knobCompact .knobFace { width: 100dp; height: 78dp; }
+.knobCompact .knobBtn { left: 25dp; top: 14dp; width: 50dp; height: 50dp; }
+.knobCompact .knobValue { height: 26dp; line-height: 26dp; min-width: 0dp; padding: 0dp; font-size: 16dp; }
+/* the flow blocks at a readable height */
+body.vw-flow .flowChain { height: 196dp; padding: 18dp 0dp 18dp 0dp; }
+body.vw-flow .effectArea { top: 280dp; height: 530dp; }
+.flBlk { min-height: 58dp; }
+.flBlk.flSm { min-height: 44dp; }

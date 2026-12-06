@@ -1191,3 +1191,4 @@ knob, combo, .grpTab, .vwBtn, .fpFootBtn, .flBlk { tab-index: auto; }
 /* Flow: the selected block's controls always fit under the chain (board T8): its graph is shorter there, the Graph
    view shows it full size */
 body.vw-flow .graphBox, body.vw-flow .dlyGraph, body.vw-flow .lfoGraph, body.vw-flow .spaceGraph, body.vw-flow .envGraph { height: 104dp; }
+

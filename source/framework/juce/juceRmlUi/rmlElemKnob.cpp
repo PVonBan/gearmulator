@@ -38,6 +38,12 @@ namespace juceRmlUi
 		if (_key == "spriteprefix")
 		{
 			m_spritesheetPrefix = getProperty<Rml::String>("spriteprefix", "");
+			// "none": no sprite, the knob is drawn by its style sheet (a flat knob with its own decorator)
+			if (m_spritesheetPrefix == "none")
+			{
+				m_spritesheetPrefix.clear();
+				RemoveProperty("decorator");
+			}
 			m_spriteDirty = true;
 		}
 		else if (_key == "speed")

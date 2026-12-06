@@ -13,7 +13,8 @@ namespace juceRmlUi
 	// colour of the property color and the width of stroke-width, an outline around it stroke-outline-width and
 	// stroke-outline-color. stroke-image, an image file, is laid across the lines and their outlines times their colour:
 	// its top along one side, its bottom along the other, a cable is shaded round with a gradient that is dark at both.
-	// The points are in dp, relative to the element's top left
+	// The points are in dp, relative to the element's top left. With the attribute units="box" they are fractions of the
+	// element's size instead (0,0 top left, 1,1 bottom right) and follow it when it resizes
 	class ElemStrokes : public Element
 	{
 	public:
@@ -27,6 +28,7 @@ namespace juceRmlUi
 		void OnRender() override;
 		void OnPropertyChange(const Rml::PropertyIdSet& _changedProperties) override;
 		void OnDpRatioChange() override;
+		void OnResize() override;
 
 		void generateGeometry();
 

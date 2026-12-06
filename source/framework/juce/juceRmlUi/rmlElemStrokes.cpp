@@ -95,6 +95,12 @@ namespace juceRmlUi
 		m_dirty = true;
 	}
 
+	void ElemStrokes::OnResize()
+	{
+		Element::OnResize();
+		m_dirty = true;
+	}
+
 	void ElemStrokes::OnDpRatioChange()
 	{
 		Element::OnDpRatioChange();
@@ -139,12 +145,25 @@ namespace juceRmlUi
 		const auto* outlineProperty = GetProperty("stroke-outline-color");
 		const auto outlineColour = outlineProperty ? outlineProperty->Get<Rml::Colourb>(GetCoreInstance()) : Rml::Colourb(0, 0, 0, 255);
 
+		// box units: the points are fractions of the size, scaled here to px
+		const auto boxUnits = GetAttribute<Rml::String>("units", "") == "box";
+		const auto box = GetBox().GetSize(Rml::BoxArea::Border);
+
 		// each line over its own outline, a later line crosses an earlier one
-		for (const auto& points : m_strokes)
+		for (const auto& stroke : m_strokes)
 		{
+			Points scaled;
+			if(boxUnits)
+			{
+				scaled.reserve(stroke.size());
+				for (const auto& p : stroke)
+					scaled.emplace_back(p.x * box.x, p.y * box.y);
+			}
+			const auto& points = boxUnits ? scaled : stroke;
+			const auto s = boxUnits ? 1.0f : scale;
 			if(outline > 0.0f)
-				addStrip(mesh, points, scale, width + 2.0f * outline, outlineColour, opacity);
-			addStrip(mesh, points, scale, width, colour, opacity);
+				addStrip(mesh, points, s, width + 2.0f * outline, outlineColour, opacity);
+			addStrip(mesh, points, s, width, colour, opacity);
 		}
 
 		if(!mesh.indices.empty())

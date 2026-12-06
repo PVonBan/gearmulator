@@ -509,6 +509,15 @@ namespace juceRmlUi
 
 		text = Rml::StringUtilities::EncodeRml(text);
 
+		// with families="..." the closed box shows the family too, dimmed: "Chorus › Space Chorus" (board T14)
+		for (const auto& family : parseFamilies(GetAttribute<Rml::String>("families", "")))
+		{
+			if (static_cast<int>(value) < family.first || static_cast<int>(value) > family.last)
+				continue;
+			text = "<span class=\"cbFamily\">" + Rml::StringUtilities::EncodeRml(family.name) + " \xE2\x80\xBA</span> " + text;
+			break;
+		}
+
 //		SetProperty("decorator", "text(\"" + text + "\" inherit-color left center) content-box");
 		if (m_textElem == nullptr)
 		{

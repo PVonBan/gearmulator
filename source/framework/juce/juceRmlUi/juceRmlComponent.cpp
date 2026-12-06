@@ -1336,14 +1336,25 @@ namespace juceRmlUi
 			// 2 seconds; a frame that changed something or a request for one brings it back to 0.5.
 			if (visible)
 				m_idleTick = unchangedFrame ? std::min(m_idleTick * 2.0f, g_maxIdleTick) : g_minIdleTick;
+			// RmlUi can keep asking for the next update at once while nothing on screen changes (on the Mac, 850
+			// updates a second in an idle editor). Such a request is honoured at once only while the frames it
+			// brings change something; after an unchanged one the wait doubles from a 60th of a second up to the
+			// idle tick. A changed frame or a request for an update brings it back to at once.
+			float atOnceWait = 0.0f;
 			if (m_rmlContext->GetNextUpdateDelay() < 0.001)
 			{
 				++m_frameStats.immediate;
 				if (auto* hover = m_rmlContext->GetHoverElement())
 					m_frameStats.hover = hover->GetAddress(false, false);
+				m_atOnceWait = unchangedFrame ? std::min(std::max(m_atOnceWait * 2.0f, 1.0f / 60.0f), g_maxIdleTick) : 0.0f;
+				atOnceWait = m_atOnceWait;
+			}
+			else
+			{
+				m_atOnceWait = 0.0f;
 			}
 			m_rmlContext->RequestNextUpdate(m_idleTick);
-			m_nextFrameTime = std::max(m_nextFrameTime, t + m_rmlContext->GetNextUpdateDelay());
+			m_nextFrameTime = std::max(m_nextFrameTime, t + std::max(static_cast<float>(m_rmlContext->GetNextUpdateDelay()), atOnceWait));
 		}
 		else if (m_targetFPS <= 0)
 		{
@@ -1450,6 +1461,7 @@ namespace juceRmlUi
 	void RmlComponent::enqueueUpdate(const uint32_t _followUpFrames)
 	{
 		m_idleTick = g_minIdleTick;
+		m_atOnceWait = 0.0f;
 		++m_frameStats.enqueues;
 		// Layout and style changes can need follow-up frames. A canvas texture change only needs its first frame.
 		m_pendingUpdates = std::max(m_pendingUpdates, _followUpFrames);

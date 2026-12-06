@@ -5,6 +5,9 @@
 
 #include "juceRmlUi/juceRmlComponent.h"
 #include "juceRmlUi/rmlInterfaces.h"
+#include "juceRmlUi/rmlEventListener.h"
+
+#include "jucePluginEditorLib/pluginProcessor.h"
 
 #include "RmlUi/Core/Element.h"
 #include "RmlUi/Core/ID.h"
@@ -46,7 +49,7 @@ namespace sxxJucePlugin
 		}
 	}
 
-	MeterLeds::MeterLeds(Editor& _editor, Controller& _controller)
+	MeterLeds::MeterLeds(Editor& _editor, Controller& _controller) : m_editor(_editor)
 	{
 		// LED IDs follow the ledMeter_<L|R>_<index> convention from srvTrancy.rml.
 		// Index 0 is the bottom LED (-15 dB), index 6 the top (OVER).
@@ -77,6 +80,13 @@ namespace sxxJucePlugin
 		// Match the existing LED-sysex listener pattern in sxxEditor.cpp — no
 		// thread marshalling. parseMidiMessage runs on the JUCE message thread
 		// when readMidiOut delivers events back to the host.
+		m_btIn = _editor.findChild<Rml::Element>("btMeterIn", false);
+		m_btOut = _editor.findChild<Rml::Element>("btMeterOut", false);
+		if (m_btIn)
+			juceRmlUi::EventListener::AddClick(m_btIn, [this] { setShowOutput(false); });
+		if (m_btOut)
+			juceRmlUi::EventListener::AddClick(m_btOut, [this] { setShowOutput(true); });
+
 		m_listener.set(_controller.onMeterGainChanged,
 			[this](const float _l, const float _r)
 		{
@@ -84,14 +94,38 @@ namespace sxxJucePlugin
 			if (!m_rmlComponent)
 				return;
 			juceRmlUi::RmlInterfaces::ScopedAccess access(*m_rmlComponent);
-			const auto cL = apply(m_ledsLeft,  computeMask(_l), m_litMaskLeft);
-			const auto cR = apply(m_ledsRight, computeMask(_r), m_litMaskRight);
+			float l = _l, r = _r;
+			if (m_showOutput)
+			{
+				// the plug-in's own output levels, measured while someone reads them
+				auto& levels = m_editor.getProcessor().getOutputLevels();
+				float rms = 0.0f;
+				if (!levels.getLevel(0, l, rms))
+					l = 0.0f;
+				if (!levels.getLevel(levels.getChannelCount() > 1 ? 1 : 0, r, rms))
+					r = l;
+			}
+			const auto cL = apply(m_ledsLeft,  computeMask(l), m_litMaskLeft);
+			const auto cR = apply(m_ledsRight, computeMask(r), m_litMaskRight);
 			if (cL || cR)
 				m_rmlComponent->enqueueUpdate();
 		});
 	}
 
 	MeterLeds::~MeterLeds() = default;
+
+	void MeterLeds::setShowOutput(const bool _output)
+	{
+		m_showOutput = _output;
+		if (m_btIn)
+			m_btIn->SetClass("on", !_output);
+		if (m_btOut)
+			m_btOut->SetClass("on", _output);
+		if (!_output)
+			m_editor.getProcessor().getOutputLevels().stop();
+		if (m_rmlComponent)
+			m_rmlComponent->enqueueUpdate();
+	}
 
 	bool MeterLeds::apply(const std::array<Rml::Element*, kLedCount>& _leds, const uint8_t _newMask, uint8_t& _oldMask) const
 	{

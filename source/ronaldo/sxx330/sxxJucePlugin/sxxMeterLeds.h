@@ -42,5 +42,12 @@ namespace sxxJucePlugin
 		uint8_t m_litMaskLeft  = 0xFF;
 		uint8_t m_litMaskRight = 0xFF;
 		baseLib::EventListener<float, float> m_listener;
+
+		// IN | OUT under the meter (board T12): the input as the unit meters it, or the plug-in's output
+		void setShowOutput(bool _output);
+		Editor& m_editor;
+		Rml::Element* m_btIn = nullptr;
+		Rml::Element* m_btOut = nullptr;
+		bool m_showOutput = false;
 	};
 }

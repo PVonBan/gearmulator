@@ -4,7 +4,7 @@ body
 	left: 0dp; 
 	top: 0dp; 
 	width: 1753dp; 
-	height: 1161dp;
+	height: 1069dp;
 	decorator: vertical-gradient( #555 #333 );
 }
 
@@ -469,9 +469,75 @@ scrollbarvertical sliderbar
 /* The shared preset bar on top (presetBar.h), its sizes in em of this font size: about 14 px at the default zoom
    (rootScale 0.565, 990 points wide). Below it the unit, as before. */
 .pbhost { position: absolute; left: 0dp; top: 0dp; width: 1753dp; height: 67dp; font-size: 24.8dp; }
-.unit { position: absolute; left: 0dp; top: 67dp; width: 1753dp; height: 1094dp; overflow: hidden; }
+.unit { position: absolute; left: 0dp; top: 67dp; width: 1753dp; height: 1002dp; overflow: hidden; }
 .pbrowserhost { width: 100%; height: 100%; font-size: 24.8dp; }
 /* the panel's previous / next beside the NAME display (board E), in the colours of its keys */
 .txArrow { width: 52dp; height: 44dp; border: 1dp #111111; border-radius: 4dp; decorator: vertical-gradient(#4a4a4e #2c2c30); }
 .txArrow:hover { decorator: vertical-gradient(#5a5a5e #3a3a3e); }
 .txArrow svg { width: 26dp; height: 26dp; margin: 8dp 12dp; pointer-events: none; }
+
+/* ---- front panel, board T14 (2026-12-06): the JV-2080 look -------------------------------------------------------
+   1753dp = 1360 points of the board, so 1 point = 1.289dp. Panel 242dp; the control group 200dp (display band 119dp,
+   gap 8dp, meter band 73dp) centred in it; everything lines up with the display's top, centre and bottom */
+.fp { position: absolute; left: 0dp; top: 0dp; width: 1753dp; height: 242dp; display: flex; flex-direction: row; align-items: center;
+	padding: 0dp 31dp; box-sizing: border-box; decorator: vertical-gradient(#1C1B20 #141317); border-bottom: 1dp #39383F; z-index: 2; }
+.fpHidden { display: none; }
+.fpLabel { position: relative; width: 193dp; height: 200dp; flex: 0 0 193dp; margin-right: 28dp; }
+.fpMaker { position: absolute; top: 0dp; left: 0dp; font-size: 17dp; font-weight: bold; color: #EEEEF2; line-height: 17dp; }
+.fpModel { position: absolute; top: 37dp; left: 0dp; font-size: 44dp; font-weight: bold; font-style: italic; color: #5AA8E6; line-height: 44dp; }
+.fpSub { position: absolute; left: 0dp; font-size: 13.5dp; font-weight: bold; color: #C3C3CB; letter-spacing: 1dp; line-height: 13.5dp; }
+.fpSub1 { top: 105.5dp; }
+.fpSub2 { top: 123dp; }
+.fpGroup { flex: 1 1 auto; height: 200dp; display: flex; flex-direction: row; justify-content: center; align-items: flex-start; gap: 28dp; }
+.fpCol { display: flex; flex-direction: column; gap: 8dp; }
+.fpBand { height: 119dp; }
+.fpMeterBand { height: 73dp; }
+.fpKnobBand { display: flex; flex-direction: column; align-items: center; justify-content: space-between; width: 96dp; }
+.fpKLabel { font-size: 14dp; font-weight: bold; color: #C3C3CB; letter-spacing: 1dp; line-height: 13dp; height: 13dp; }
+.fpKValue { font-size: 15dp; font-weight: bold; color: #EEEEF2; line-height: 13dp; height: 13dp; }
+.fpKnob { width: 67dp; height: 67dp; }
+.fpKnobMain { width: 82dp; height: 82dp; }
+.fpDispRow { display: flex; flex-direction: row; gap: 8dp; }
+.fpDisplay { width: 464dp; height: 119dp; box-sizing: border-box; padding: 6dp; background-color: #0A0A0A; border: 1dp #3C3C3C; border-radius: 10dp;
+	display: flex; flex-direction: row; gap: 6dp; }
+.fpLcd { background-color: #A3DB1E; border-radius: 5dp; padding: 8dp; box-sizing: border-box; height: 105dp; }
+.fpLcdSmall { width: 112dp; flex: 0 0 112dp; }
+.fpLcdLarge { flex: 1 1 auto; }
+.fpArrows { display: flex; flex-direction: column; gap: 5dp; width: 52dp; }
+.fpArrow { width: 52dp; height: 57dp; border: 1dp #39383F; border-radius: 8dp; background-color: #25242A; }
+.fpArrow:hover { background-color: #303038; }
+.fpArrow svg { width: 26dp; height: 26dp; margin: 15dp 12dp; pointer-events: none; }
+.fpMeter { width: 524dp; display: flex; flex-direction: column; gap: 4dp; }
+.fpMeterRow { display: flex; flex-direction: row; align-items: center; gap: 8dp; height: 14dp; }
+.fpCh { width: 13dp; font-size: 13dp; font-weight: bold; color: #C3C3CB; line-height: 13dp; }
+.fpLeds { flex: 1 1 auto; display: flex; flex-direction: row; gap: 3dp; height: 9dp; }
+.fpLeds .led { flex: 1 1 0dp; width: auto; height: 9dp; }
+.fpMeterFoot { display: flex; flex-direction: row; align-items: center; gap: 13dp; margin-top: 2dp; }
+.fpSel { display: flex; flex-direction: row; gap: 3dp; padding: 2dp; border: 1dp #39383F; border-radius: 8dp; background-color: #0C0C0E; }
+.fpSelBtn { height: 26dp; padding: 0dp 12dp; line-height: 26dp; font-size: 14dp; font-weight: bold; color: #C3C3CB; border-radius: 6dp; }
+.fpSelBtn.on { color: #5AA8E6; background-color: #16283A; }
+.fpScale { flex: 1 1 auto; display: flex; flex-direction: row; justify-content: space-between; font-size: 13dp; color: #9797A2; }
+.fpAlgoBand { position: relative; width: 335dp; }
+.fpAlgoLabel { position: absolute; top: 0dp; left: 0dp; }
+.fpAlgo { position: absolute; top: 39dp; left: 0dp; width: 335dp; height: 41dp; line-height: 41dp; font-size: 18dp; color: #EEEEF2; text-align: left;
+	background-color: #101013; border: 1dp #39383F; border-radius: 8dp; padding: 0dp 12dp; box-sizing: border-box; }
+.fpPowerBand { display: flex; flex-direction: column; justify-content: center; }
+.fpPower { display: flex; flex-direction: row; align-items: center; gap: 8dp; height: 41dp; padding: 0dp 14dp; border-radius: 8dp; font-size: 15dp; font-weight: bold;
+	border: 1dp #5BC98A; background-color: #17281F; color: #5BC98A; }
+.fpPower .pwOff { display: none; }
+.fpPower:ledOn { border-color: #F2B84B; background-color: #2E2614; color: #F2B84B; }
+.fpPower:ledOn .pwOn { display: none; }
+.fpPower:ledOn .pwOff { display: inline; }
+.fpFootBtn { position: absolute; bottom: 15dp; width: 124dp; height: 36dp; line-height: 34dp; text-align: center; font-size: 17dp; font-weight: bold;
+	color: #EEEEF2; background-color: #25242A; border: 1dp #39383F; border-radius: 8dp; box-sizing: border-box; }
+.fpFootBtn:hover { background-color: #303038; }
+.fpEditor { left: 31dp; }
+.fpAbout { right: 31dp; }
+.fpEditor { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 8dp; }
+.edIcon { width: 16dp; height: 16dp; pointer-events: none; }
+.fpEditor .edOpen { display: none; }
+.pwDot { width: 10dp; height: 10dp; border-radius: 5dp; background-color: #5BC98A; }
+.fpPower:ledOn .pwDot { background-color: #F2B84B; }
+body:not(.folded) .fpEditor .edOpen { display: block; }
+body:not(.folded) .fpEditor .edClosed { display: none; }
+body:not(.folded) .fpEditor { color: #5AA8E6; border-color: #5AA8E6; background-color: #16283A; }

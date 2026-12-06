@@ -184,6 +184,15 @@ namespace sxxJucePlugin
 		// 100% = the new default size, 990 points wide (rootScale 0.565)
 		m_presetUi = std::make_unique<jucePluginEditorLib::PatchDbPresetUi>(*this, "button_2_browser", "lcd", 100);
 
+		// A skin with its own Editor button (board T14) opens and closes the editor there: the bar's fold button goes
+		if (findChild("btEditor", false))
+		{
+			if (auto* fold = findChild("pbFold", false))
+				juceRmlUi::helper::setVisible(fold, false);
+			if (auto* sep = findChild("pbFoldSep", false))
+				juceRmlUi::helper::setVisible(sep, false);
+		}
+
 		m_onSettingsOpened.set(onSettingsOpened, [this] { unfoldForSettings(); });
 
 		m_onLedMask.set(m_controller.getFrontPanel().evLedMask, [this](const std::vector<bool>& _leds)

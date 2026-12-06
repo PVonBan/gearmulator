@@ -100,13 +100,13 @@
 /* only the rack strip and the two page tabs, neither of which shows as open */
 body.folded
 {
-	height: 401dp;
+	height: 309dp;
 }
 
 /* the bar (67dp) stays */
 body.folded .unit
 {
-	height: 334dp;
+	height: 242dp;
 }
 
 body.folded .button_param:checked
@@ -129,7 +129,7 @@ body.folded .button_browser:hover { decorator: image(button_browser_hover fill);
 .bottomBar
 {
 	left: 126dp;
-	top: 1055dp;
+	top: 963dp;
 	width: 1484dp;
 	height: 30dp;
 	display: flex;

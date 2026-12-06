@@ -68,6 +68,20 @@ function pageTabClick()
 	g_foldOnClick = false
 end
 
+-- The Editor button (board T9 / T14): opens the edit page below the front panel, or closes it. The page tabs are
+-- hidden in this layout; the bar's Browser button still opens the browser page
+function editorToggle()
+	if document:IsClassSet("folded") then
+		local tab = document:GetElementById("button_1_param")
+		if tab ~= nil and not isOpen("page_1_param") then
+			tab:Click()
+		end
+		setFolded(false)
+	else
+		setFolded(true)
+	end
+end
+
 local function initFold()
 	-- an instance that never unfolded opens folded
 	document:SetClass("folded", skinvars.get("folded") ~= 0)

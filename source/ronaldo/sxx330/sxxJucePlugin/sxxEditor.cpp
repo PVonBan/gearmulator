@@ -1,5 +1,6 @@
 #include "sxxEditor.h"
 
+#include <cctype>
 #include <algorithm>
 #include <array>
 
@@ -731,7 +732,27 @@ namespace sxxJucePlugin
 			if (const auto* p = getRmlParameterBinding()->getParameterForElement(focus))
 			{
 				auto* param = const_cast<pluginLib::Parameter*>(p);
-				info.name = p->getDescription().displayName.empty() ? p->getDescription().name : p->getDescription().displayName;
+				// what the control is called on screen first: the screen reader must not read an internal id such as
+				// "AlgorithmNumber"
+				for (auto* e = focus; e && info.name.empty(); e = e->GetParentNode())
+				{
+					if (!e->IsClassSet("knobItem"))
+						continue;
+					if (auto* title = e->QuerySelector(".knobTitle"))
+						info.name = title->GetInnerRML();
+				}
+				if (info.name.empty())
+					info.name = p->getDescription().displayName;
+				if (info.name.empty())
+				{
+					// "AlgorithmNumber" -> "Algorithm Number"
+					for (const auto c : p->getDescription().name)
+					{
+						if (std::isupper(static_cast<unsigned char>(c)) && !info.name.empty() && info.name.back() != ' ')
+							info.name += ' ';
+						info.name += c;
+					}
+				}
 				info.value = param->getText(param->getValue(), 0).toStdString();
 				info.setValue = [param](const std::string& _text)
 				{
@@ -791,9 +812,16 @@ namespace sxxJucePlugin
 			return;
 
 		m_idleMidi.clear();
-		processor.getPlugin().serviceIdle(m_idleMidi, [&processor] { return !processor.isNonRealtime(); });
+		const auto serviced = processor.getPlugin().serviceIdle(m_idleMidi, [&processor] { return !processor.isNonRealtime(); });
 		if (!m_idleMidi.empty())
 			m_controller.enqueueMidiMessages(m_idleMidi);
+
+		// Every 10 ms only while it has work: the unit run while the host plays nothing, a preset being dragged in,
+		// the factory presets being listed. While the host runs the unit, 40 ms, which wakes the editor a quarter as
+		// often; a host that stops is noticed within that and the 10 ms come back.
+		const int interval = (serviced || m_programTarget >= 0 || m_factoryPresetsTicks) ? 10 : 40;
+		if (getTimerInterval() != interval)
+			startTimer(interval);
 	}
 
 	void Editor::installProgramScroll()

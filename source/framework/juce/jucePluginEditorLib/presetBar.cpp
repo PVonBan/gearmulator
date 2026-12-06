@@ -1,4 +1,5 @@
 #include "presetBar.h"
+#include "juceRmlUi/juceRmlComponent.h"
 
 #include <algorithm>
 #include <cmath>
@@ -40,6 +41,8 @@ namespace jucePluginEditorLib
 				return;
 			_shown = _text;
 			_element->SetInnerRML(Rml::StringUtilities::EncodeRml(_text));
+			// the bar refreshes from a timer, not from an event: ask for the frame that shows it
+			juceRmlUi::RmlComponent::requestUpdate(_element);
 		}
 	}
 

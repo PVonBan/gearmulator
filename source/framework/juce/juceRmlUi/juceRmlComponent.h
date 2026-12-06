@@ -294,7 +294,8 @@ namespace juceRmlUi
 		std::atomic<float> m_targetFPS{0};
 
 		uint32_t m_pendingUpdates = 0;
-		uint64_t m_unchangedFrames = 0;	// frames dropped because they drew what the screen already showed
+		uint64_t m_unchangedFrames = 0;
+		float m_idleTick = 0.5f;	// seconds to the next frame nothing asked for, see update()	// frames dropped because they drew what the screen already showed
 		std::atomic<bool> m_renderDone;
 		double m_nextFrameTime;
 

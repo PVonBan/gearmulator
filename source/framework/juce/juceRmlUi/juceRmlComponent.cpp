@@ -38,6 +38,13 @@ namespace juceRmlUi
 {
 	namespace
 	{
+		// the idle frame interval, see update()
+		constexpr float g_minIdleTick = 0.5f;
+		constexpr float g_maxIdleTick = 2.0f;
+	}
+
+	namespace
+	{
 		bool consumed(const bool _keyEventResult)
 		{
 			return _keyEventResult == false;
@@ -1208,6 +1215,7 @@ namespace juceRmlUi
 
 		// set when this frame is not drawn, see below
 		bool holdFrame = false;
+		bool unchangedFrame = false;
 
 		{
 			std::scoped_lock lock(m_contextRenderMutex);
@@ -1264,6 +1272,7 @@ namespace juceRmlUi
 				{
 					holdFrame = true;
 					++m_unchangedFrames;
+					unchangedFrame = true;
 				}
 #ifdef RMLUI_METAL_RENDERER
 				if (!holdFrame && canvasFrame && m_renderType == Renderer::Metal)
@@ -1299,8 +1308,12 @@ namespace juceRmlUi
 		}
 		else if (!frameEventActive)
 		{
-			// render every 0.5 seconds if there is no update pending
-			m_rmlContext->RequestNextUpdate(0.5f);
+			// Without an update pending, a frame every 0.5 seconds catches a change nothing asked a frame for. Each
+			// one still updates the whole document, so while they keep finding nothing new the wait doubles, up to
+			// 2 seconds; a frame that changed something or a request for one brings it back to 0.5.
+			if (visible)
+				m_idleTick = unchangedFrame ? std::min(m_idleTick * 2.0f, g_maxIdleTick) : g_minIdleTick;
+			m_rmlContext->RequestNextUpdate(m_idleTick);
 			m_nextFrameTime = std::max(m_nextFrameTime, t + m_rmlContext->GetNextUpdateDelay());
 		}
 		else if (m_targetFPS <= 0)
@@ -1407,6 +1420,7 @@ namespace juceRmlUi
 
 	void RmlComponent::enqueueUpdate(const uint32_t _followUpFrames)
 	{
+		m_idleTick = g_minIdleTick;
 		// Layout and style changes can need follow-up frames. A canvas texture change only needs its first frame.
 		m_pendingUpdates = std::max(m_pendingUpdates, _followUpFrames);
 

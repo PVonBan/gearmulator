@@ -14,6 +14,13 @@ Framework:
 - [Imp] Screen readers (VoiceOver, Narrator) read the focused control's name
         and value.
 
+- [Imp] An editor that is open but idle uses far less CPU: a frame that would
+        draw what is already on screen is skipped, and the search for tempo
+        labels no longer runs before every frame.
+
+- [Fix] Studio One: a skin that folds part of itself away (Triplex) left an
+        empty band in the plug-in window.
+
 Triplex R-330 / D-330 / X-330:
 
 - [Imp] New interface: a front panel in the JV-2080, RSP-550 and JP-8000
@@ -28,6 +35,12 @@ Triplex R-330 / D-330 / X-330:
 - [Imp] Keyboard: Tab moves between controls, the arrows change the focused
         one, Enter types a value, [ and ] step through the presets, Cmd/Ctrl+S
         saves.
+
+- [Fix] D-330: changing a preset clicked. The effect path is held silent for
+        150 ms across the program switch, the dry signal goes on; Mix, Volume,
+        bypass and the unit's mute relay move in 5 ms ramps.
+
+- [Imp] X-330: Flow follows the block diagrams of the SDX-330 owner's manual.
 
 88emuPlayer:
 

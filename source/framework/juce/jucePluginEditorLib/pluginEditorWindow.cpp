@@ -318,7 +318,13 @@ void EditorWindow::fixParentWindowSize() const
 
 	while (parent)
 	{
-		if (parent->getWidth() < w || parent->getHeight() < h)
+		// A parent smaller than the editor cuts it off. In a plug-in, one larger than the editor keeps the host's window
+		// larger too: a skin that folds part of itself away left an empty band in Studio One. The standalone's window
+		// has more in it than the editor, so there a larger parent stays.
+		const bool standalone = juce::PluginHostType::getPluginLoadedAs() == juce::AudioProcessor::wrapperType_Standalone;
+		const bool tooSmall = parent->getWidth() < w || parent->getHeight() < h;
+		const bool tooLarge = !standalone && (parent->getWidth() > w || parent->getHeight() > h);
+		if (tooSmall || tooLarge)
 		{
 			LOG("Parent " << parent->getName() << " has wrong size: " << parent->getName() <<
 				", expected: " << w << "x" << h <<

@@ -1,5 +1,6 @@
 #pragma once
 #include <memory>
+#include <string>
 #include "baseLib/event.h"
 #include "juceRmlUi/rmlEventListener.h"
 
@@ -21,5 +22,7 @@ namespace jucePluginEditorLib
 		juceRmlUi::ScopedListener m_mouseDown, m_drag, m_wheel, m_doubleClick;
 		baseLib::EventListener<juceRmlUi::RmlComponent*> m_update;
 		std::shared_ptr<int> m_lifetime = std::make_shared<int>(0);
+		std::string m_lastKey;	// what the labels show, see refresh()
+		bool m_refreshed = false;
 	};
 }

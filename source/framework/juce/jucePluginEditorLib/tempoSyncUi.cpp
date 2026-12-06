@@ -74,6 +74,26 @@ namespace jucePluginEditorLib
 
 	void TempoSyncUi::refresh()
 	{
+		// Called before every frame. Searching the whole document for the labels each time was as costly as the
+		// frame's own update, so the search only runs when what a label shows can have changed.
+		std::string key;
+		for (const auto& control : m_sync.controls())
+		{
+			const uint8_t division = control->division;
+			key += control->name;
+			key += static_cast<char>('0' + division);
+			if (division)
+			{
+				key += m_sync.available(*control) ? 'a' : '-';
+				key += m_sync.inRange(*control, division) ? 'r' : '-';
+			}
+			key += ';';
+		}
+		if (m_refreshed && key == m_lastKey)
+			return;
+		m_refreshed = true;
+		m_lastKey = key;
+
 		Rml::ElementList labels;
 		m_editor.getRmlRootElement()->QuerySelectorAll(labels, "[tempo-label]");
 		for (auto* label : labels)

@@ -91,4 +91,13 @@ Controller page 1 (R-330): Mix, Time, Pre-delay, Size, High cut, Low cut, ER lev
     (Editor, Edit view, Zoom), MIDI learn, Unit settings, Help (shortcuts, About). Algorithm picker grouped in
     families (combo attribute `families`, juceRmlUi ElemComboBox). Zoom 100-200 % for Triplex (13dp text is 10 pt
     at 100 %), the bar's default steps now 75-200.
-- Next: the Flow routing per algorithm from the SRV/SDE/SDX-330 manuals' block diagrams; 24-segment meters (open).
+- Still to do (the whole list, 11:40 AM ET):
+  1. Flow routing per algorithm from the SRV / SDE / SDX-330 manuals' block diagrams (now: the pages' section order).
+  2. T0 items not built: Edit (undo / redo, initialise), Compare section, MIDI (clear all, controller pages, program
+     change map), Unit (ROM info, rate, reset, latency as their own entries; now one "Unit settings..."), and on the
+     control right-click: type a value, default, add to controller page (paste value, MIDI learn, lock, link exist).
+  3. The full DESIGN_GUIDE review checklist (contrast measured, keyboard focus visible, targets at 100 %); only the
+     text floor and zoom range were checked.
+  4. The owner's visual check of c5cac10 and any fixes from it.
+  5. 24-segment meters (open question; the unit's 7 LEDs a side now).
+  6. Merge ui/2026-12-05 to main (tools/merge_main.sh --wait) once the owner approves the look.

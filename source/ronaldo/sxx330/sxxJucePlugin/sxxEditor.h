@@ -1,5 +1,7 @@
 #pragma once
 
+#include <memory>
+
 #include "jucePluginEditorLib/pluginEditor.h"
 #include "jucePluginEditorLib/tempoSyncUi.h"
 #include "jucePluginEditorLib/patchDbPresetUi.h"
@@ -56,6 +58,19 @@ namespace sxxJucePlugin
 		void updateProgramModified();
 		// The settings need the whole editor: folded, it opens on the parameters page, see triplex.lua
 		void addMoreMenuSections(juceRmlUi::Menu& _menu);
+		void initialiseProgram();
+		void copyLane(bool _backwards);
+		void clearAllLearned();
+		void importPresets();
+		void exportPresets(bool _bank);
+		std::vector<std::pair<std::string, std::vector<std::string>>> readControllerPages() const;
+		void addControllerPageMenu(juceRmlUi::Menu& _menu);
+		void applyControllerPage();
+		void addParameterMenuEntries(juceRmlUi::Menu& _menu, pluginLib::Parameter& _param) override;
+		void installKeyboard();
+		void updateAccessibleFocus();
+		baseLib::EventListener<std::string, pluginLib::SkinVariables::Scope> m_onSkinVar;
+		std::shared_ptr<bool> m_alive = std::make_shared<bool>(true);
 		void unfoldForSettings();
 
 		// The D-330's "—": a note the unit does not follow, because its time was turned by hand. It is shown, the

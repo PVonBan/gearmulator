@@ -31,6 +31,8 @@ namespace juceRmlUi
 
 	class DataProvider;
 
+	class RmlAccessibleValue;
+
 	class RmlComponent final : public juce::Component, juce::OpenGLRenderer, juce::Timer, public juce::FileDragAndDropTarget, public juce::DragAndDropTarget, public juce::DragAndDropContainer
 #ifdef RMLUI_METAL_RENDERER
 		, public MetalContext::Listener
@@ -99,6 +101,18 @@ namespace juceRmlUi
 		void modifierKeysChanged(const juce::ModifierKeys& _modifiers) override;
 		void focusLost(FocusChangeType _cause) override;
 		void focusGained(FocusChangeType _cause) override;
+
+		// Screen readers (DESIGN_GUIDE: VoiceOver / Narrator read each control's name and value): the window reports the
+		// focused control. The product says what that is; setAccessibleFocus() is called when the focus moves or the
+		// value changes.
+		struct AccessibleInfo
+		{
+			std::string name;
+			std::string value;
+			std::function<void(const std::string&)> setValue;	// a typed value, from the reader
+		};
+		void setAccessibleFocus(AccessibleInfo _info);
+		std::unique_ptr<juce::AccessibilityHandler> createAccessibilityHandler() override;
 
 		void parentHierarchyChanged() override;
 
@@ -295,5 +309,9 @@ namespace juceRmlUi
 		RmlComponentConfig m_config;
 
 		Rml::ObserverPtr<Rml::Element> m_lastGetComponentAt;
+	public:
+		const AccessibleInfo& getAccessibleInfo() const { return m_accessibleInfo; }
+	private:
+		AccessibleInfo m_accessibleInfo;
 	};
 }

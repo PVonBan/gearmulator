@@ -48,6 +48,7 @@ namespace Rml
 namespace juceRmlUi
 {
 	class RmlComponent;
+	class Menu;
 }
 
 namespace baseLib
@@ -60,6 +61,7 @@ namespace baseLib
 namespace pluginLib
 {
 	class FileType;
+	class Parameter;
 	struct MidiLearnMapping;
 }
 
@@ -140,6 +142,8 @@ namespace jucePluginEditorLib
 
 		virtual void openMenu(Rml::Event& _event);
 		virtual bool openContextMenuForParameter(const Rml::Event& _event);
+		// a product's own entries in a control's right-click menu (Triplex: add to the controller page)
+		virtual void addParameterMenuEntries(juceRmlUi::Menu&, pluginLib::Parameter&) {}
 
 		bool copyRegionToClipboard(const std::string& _regionId) const;
 		bool copyParametersToClipboard(const std::vector<std::string>& _params, const std::string& _regionId = {}) const;

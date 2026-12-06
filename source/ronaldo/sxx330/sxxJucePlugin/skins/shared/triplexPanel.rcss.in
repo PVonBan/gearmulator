@@ -1,0 +1,67 @@
+/* Triplex front panel and the editor's accents (board T14), shared by the three skins; colours per plug-in */
+.fpHidden { display: none; }
+.fpLabel { position: relative; width: 193dp; height: 200dp; flex: 0 0 193dp; margin-right: 28dp; }
+.fpMaker { position: absolute; top: 0dp; left: 0dp; font-size: {type.size17}; font-weight: bold; color: {color.text}; line-height: 17dp; }
+.fpModel { position: absolute; top: 37dp; left: 0dp; font-size: {type.size44}; font-weight: bold; font-style: italic; color: {color.modelText}; line-height: 44dp; }
+.fpSub { position: absolute; left: 0dp; font-size: {type.size13_5}; font-weight: bold; color: {color.textDim}; letter-spacing: 1dp; line-height: 13.5dp; }
+.fpSub1 { top: 105.5dp; }
+.fpSub2 { top: 123dp; }
+.fpGroup { flex: 1 1 auto; height: 200dp; display: flex; flex-direction: row; justify-content: center; align-items: flex-start; gap: 28dp; }
+.fpCol { display: flex; flex-direction: column; gap: 8dp; }
+.fpBand { height: 119dp; }
+.fpMeterBand { height: 73dp; }
+.fpKnobBand { display: flex; flex-direction: column; align-items: center; justify-content: space-between; width: 96dp; }
+.fpKLabel { font-size: {type.size14}; font-weight: bold; color: {color.textDim}; letter-spacing: 1dp; line-height: 13dp; height: 13dp; }
+.fpKValue { font-size: {type.size15}; font-weight: bold; color: {color.text}; line-height: 13dp; height: 13dp; }
+.fpKnob { width: 67dp; height: 67dp; }
+.fpKnobMain { width: 82dp; height: 82dp; }
+.fpDispRow { display: flex; flex-direction: row; gap: 8dp; }
+.fpDisplay { width: 464dp; height: 119dp; box-sizing: border-box; padding: 6dp; background-color: {color.lcdBezel}; border: 1dp {color.lcdBorder}; border-radius: 10dp;
+	display: flex; flex-direction: row; gap: 6dp; }
+.fpLcd { background-color: {color.lcd}; border-radius: 5dp; padding: 8dp; box-sizing: border-box; height: 105dp; }
+.fpLcdSmall { width: 112dp; flex: 0 0 112dp; }
+.fpLcdLarge { flex: 1 1 auto; }
+.fpArrows { display: flex; flex-direction: column; gap: 5dp; width: 52dp; }
+.fpArrow { width: 52dp; height: 57dp; border: 1dp {color.line}; border-radius: 8dp; background-color: {color.surface}; }
+.fpArrow:hover { background-color: {color.surfaceHover}; }
+.fpArrow svg { width: 26dp; height: 26dp; margin: 15dp 12dp; pointer-events: none; }
+.fpMeter { width: 524dp; display: flex; flex-direction: column; gap: 4dp; }
+.fpMeterRow { display: flex; flex-direction: row; align-items: center; gap: 8dp; height: 14dp; }
+.fpCh { width: 13dp; font-size: {type.size13}; font-weight: bold; color: {color.textDim}; line-height: 13dp; }
+.fpLeds { flex: 1 1 auto; display: flex; flex-direction: row; gap: 2dp; height: 9dp; }
+.fpLeds .led { flex: 1 1 0dp; width: auto; height: 9dp; }
+.fpMeterFoot { display: flex; flex-direction: row; align-items: center; gap: 13dp; margin-top: 2dp; }
+.fpSel { display: flex; flex-direction: row; gap: 3dp; padding: 2dp; border: 1dp {color.line}; border-radius: 8dp; background-color: {color.deep}; }
+.fpSelBtn { height: 26dp; padding: 0dp 12dp; line-height: 26dp; font-size: {type.size14}; font-weight: bold; color: {color.textDim}; border-radius: 6dp; }
+.fpSelBtn.on { color: {color.accent}; background-color: {color.accentDim}; }
+.fpScale { flex: 1 1 auto; display: flex; flex-direction: row; justify-content: space-between; font-size: {type.size13}; color: {color.scale}; }
+.fpAlgoBand { position: relative; width: 335dp; }
+.fpAlgoLabel { position: absolute; top: 0dp; left: 0dp; }
+.fpAlgo { position: absolute; top: 39dp; left: 0dp; width: 335dp; height: 41dp; line-height: 41dp; font-size: {type.size18}; color: {color.text}; text-align: left;
+	background-color: {color.field}; border: 1dp {color.line}; border-radius: 8dp; padding: 0dp 12dp; box-sizing: border-box; }
+.fpPowerBand { display: flex; flex-direction: column; justify-content: center; }
+.fpPower { display: flex; flex-direction: row; align-items: center; gap: 8dp; height: 41dp; padding: 0dp 14dp; border-radius: 8dp; font-size: {type.size15}; font-weight: bold;
+	border: 1dp {power.off}; background-color: {power.offDim}; color: {power.off}; }
+.fpPower .pwOff { display: none; }
+.fpPower:ledOn { border-color: {power.on}; background-color: {power.onDim}; color: {power.on}; }
+.fpPower:ledOn .pwOn { display: none; }
+.fpPower:ledOn .pwOff { display: inline; }
+.fpFootBtn { position: absolute; bottom: 15dp; width: 124dp; height: 36dp; line-height: 34dp; text-align: center; font-size: {type.size17}; font-weight: bold;
+	color: {color.text}; background-color: {color.surface}; border: 1dp {color.line}; border-radius: 8dp; box-sizing: border-box; }
+.fpFootBtn:hover { background-color: {color.surfaceHover}; }
+.fpEditor { left: 31dp; }
+.fpAbout { right: 31dp; }
+.fpEditor { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 8dp; }
+.edIcon { width: 16dp; height: 16dp; pointer-events: none; }
+.fpEditor .edOpen { display: none; }
+.pwDot { width: 10dp; height: 10dp; border-radius: 5dp; background-color: {power.off}; }
+.fpPower:ledOn .pwDot { background-color: {power.on}; }
+body:not(.folded) .fpEditor .edOpen { display: block; }
+body:not(.folded) .fpEditor .edClosed { display: none; }
+body:not(.folded) .fpEditor { color: {color.accent}; border-color: {color.accent}; background-color: {color.accentDim}; }
+
+/* editor views: the accent of the selected view, group and block */
+.vwBtn.selected { color: {color.accent}; border-color: {color.accent}; background-color: {color.accentDim}; }
+.grpTab.selected { color: {color.accent}; border-color: {color.accent}; background-color: {color.accentDim}; }
+.flBlk.selected { border: 2dp {color.accent}; background-color: {color.accentDim}; }
+.sec.grpSelected { border-color: {color.accent}; }

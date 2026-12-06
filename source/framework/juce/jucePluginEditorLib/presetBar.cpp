@@ -67,12 +67,18 @@ namespace jucePluginEditorLib
 		if (m_root)
 			bind();
 
+		for (auto* p : m_editor.getProcessor().getParameters())
+			p->addListener(this);
+		m_abTrimDb = {outputTrimDb(), outputTrimDb()};
+
 		refresh();
 		startTimer(200);
 	}
 
 	PresetBar::~PresetBar()
 	{
+		for (auto* p : m_editor.getProcessor().getParameters())
+			p->removeListener(this);
 		*m_alive = false;
 		closePopups();
 		m_repeat.stop();
@@ -955,6 +961,70 @@ namespace jucePluginEditorLib
 		if (m_source.canSave())
 			menu.addEntry("Save...", [this] { save(); });
 
+		addDeleteEntry(menu);
+		menu.addSeparator();
+		menu.addEntry("Copy " + std::string(m_abSlot == 0 ? "A to B" : "B to A"), [this] { copyAbToOther(); });
+		menu.addSeparator();
+		menu.addEntry("Default size (" + std::to_string(m_options.defaultZoom) + "%)", [this]
+		{
+			if (auto* state = m_editor.getProcessor().getEditorState())
+				state->setGuiScale(m_options.defaultZoom);
+		});
+		if (m_extendMore)
+			m_extendMore(menu);
+		_event.StopPropagation();
+		menu.runModal(_event);
+	}
+
+	void PresetBar::timerCallback()
+	{
+		refresh();
+		updateUndo();
+		updateLevelMatch();
+	}
+
+	void PresetBar::parameterValueChanged(int, float)
+	{
+		// any thread: only the time, the timer does the rest
+		m_lastParamChange.store(juce::jmax(1u, juce::Time::getMillisecondCounter()), std::memory_order_relaxed);
+	}
+
+	void PresetBar::updateUndo()
+	{
+		const auto now = juce::Time::getMillisecondCounter();
+		if (m_undoCurrent.empty())
+		{
+			m_source.captureState(m_undoCurrent);
+			return;
+		}
+		const auto t = m_lastParamChange.load(std::memory_order_relaxed);
+		if (m_undoRestoring && now - m_undoRestoring > 2000)
+			m_undoRestoring = 0;
+		if (t == 0 || now - t < 500)
+			return;
+		m_lastParamChange.store(0, std::memory_order_relaxed);
+
+		std::vector<uint8_t> state;
+		if (!m_source.captureState(state) || state == m_undoCurrent)
+			return;
+		if (m_undoRestoring)
+		{
+			// the undo's own change settling: what is now there is the current step
+			m_undoRestoring = 0;
+			m_undoCurrent = std::move(state);
+			return;
+		}
+		m_undo.push_back(std::move(m_undoCurrent));
+		while (m_undo.size() > 50)
+			m_undo.pop_front();
+		m_redo.clear();
+		m_undoCurrent = std::move(state);
+	}
+
+	void PresetBar::addDeleteEntry(juceRmlUi::Menu& menu)
+	{
+		const auto current = m_source.getCurrent();
+		const bool user = current && m_source.getInfo(*current).user;
 		if (user)
 		{
 			// asks twice: the submenu holds the one entry that deletes
@@ -971,21 +1041,102 @@ namespace jucePluginEditorLib
 		{
 			menu.addEntry("Delete preset (only your own)", false, false, {});
 		}
-		menu.addSeparator();
-		menu.addEntry("Copy " + std::string(m_abSlot == 0 ? "A to B" : "B to A"), [this]
+	}
+
+	void PresetBar::duplicateCurrent()
+	{
+		const auto current = m_source.getCurrent();
+		const auto name = current ? m_source.getInfo(*current).name : std::string("Preset");
+		const auto tags = current ? getTags(m_source.getInfo(*current)) : std::vector<std::string>{};
+		if (const auto index = m_source.save(name + " copy", tags, std::nullopt))
+			setTags(m_source.getInfo(*index).key, tags);
+		refresh();
+	}
+
+	void PresetBar::undo()
+	{
+		updateUndo();
+		if (m_undo.empty())
+			return;
+		m_redo.push_back(std::move(m_undoCurrent));
+		m_undoCurrent = std::move(m_undo.back());
+		m_undo.pop_back();
+		m_undoRestoring = juce::jmax(1u, juce::Time::getMillisecondCounter());
+		m_source.restoreState(m_undoCurrent);
+		refresh();
+	}
+
+	void PresetBar::redo()
+	{
+		if (m_redo.empty())
+			return;
+		m_undo.push_back(std::move(m_undoCurrent));
+		m_undoCurrent = std::move(m_redo.back());
+		m_redo.pop_back();
+		m_undoRestoring = juce::jmax(1u, juce::Time::getMillisecondCounter());
+		m_source.restoreState(m_undoCurrent);
+		refresh();
+	}
+
+	void PresetBar::copyAbToOther()
+	{
+		m_source.captureState(m_abOther);
+		m_abTrimDb[1 - m_abSlot] = m_abTrimDb[m_abSlot];
+	}
+
+	void PresetBar::levelMatch()
+	{
+		if (m_match.step != 0)
+			return;
+		m_match = {};
+		m_match.step = 1;
+		m_match.firstSlot = m_abSlot;
+		m_match.since = juce::Time::getMillisecondCounter();
+		float peak, rms;
+		m_editor.getProcessor().getOutputLevels().getLevel(0, peak, rms);	// starts the measurement
+	}
+
+	void PresetBar::updateLevelMatch()
+	{
+		if (m_match.step == 0)
+			return;
+		const auto now = juce::Time::getMillisecondCounter();
+		if (now - m_match.since < 1200)
+			return;
+		auto& levels = m_editor.getProcessor().getOutputLevels();
+		float sum = 0.0f;
+		const auto channels = juce::jmax(1u, juce::jmin(2u, levels.getChannelCount()));
+		for (uint32_t c = 0; c < channels; ++c)
 		{
-			m_source.captureState(m_abOther);
-		});
-		menu.addSeparator();
-		menu.addEntry("Default size (" + std::to_string(m_options.defaultZoom) + "%)", [this]
+			float peak = 0.0f, rms = 0.0f;
+			levels.getLevel(c, peak, rms);
+			sum += rms;
+		}
+		// the level before the slot's own trim
+		const auto gain = m_editor.getProcessor().getOutputGain();
+		const auto raw = gain > 0.0f ? sum / static_cast<float>(channels) / gain : 0.0f;
+		m_match.rms[static_cast<size_t>(m_abSlot)] = raw;
+		if (m_match.step == 1)
 		{
-			if (auto* state = m_editor.getProcessor().getEditorState())
-				state->setGuiScale(m_options.defaultZoom);
-		});
-		if (m_extendMore)
-			m_extendMore(menu);
-		_event.StopPropagation();
-		menu.runModal(_event);
+			m_match.step = 2;
+			m_match.since = now;
+			selectAb(1 - m_abSlot);
+			return;
+		}
+		m_match.step = 0;
+		levels.stop();
+		const auto a = m_match.rms[0], b = m_match.rms[1];
+		if (a > 1e-5f && b > 1e-5f)
+		{
+			// the louder one comes down to the quieter one
+			const auto diff = 20.0f * std::log10(a / b);
+			// equally loud: trim A + level A (dB) = trim B + level B (dB)
+			if (diff > 0.0f)
+				m_abTrimDb[0] = std::clamp(m_abTrimDb[1] - diff, -24.0f, 24.0f);
+			else
+				m_abTrimDb[1] = std::clamp(m_abTrimDb[0] + diff, -24.0f, 24.0f);
+		}
+		selectAb(m_match.firstSlot);
 	}
 
 	void PresetBar::selectAb(const int _slot)
@@ -1001,7 +1152,10 @@ namespace jucePluginEditorLib
 		else
 			m_source.restoreState(m_abOther);
 		m_abOther = std::move(now);
+		// each slot keeps its own OUT trim (level-match sets them)
+		m_abTrimDb[static_cast<size_t>(m_abSlot)] = outputTrimDb();
 		m_abSlot = _slot;
+		setOutputTrim(m_abTrimDb[static_cast<size_t>(m_abSlot)]);
 		refresh();
 	}
 

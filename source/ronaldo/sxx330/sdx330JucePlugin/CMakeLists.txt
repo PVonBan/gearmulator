@@ -8,13 +8,13 @@ set(SOURCES
 
 	skins/sdxTrancy/sdxTrancy.rml
 	skins/sdxTrancy/sdxTrancy.rcss
-	skins/sdxTrancy/triplex.rcss
-	skins/sdxTrancy/triplex.lua
+	../sxxJucePlugin/skins/shared/triplex.rcss
+	../sxxJucePlugin/skins/shared/triplex.lua
 )
 
 SET(ASSETS "parameterDescriptions_sdx330.json")
 
-addSkin("Triplex-X-330" "sdxTrancy" "skins/sdxTrancy" "sdxTrancy.rml")
+addSkin("Triplex-X-330" "sdxTrancy" "skins/sdxTrancy" "sdxTrancy.rml" "../sxxJucePlugin/skins/shared")
 
 buildSkinHeader()
 

@@ -220,6 +220,33 @@
 
 	"regions":
 	[
+		{	"id":"mod", "name": "Modulation",
+			"parameters":["Rate","Intns","Depth","PrDly","LFO","WvLFO","Phase","XMix","Difsn","Start","E.Lvl","T.Lvl","ChFil","ChFrq","ChLvl"]
+		},
+		{	"id":"bands", "name": "Bands",
+			"parameters":["Lo-Rt","LM-Rt","Md-Rt","HM-Rt","Hi-Rt","Lo-Dp","LM-Dp","Md-Dp","HM-Dp","Hi-Dp","Lo-PD","LM-PD","Md-PD","HM-PD","Hi-PD","LoLFO","LMLFO","MdLFO","HMLFO","HiLFO","Lo-Ph","LM-Ph","Md-Ph","HM-Ph","Hi-Ph","LoMix","LMMix","MdMix","HMMix","HiMix","Xover","LMXov","MHXov","LoxLM","LMxHM","HMxHi"]
+		},
+		{	"id":"voices", "name": "Voices",
+			"parameters":["Dpt-1","Dpt-2","Dpt-3","Dpt-4","Dpt-5","Dpt-6","Dpt-7","Dpt-8","PD-1","PD-2","PD-3","PD-4","PD-5","PD-6","PD-7","PD-8","Ph-1","Ph-2","Ph-3","Ph-4","Ph-5","Ph-6","Ph-7","Ph-8","Pol-1","Pol-2","Pol-3","Pol-4","Pol-5","Pol-6","Pol-7","Pol-8","Mix-1","Mix-2","Mix-3","Mix-4","Mix-5","Mix-6","Mix-7","Mix-8","16PMd"]
+		},
+		{	"id":"detune", "name": "Detune",
+			"parameters":["L1Pit","L2Pit","L3Pit","R1Pit","R2Pit","R3Pit","L1Lvl","L2Lvl","L3Lvl","R1Lvl","R2Lvl","R3Lvl","L1Pan","L2Pan","L3Pan","R1Pan","R2Pan","R3Pan"]
+		},
+		{	"id":"flanger", "name": "Flanger",
+			"parameters":["Manu","Resnc","FlLFO"]
+		},
+		{	"id":"space", "name": "Space",
+			"parameters":["Pan-L","Pan-R","AzmtL","AzmtR","ElevL","ElevR","Dir","Dirct","Input","AmDcy","AmDmp","AmDns","AmFil","AmFrq","AmLvl"]
+		},
+		{	"id":"mode", "name": "Mode",
+			"parameters":["Speed","Mode","MicMd","SpcMd","VinMd","RtSpd","HFast","RFast","HSlow","RSlow","H-Ris","R-Ris","H-Fal","R-Fal","R:H","H-Dpt","R-Dpt","H-Trm","R-Trm","OD-SW","Gain","Drive","OD-Lv"]
+		},
+		{	"id":"eq", "name": "EQ",
+			"parameters":["LowFq","LowGn","Low_Q","MidFq","MidGn","Mid_Q","HigFq","HigGn","Hig_Q"]
+		},
+		{	"id":"ctl", "name": "Control",
+			"parameters":["SwMod","C1Src","C1Mod","C1Trg","C1Min","C1Max","C2Src","C2Mod","C2Trg","C2Min","C2Max","C3Src","C3Mod","C3Trg","C3Min","C3Max","C4Src","C4Mod","C4Trg","C4Min","C4Max","C5Src","C5Mod","C5Trg","C5Min","C5Max"]
+		}
 	],
 
 	"valuelists":

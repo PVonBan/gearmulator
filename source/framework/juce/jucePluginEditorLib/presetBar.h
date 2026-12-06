@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <functional>
 #include <memory>
 #include <optional>
@@ -9,6 +10,10 @@
 #include "presetSource.h"
 
 #include "juce_events/juce_events.h"
+#include "juce_audio_processors/juce_audio_processors.h"
+
+#include <atomic>
+#include <deque>
 
 namespace Rml
 {
@@ -31,7 +36,7 @@ namespace jucePluginEditorLib
 	//
 	// The skin holds an empty element with id "presetBarHost" where the bar goes. The product gives it its presets as a
 	// PresetSource. Favourites and the recent list are kept in the plugin's config, by the presets' keys.
-	class PresetBar final : private juce::Timer
+	class PresetBar final : private juce::Timer, private juce::AudioProcessorParameter::Listener
 	{
 	public:
 		struct Options
@@ -84,13 +89,36 @@ namespace jucePluginEditorLib
 		// A product's own sections of the ⋯ menu (View, MIDI, Unit, Help...), added after the bar's own entries
 		void setMoreMenuExtension(std::function<void(juceRmlUi::Menu&)> _extend) { m_extendMore = std::move(_extend); }
 
+		// Undo / redo (DESIGN_GUIDE): the whole state once the parameters have settled for half a second, 50 steps; a
+		// preset load is one step
+		// Duplicate saves the current sound as a new preset of the user's named "<name> copy"; the delete entry asks twice
+		void duplicateCurrent();
+		void addDeleteEntry(juceRmlUi::Menu& _menu);
+
+		void undo();
+		void redo();
+		bool canUndo() const { return !m_undo.empty(); }
+		bool canRedo() const { return !m_redo.empty(); }
+
+		// Compare (board T0): A / B, copy one to the other, and level-match: measures both while audio plays and trims
+		// OUT per slot so they play equally loud
+		void selectAbSlot(int _slot) { selectAb(_slot); }
+		int getAbSlot() const { return m_abSlot; }
+		void copyAbToOther();
+		void levelMatch();
+		bool isLevelMatching() const { return m_match.step != 0; }
+
 		void refresh();
 
 		// the zoom the window opens at: the saved step, or the default, or the largest step whose window fits the screen
 		static int chooseZoom(Editor& _editor, const Options& _options);
 
 	private:
-		void timerCallback() override { refresh(); }
+		void timerCallback() override;
+		void parameterValueChanged(int, float) override;
+		void parameterGestureChanged(int, bool) override {}
+		void updateUndo();
+		void updateLevelMatch();
 
 		void bind();
 		void openQuickList(Rml::Event& _event);
@@ -114,6 +142,22 @@ namespace jucePluginEditorLib
 		PresetSource& m_source;
 		Options m_options;
 		std::function<void(juceRmlUi::Menu&)> m_extendMore;
+
+		std::atomic<uint32_t> m_lastParamChange{0};
+		std::deque<std::vector<uint8_t>> m_undo;
+		std::vector<std::vector<uint8_t>> m_redo;
+		std::vector<uint8_t> m_undoCurrent;
+		uint32_t m_undoRestoring = 0;	// the time of an undo / redo, its own change is not a new step
+
+		std::array<float, 2> m_abTrimDb{0.0f, 0.0f};
+		struct LevelMatch
+		{
+			int step = 0;
+			uint32_t since = 0;
+			int firstSlot = 0;
+			std::array<float, 2> rms{0.0f, 0.0f};
+		};
+		LevelMatch m_match;
 
 		Rml::Element* m_root = nullptr;
 		Rml::Element* m_number = nullptr;

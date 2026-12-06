@@ -3395,36 +3395,164 @@ local function setupSpaces()
 	end)
 end
 
--- ---- editor views (boards T6 / T8 / T15 / T16) ------------------------------------------------
+-- ---- editor views (boards T0 / T6 / T8 / T15 / T16) -------------------------------------------
 
--- The editor area shows the edit pages three ways: Tabs (one tab per function group), Flow (the
--- algorithm as blocks, the selected block's controls below) and Graph (the graphs of the algorithm,
--- the selected group's controls with them). The groups come from the skin itself: every section
--- (.sec) of the algorithm's edit family, then the other effect pages (Gate, Pitch, EQ, Control...).
--- A page the algorithm doesn't use stays as a dimmed tab. The selected group is shared by the views.
--- The conditions that hide families and pages are evaluated here, because the bound classes only
--- update on the next frame, after a parameter change reaches lua.
+-- The editor area shows the edit pages three ways: Tabs (one tab per approved function group), Flow (the algorithm
+-- as the blocks of the unit's block diagram, the selected block's group below) and Graph (every graph of the
+-- algorithm, the selected group's controls with them). The groups are fixed per plug-in (boards T0 column 4, T15,
+-- T16) and always shown; a group the algorithm doesn't use is dimmed and says so. A control belongs to a group by
+-- its parameter; the other effect pages (EQ, Control, Gate, Pitch...) belong to one group each. The conditions that
+-- hide families, sections and controls are evaluated here, because the bound classes update a frame later.
 
 -- in a function of its own: the file's main chunk is at Lua's 200 locals
 local setupEditorViews = (function()
 
 local ED_VIEWS = { "tabs", "flow", "graph" }
 local ED_GRAPHS = ".graphBox, .dlyGraph, .lfoGraph, .spaceGraph, .envGraph"
-local ED_PAGES = {
-	btTabAlgorithm = "Algorithm", btTabEdit = "Edit", btTabGate = "Gate", btTabReverb = "Reverb",
-	btTabEqualizer = "EQ", btTabCtrlAssign = "Control", btTabPitch = "Pitch", btTabDucking = "Ducking",
-	btTabModulation = "Modulation", btTabThreeD = "3D", btTabLevel = "Level",
-}
--- what a block does, for its coloured cap (time / space / tone / dynamics / modulation)
-local ED_KINDS = {
-	{ "dyn",   { "GATE", "DUCK", "NON%-LINEAR", "ENVELOPE", "LEVEL", "OUTPUT", "OVERDRIVE" } },
-	{ "time",  { "DELAY", "TAP", "FEEDBACK", "TEMPO", "EARLY", "PRE" } },
-	{ "mod",   { "CHORUS", "LFO", "MODULATION", "PHASE", "ENSEMBLE", "SPEED", "VOICE", "PITCH", "FLANG", "VINTAGE", "SPEAKER" } },
-	{ "tone",  { "DAMP", "EQ", "LOW", "HIGH", "MID", "BAND" } },
-	{ "space", { "ROOM", "PLATE", "3D", "PAN", "AMBIENCE", "SPACE", "REVERB" } },
-}
 
-local Ed = { view = "tabs", sel = nil, groups = {}, cond = {}, subEls = {}, subParams = {} }
+-- per plug-in: the groups in tab order, which parameters belong to each (Lua patterns, anchored), the pages that
+-- belong to a group as a whole, and the flow of every algorithm (from the units' block diagrams)
+local function B(n, g, p) return { n = n, g = g, p = p } end
+local function P(...) return { lanes = { ... } } end
+
+local ED_PRODUCTS = {}
+
+do
+	local EQ, GATE = B("3 BAND EQ", "eq", "LowGn"), B("GATE", "gate", "GtMod")
+	local ER, REV, PLATE = B("EARLY REF.", "er", "ERLvl"), B("REVERB", "rev", "RevTm"), B("PLATE", "rev", "RevTm")
+	local DA, DB = B("DELAY A", "dly", "DyTmA"), B("DELAY B", "dly", "DyTmB")
+	local CL, CR = B("CHORUS", "cho", "ChoRt"), B("CHORUS", "cho", "ChoDp")
+	local PL, PR = B("PHASER", "cho", "ChoRt"), B("PHASER", "cho", "ChoDp")
+	local ER3 = B("3D EARLY REF.", "er", "3DEff")
+	local NLA, NLB = B("3D NON-LINEAR A", "3d", "TypeA"), B("3D NON-LINEAR B", "3d", "TypeB")
+	ED_PRODUCTS.R = {
+		groups = {
+			{ k = "rev",  label = "Reverb",     params = { "RevTm", "PrDly", "Dnsty", "LoDFq", "LoDmp", "HiDFq", "HiDmp", "Depth", "Brill" } },
+			{ k = "er",   label = "Early ref.", params = { "ER%w+" } },
+			{ k = "eq",   label = "EQ",         params = { "Low[%w_]*", "Mid[%w_]*", "Hig[%w_]*" } },
+			{ k = "dly",  label = "Delay",      params = { "Dy%w+" } },
+			{ k = "cho",  label = "Chorus",     params = { "Cho%w+" } },
+			{ k = "gate", label = "Gate",       params = { "Gt%w+" } },
+			{ k = "3d",   label = "3D space",   params = { "3DEff", "RSize", "HFDmp", "Type[AB]", "Elv%w+", "Azm%w+", "PrDy[AB]", "EnT%w+", "EnL%w+" } },
+			{ k = "ctl",  label = "Control",    params = { "SwMod", "C%d%a+", "OutLv" } },
+		},
+		pages = { btTabEqualizer = "eq", btTabCtrlAssign = "ctl", btTabGate = "gate", btTabReverb = "rev" },
+		page1 = { "Balance", "RevTm", "PrDly", "RSize", "HiDmp", "LoDmp", "ERLvl", "Volume" },
+		flows = {
+			{ 0, 17, { EQ, P({ ER }, { REV }), GATE } },
+			{ 18, 18, { EQ, P({ ER, REV }, { ER, REV }), GATE } },
+			{ 19, 20, { EQ, PLATE, GATE } },
+			{ 21, 28, { EQ, P({ ER }, { REV }, { PLATE }), GATE } },
+			{ 29, 30, { EQ, P({ ER }, { REV }, { DA }, { DB }), GATE } },
+			{ 31, 31, { EQ, P({ ER }, { REV }, { PLATE }, { DA }, { DB }), GATE } },
+			{ 32, 32, { EQ, P({ ER }, { REV, B("DELAY A / B", "dly", "DyTmA") }), GATE } },
+			{ 33, 40, { EQ, P({ ER }, { REV }), P({ CL }, { CR }), GATE } },
+			{ 41, 44, { EQ, P({ ER }, { REV }), P({ PL }, { PR }), GATE } },
+			{ 45, 45, { EQ, P({ REV, CL }, { ER }, { REV, CR }), GATE } },
+			{ 46, 46, { EQ, P({ ER }, { DA }, { DB }), P({ CL }, { CR }), GATE } },
+			{ 47, 47, { EQ, ER, P({ PL, DA }, { PR, DB }), GATE } },
+			{ 48, 51, { EQ, P({ ER3 }, { REV }), GATE } },
+			{ 52, 53, { EQ, P({ ER3 }, { PLATE }), GATE } },
+			{ 54, 54, { EQ, B("3D AMBIENCE", "3d", "RSize"), GATE } },
+			{ 55, 55, { EQ, P({ NLA }, { NLB }), GATE } },
+			{ 56, 56, { EQ, P({ ER }, { NLA, REV }), GATE } },
+			{ 57, 57, { EQ, P({ ER }, { REV, NLA }), GATE } },
+		},
+	}
+end
+
+do
+	local EQ = B("3 BAND EQ", "eq", "LowGn")
+	local FB, HF = B("FEEDBACK", "fb", "FbLvl"), B("HF DAMP", "damp", "DmpFq")
+	local function out(n, three)
+		if three then return B("3D EFFECTS" .. n, "3d", "Azmt" .. (n == "" and "" or "1")) end
+		return B("PAN" .. n, "3d", n == "" and "Pan" or "Pan-1")
+	end
+	local flows = {}
+	for _, three in ipairs({ true, false }) do
+		local o = three and 0 or 1
+		local sfx = three and "3D " or "PAN "
+		flows[#flows + 1] = { 0 + o, 0 + o, { P({ B("DELAY", "dly", "Delay") }, { B("MODULATION", "mod", "Rate") }), P({ FB }, { HF }), out("", three), EQ } }
+		flows[#flows + 1] = { 2 + o, 2 + o, { P({ B("DELAY L", "dly", "Dly-L") }, { B("DELAY R", "dly", "Dly-R") }),
+			P({ B("MODULATION", "mod", "RateL") }, { B("FEEDBACK", "fb", "FbLvL") }),
+			P({ B(sfx .. "L", "3d", three and "AzmtL" or "Pan-L") }, { B(sfx .. "R", "3d", three and "AzmtR" or "Pan-R") }), EQ } }
+		flows[#flows + 1] = { 4 + o, 4 + o, { B("DELAY 1-8", "dly", "Dly-1"), P({ FB }, { HF }), out(" 1-8", three), EQ } }
+		flows[#flows + 1] = { 6 + o, 6 + o, { B("DELAY 1-4", "dly", "Dly-1"), P({ B("FEEDBACK 1-4", "fb", "FbLv1") }, { HF }), out(" 1-4", three), EQ } }
+		flows[#flows + 1] = { 8 + o, 8 + o, { P({ B("DELAY 1", "dly", "Dly-1"), B("DELAY DCA", "env", "D-DCA") }, { B("DELAY 2-3", "dly", "Dly-2") },
+			{ B("ENVELOPE", "env", "Atack") }), P({ B("FEEDBACK DCA", "fb", "FbLvl") }, { HF }), out(" 1-3", three), EQ } }
+		flows[#flows + 1] = { 10 + o, 10 + o, { B("DELAY 1-4", "dly", "Dly-1"), P({ FB }, { HF }), B("PITCH SHIFT 1-4", "pitch", "PCrm1"), out(" 1-4", three), EQ } }
+		flows[#flows + 1] = { 12 + o, 12 + o, { P({ B("REVERSE DELAY", "dly", "Dly-1") }, { B("TRIGGER", "env", "Thshd") }), B("DELAY 2-3", "dly", "Dly-2"),
+			P({ FB }, { HF }), out(" 1-3", three), EQ } }
+		flows[#flows + 1] = { 14 + o, 14 + o, { B("PRE DELAY", "dly", "PrDly"), B("DELAY", "fb", "FbDly"), P({ FB }, { HF }),
+			B("ENVELOPE", "env", "Dnsty"), out(" 1-2", three), EQ } }
+		flows[#flows + 1] = { 16 + o, 16 + o, { P(
+			{ B("PRE DELAY L", "dly", "PrD-L"), B("DELAY L", "fb", "FbD-L"), B("ENVELOPE L", "env", "DnstL"), B(sfx .. "1", "3d", three and "Azmt1" or "Pan-1") },
+			{ B("PRE DELAY R", "dly", "PrD-R"), B("DELAY R", "fb", "FbD-R"), B("ENVELOPE R", "env", "DnstR"), B(sfx .. "2", "3d", three and "Azmt2" or "Pan-2") }), EQ } }
+	end
+	flows[#flows + 1] = { 18, 18, { P({ B("DELAY L", "dly", "Dly-L") }, { B("DELAY R", "dly", "Dly-R") }), EQ } }
+	ED_PRODUCTS.D = {
+		groups = {
+			{ k = "dly",   label = "Delay",      params = { "Delay", "Dly%-%w+", "Lvl%-%w+", "Note%w*", "Tempo", "TpSrc", "PrDly", "PrD%-%a" } },
+			{ k = "fb",    label = "Feedback",   params = { "FbLv%w*", "FbD%-%a", "FbDly", "XFLv%a" } },
+			{ k = "mod",   label = "Modulation", params = { "LFO%-?%a?", "Rate%a?", "Depth", "Dpth%a" } },
+			{ k = "pitch", label = "Pitch",      params = { "PCrm%d", "PFin%d", "PMod%d" } },
+			{ k = "3d",    label = "3D space",   params = { "Azmt%w*", "Elev%w*", "Pan%-?%w*", "Level" } },
+			{ k = "env",   label = "Envelope",   params = { "Atack", "Reles", "Sense", "D%-DCA", "D%-Mod", "DFMix", "FbDCA", "FbMod", "Thshd",
+				"Env%w+", "EnT%w+", "EnL%w+", "Dnst%a?", "Dnsty", "Type%a?" } },
+			{ k = "damp",  label = "Damping",    params = { "DmpFq", "DmpGn", "DpFq%a", "DpGn%a" } },
+			{ k = "eq",    label = "EQ",         params = { "Low[%w_]*", "Mid[%w_]*", "Hig[%w_]*" } },
+			{ k = "ctl",   label = "Control",    params = { "SwMod", "C%d%a+", "OutLv" } },
+		},
+		pages = { btTabEqualizer = "eq", btTabCtrlAssign = "ctl", btTabPitch = "pitch", btTabDucking = "env",
+			btTabModulation = "mod", btTabThreeD = "3d", btTabLevel = "env" },
+		page1 = { "InputGain", "Balance", "Volume", "Delay", "FbLvl", "Rate", "Depth", "DmpGn" },
+		flows = flows,
+	}
+end
+
+do
+	local EQ = B("3 BAND EQ", "eq", "LowGn")
+	local LO, HI = B("LOW CHORUS", "bands", "Lo-Rt"), B("HIGH CHORUS", "bands", "Hi-Rt")
+	ED_PRODUCTS.X = {
+		groups = {
+			{ k = "mod",     label = "Modulation", params = { "Rate", "Intns", "Depth", "PrDly", "Phase", "LFO", "WvLFO", "XMix", "Difsn", "Start",
+				"E%.Lvl", "T%.Lvl", "Ch%a+" } },
+			{ k = "bands",   label = "Bands",      params = { "Lo%-%a+", "LM%-%a+", "Md%-%a+", "HM%-%a+", "Hi%-%a+", "LoLFO", "LMLFO", "MdLFO", "HMLFO", "HiLFO", "Xover", "LMXov", "MHXov",
+				"LoxLM", "LMxHM", "HMxHi", "%a%aMix" } },
+			{ k = "voices",  label = "Voices",     params = { "Dpt%-%d", "PD%-%d", "Ph%-%d", "Pol%-%d", "Mix%-%d", "16PMd" } },
+			{ k = "detune",  label = "Detune",     params = { "[LR]%d%a+" } },
+			{ k = "flanger", label = "Flanger",    params = { "Manu", "Resnc", "FlLFO" } },
+			{ k = "space",   label = "Space",      params = { "Pan%-%a", "Azmt%a", "Elev%a", "Am%a+", "Dir", "Dirct", "Input" } },
+			{ k = "mode",    label = "Mode",       params = { "Mode", "MicMd", "SpcMd", "VinMd", "Speed", "RtSpd", "[HR]Fast", "[HR]Slow", "[HR]%-%a+",
+				"R:H", "OD%-%a+", "Gain", "Drive" } },
+			{ k = "eq",      label = "EQ",         params = { "Low[%w_]*", "Mid[%w_]*", "Hig[%w_]*" } },
+			{ k = "ctl",     label = "Control",    params = { "SwMod", "C%d%a+", "OutLv" } },
+		},
+		pages = { btTabEqualizer = "eq", btTabCtrlAssign = "ctl" },
+		page1 = { "InputGain", "Balance", "Volume", "Rate", "Depth", "PrDly", "Phase", "OutLv" },
+		-- the SDX-330 skin has no block diagrams: the chains follow each algorithm's parameter set
+		flows = {
+			{ 0, 0, { B("PRE DELAY", "mod", "PrDly"), P({ B("CHORUS L", "mod", "Rate") }, { B("CHORUS R", "mod", "Phase") }), B("PAN", "space", "Pan-L"), EQ } },
+			{ 1, 1, { B("PRE DELAY", "mod", "PrDly"), P({ B("CHORUS L", "mod", "Rate") }, { B("CHORUS R", "mod", "Phase") }), B("3D", "space", "AzmtL"), EQ } },
+			{ 2, 2, { B("3D PANNER", "space", "AzmtL"), EQ } },
+			{ 3, 3, { B("SPACE CHORUS", "mod", "Rate"), B("MODE", "mode", "SpcMd"), EQ } },
+			{ 4, 4, { B("CROSSOVER", "bands", "Xover"), P({ LO }, { HI }), EQ } },
+			{ 5, 5, { B("CROSSOVER", "bands", "LMXov"), P({ LO }, { B("MID CHORUS", "bands", "Md-Rt") }, { HI }), EQ } },
+			{ 6, 6, { B("CROSSOVER", "bands", "LoxLM"), P({ LO }, { B("LOW-MID CHORUS", "bands", "LM-Rt") }, { B("HIGH-MID CHORUS", "bands", "HM-Rt") }, { HI }), EQ } },
+			{ 7, 7, { B("LFO", "mod", "Rate"), B("VOICES 1-8", "voices", "Dpt-1"), EQ } },
+			{ 8, 8, { B("LFO", "mod", "Rate"), B("16 PHASE", "voices", "16PMd"), EQ } },
+			{ 9, 9, { P({ B("DETUNE L 1-3", "detune", "L1Pit") }, { B("DETUNE R 1-3", "detune", "R1Pit") }), EQ } },
+			{ 10, 10, { B("ENSEMBLE", "mod", "Rate"), EQ } },
+			{ 11, 11, { B("WAVE CHORUS", "mod", "WvLFO"), EQ } },
+			{ 12, 12, { B("VINTAGE CHORUS", "mod", "Rate"), B("MODE", "mode", "VinMd"), EQ } },
+			{ 13, 13, { B("FLANGER", "flanger", "Manu"), B("LFO", "mod", "Rate"), EQ } },
+			{ 14, 14, { B("OVERDRIVE", "mode", "OD-SW"), B("ROTARY", "mode", "RtSpd"), EQ } },
+			{ 15, 15, { B("CHORUS", "mod", "Rate"), B("AMBIENCE", "space", "AmLvl"), EQ } },
+		},
+	}
+end
+
+local Ed = { view = "tabs", sel = nil, prod = nil, groups = {}, units = {}, cond = {}, subEls = {}, subParams = {}, groupOf = {} }
 
 local function edDisabled(el, v)
 	local expr = el and el:GetAttribute("data-class-juceConditionDisabled")
@@ -3442,43 +3570,23 @@ local function edDisabled(el, v)
 	return ok and r and true or false
 end
 
-local function edLabel(t)
-	t = (t or ""):gsub("^%s+", ""):gsub("%s+$", "")
-	local out = {}
-	for w in t:gmatch("%S+") do
-		if #w <= 2 or w:find("%d") then out[#out + 1] = w
-		else out[#out + 1] = w:sub(1, 1) .. w:sub(2):lower() end
-	end
-	local s = table.concat(out, " ")
-	return s
-end
-
-local function edKind(title)
-	local t = (title or ""):upper()
-	for _, k in ipairs(ED_KINDS) do
-		for _, pat in ipairs(k[2]) do
-			if t:find(pat) then return k[1] end
+local function edGroupOfParam(p)
+	if not p or p == "" then return nil end
+	local g = Ed.groupOf[p]
+	if g ~= nil then return g or nil end
+	g = false
+	for _, grp in ipairs(Ed.prod.groups) do
+		for _, pat in ipairs(grp.params) do
+			if p:match("^" .. pat .. "$") then g = grp.k; break end
 		end
+		if g then break end
 	end
-	return "space"
-end
-
--- a parallel lane: a section of a pair or set that runs side by side (L / R, voice A / B, bands)
-local function edLaneSet(title)
-	local t = (title or ""):upper()
-	local base = t:match("^(.-)%s+[LR]$") or t:match("^(.-)%s+[AB]$")
-	if base then return base end
-	if t == "LOW" or t == "LOW-MID" or t == "MID" or t == "HIGH-MID" or t == "HIGH" then return "BANDS" end
-	return nil
-end
-
-local function edFirstParam(el)
-	local k = el and el:QuerySelector("knob")
-	return k and k:GetAttribute("param") or nil
+	Ed.groupOf[p] = g
+	return g or nil
 end
 
 local function edText(p)
-	if not p then return "" end
+	if not p or p == "" then return "" end
 	local ok, t = pcall(params.getText, p)
 	return ok and t or ""
 end
@@ -3491,20 +3599,25 @@ local function edPageFor(n)
 	return nil
 end
 
+local function edButtonClass(b)
+	for _, c in ipairs({ "btTabAlgorithm", "btTabEdit", "btTabGate", "btTabReverb", "btTabEqualizer", "btTabCtrlAssign", "btTabPitch",
+		"btTabDucking", "btTabModulation", "btTabThreeD", "btTabLevel" }) do
+		if b:IsClassSet(c) then return c end
+	end
+	return nil
+end
+
+-- What the current algorithm shows: units (an edit section, or a whole effect page) with their controls by group
 local function edCollect()
 	local v = params.get("AlgorithmNumber") or 0
-	local groups = {}
+	local units = {}
 	local bar = document:QuerySelector(".layoutTabButtons")
-	if not bar then return groups end
+	if not bar then return units end
 	local btns = bar:QuerySelectorAll(".btTab")
 	for i = 1, #btns do
 		local b = btns[i]
-		local cls
-		for c, _ in pairs(ED_PAGES) do
-			if b:IsClassSet(c) then cls = c end
-		end
+		local cls = edButtonClass(b)
 		local page = edPageFor(b:GetAttribute("tabbutton"))
-		local title, dis
 		if cls == "btTabEdit" and page then
 			local fams = page:QuerySelectorAll(".editFamily")
 			for f = 1, #fams do
@@ -3512,73 +3625,58 @@ local function edCollect()
 					local secs = fams[f]:QuerySelectorAll(".sec")
 					for s = 1, #secs do
 						if not edDisabled(secs[s], v) then
-							local te = secs[s]:QuerySelector(".secTitle")
-							local st = te and te.inner_rml or "Edit"
-							groups[#groups + 1] = { key = "e" .. #groups + 1 .. st, label = edLabel(st), title = st,
-								btn = b, sec = secs[s], flow = true, kind = edKind(st), lane = edLaneSet(st),
-								graph = secs[s]:QuerySelector(ED_GRAPHS) ~= nil, param = edFirstParam(secs[s]) }
+							local u = { btn = b, sec = secs[s], items = {}, has = {}, graph = secs[s]:QuerySelector(ED_GRAPHS) ~= nil }
+							local ks = secs[s]:QuerySelectorAll(".knobItem")
+							local fallback
+							for k = 1, #ks do
+								if not edDisabled(ks[k], v) then
+									local c = ks[k]:QuerySelector("knob, combo, button")
+									local g = edGroupOfParam(c and c:GetAttribute("param"))
+									fallback = fallback or g
+									u.items[#u.items + 1] = { el = ks[k], g = g }
+								end
+							end
+							-- a control no group names goes with its section's first named one
+							for _, it in ipairs(u.items) do
+								it.g = it.g or fallback or "ctl"
+								u.has[it.g] = true
+							end
+							units[#units + 1] = u
 						end
 					end
 				end
 			end
-		elseif cls and page then
-			title = ED_PAGES[cls]
-			dis = edDisabled(b, v)
-			-- a page the algorithm doesn't use, named like one of its sections (the R-330 gate), is left out
-			local dup = false
-			for _, g in ipairs(groups) do
-				if dis and g.label:upper() == title:upper() then dup = true end
+		elseif cls and page and Ed.prod.pages[cls] and not edDisabled(b, v) then
+			-- a page's controls go by their parameters too; the page's own group takes the rest
+			local u = { btn = b, page = page, items = {}, has = {}, graph = page:QuerySelector(ED_GRAPHS .. ", canvas") ~= nil }
+			local ks = page:QuerySelectorAll(".knobItem")
+			for k = 1, #ks do
+				if not edDisabled(ks[k], v) then
+					local c = ks[k]:QuerySelector("knob, combo, button")
+					local g = edGroupOfParam(c and c:GetAttribute("param")) or Ed.prod.pages[cls]
+					u.items[#u.items + 1] = { el = ks[k], g = g }
+					u.has[g] = true
+				end
 			end
-			if dup then title = nil end
-		end
-		if cls and page and cls ~= "btTabEdit" and ED_PAGES[cls] and title then
-			groups[#groups + 1] = { key = "p" .. cls, label = title, title = title:upper(), btn = b, page = page,
-				dis = dis, flow = cls ~= "btTabAlgorithm" and cls ~= "btTabCtrlAssign",
-				kind = edKind(title), param = edFirstParam(page) }
+			if #u.items == 0 then u.has[Ed.prod.pages[cls]] = true end
+			units[#units + 1] = u
 		end
 	end
-	return groups
+	return units
 end
 
-local function edFind(key)
-	for _, g in ipairs(Ed.groups) do
-		if g.key == key then return g end
+local function edGroupDef(k)
+	for _, g in ipairs(Ed.prod.groups) do
+		if g.k == k then return g end
 	end
 	return nil
 end
 
-local function edApply()
-	local g = edFind(Ed.sel)
-	if g == nil or g.dis then
-		g = nil
-		for _, c in ipairs(Ed.groups) do
-			if not c.dis and c.sec then g = c; break end
-		end
-		if g == nil then
-			for _, c in ipairs(Ed.groups) do
-				if not c.dis then g = c; break end
-			end
-		end
-		Ed.sel = g and g.key or nil
+local function edUsed(k)
+	for _, u in ipairs(Ed.units) do
+		if u.has[k] then return true end
 	end
-	if g then g.btn:Click() end
-	local graphView = Ed.view == "graph"
-	for _, c in ipairs(Ed.groups) do
-		if c.sec then
-			local mine = g ~= nil and c.key == g.key
-			c.sec:SetClass("grpHide", not mine and not (graphView and c.graph))
-			c.sec:SetClass("grpGraphOnly", graphView and not mine)
-			c.sec:SetClass("grpSelected", graphView and mine)
-		end
-	end
-	local tabs = document:QuerySelectorAll(".grpTab")
-	for i = 1, #tabs do
-		tabs[i]:SetClass("selected", g ~= nil and tabs[i]:GetAttribute("data-k") == g.key)
-	end
-	local blks = document:QuerySelectorAll(".flBlk")
-	for i = 1, #blks do
-		blks[i]:SetClass("selected", g ~= nil and blks[i]:GetAttribute("data-k") == g.key)
-	end
+	return false
 end
 
 local function edHint(text)
@@ -3586,75 +3684,137 @@ local function edHint(text)
 	if h then h.inner_rml = text or "" end
 end
 
-local function edSelect(key)
-	local g = edFind(key)
+local function edApply()
+	if Ed.sel == nil or not edUsed(Ed.sel) then
+		Ed.sel = nil
+		for _, g in ipairs(Ed.prod.groups) do
+			if edUsed(g.k) then Ed.sel = g.k; break end
+		end
+	end
+	local k = Ed.sel
+	local graphView = Ed.view == "graph"
+	-- the pages that hold the group: the edit page first, then its own pages; a second click on the tab goes on to
+	-- the next one (the D-330's Control: the OUTPUT section and the Control page)
+	local targets, seen = {}, {}
+	for pass = 1, 2 do
+		for _, u in ipairs(Ed.units) do
+			if u.has[k] and ((pass == 1) == (u.sec ~= nil)) and not seen[u.btn] then
+				seen[u.btn] = true
+				targets[#targets + 1] = u
+			end
+		end
+	end
+	Ed.targets = #targets
+	local target = targets[((Ed.tgt or 1) - 1) % math.max(#targets, 1) + 1]
+	if graphView and target and target.page and not target.graph then
+		for _, u in ipairs(targets) do
+			if u.graph then target = u; break end
+		end
+	end
+	if target then target.btn:Click() end
+	for _, u in ipairs(Ed.units) do
+		if u.sec then
+			local mine = u.has[k] == true
+			u.sec:SetClass("grpHide", not mine and not (graphView and u.graph))
+		end
+		-- a page shared by several groups (the R-330's 3D non-linear page) shows the selected group's controls
+		local shared = false
+		for g2, _ in pairs(u.has) do
+			if g2 ~= k then shared = true end
+		end
+		for _, it in ipairs(u.items) do
+			it.el:SetClass("grpOff", (u.sec ~= nil or shared) and it.g ~= k)
+		end
+	end
+	local tabs = document:QuerySelectorAll(".grpTab")
+	for i = 1, #tabs do
+		tabs[i]:SetClass("selected", tabs[i]:GetAttribute("data-k") == k)
+	end
+	local blks = document:QuerySelectorAll(".flBlk")
+	for i = 1, #blks do
+		blks[i]:SetClass("selected", blks[i]:GetAttribute("data-k") == k)
+	end
+end
+
+local function edSelect(k)
+	local g = edGroupDef(k)
 	if not g then return end
-	if g.dis then
+	if not edUsed(k) then
 		edHint(g.label .. ": not used by this algorithm")
 		return
 	end
-	edHint("")
-	Ed.sel = key
+	if Ed.sel == k and (Ed.targets or 1) > 1 then
+		Ed.tgt = (Ed.tgt or 1) % Ed.targets + 1
+	else
+		Ed.tgt = 1
+	end
+	Ed.sel = k
 	edApply()
-end
-
-local function edBlock(g, h)
-	local sub = edText(g.param)
-	return '<div class="flBlk" data-k="' .. g.key .. '" style="height: ' .. h .. 'dp;"><div class="flCap cap-' .. g.kind ..
-		'"/><div class="flName">' .. g.title .. '</div><div class="flSub" data-p="' .. (g.param or "") .. '">' .. sub .. '</div></div>'
+	edHint((Ed.targets or 1) > 1 and (g.label .. ": page " .. Ed.tgt .. " of " .. Ed.targets .. ", click the tab again for the next") or "")
 end
 
 local FLOW_H = 128
 
+local function edFlowFor(v)
+	for _, f in ipairs(Ed.prod.flows) do
+		if v >= f[1] and v <= f[2] then return f[3] end
+	end
+	return {}
+end
+
+local function edBlockRml(b, h)
+	local g = edGroupDef(b.g)
+	local kind = ({ eq = "tone", damp = "tone", bands = "tone", gate = "dyn", env = "dyn", mode = "dyn", dly = "time", fb = "time", er = "time",
+		pitch = "mod", mod = "mod", cho = "mod", voices = "mod", detune = "mod", flanger = "mod" })[b.g] or "space"
+	return '<div class="flBlk" data-k="' .. b.g .. '" title="' .. (g and g.label or "") .. '" style="height: ' .. h .. 'dp;"><div class="flCap cap-' .. kind ..
+		'"/><div class="flName">' .. b.n .. '</div><div class="flSub" data-p="' .. (b.p or "") .. '">' .. edText(b.p) .. '</div></div>'
+end
+
 local function edBuildFlow()
 	local host = document:GetElementById("flowChain")
 	if not host then return end
-	-- columns: a block on its own, or a set of parallel lanes (up to three rows a column)
-	local cols, i, list = {}, 1, {}
-	for _, g in ipairs(Ed.groups) do
-		if g.flow and not g.dis then list[#list + 1] = g end
-	end
-	while i <= #list do
-		local g = list[i]
-		if g.lane then
-			local set = { g }
-			local j = i + 1
-			while j <= #list and list[j].lane == g.lane do set[#set + 1] = list[j]; j = j + 1 end
-			-- up to three rows a column, the lanes spread evenly over the columns
-			local ncol = math.ceil(#set / 3)
-			local per = math.ceil(#set / ncol)
-			for k = 1, #set, per do
-				local col = {}
-				for m = k, math.min(k + per - 1, #set) do col[#col + 1] = set[m] end
-				cols[#cols + 1] = col
+	local v = params.get("AlgorithmNumber") or 0
+	local rml = '<div class="flEnd">IN<div class="flSub" data-p="InputGain">' .. edText("InputGain") .. '</div></div>'
+	for _, st in ipairs(edFlowFor(v)) do
+		rml = rml .. '<div class="flWire"/>'
+		if st.lanes then
+			-- up to three rows: more lanes spread over side-by-side columns of the same parallel stage
+			local n = #st.lanes
+			local ncol = math.ceil(n / 3)
+			local per = math.ceil(n / ncol)
+			rml = rml .. '<div class="flPar">'
+			for c = 1, n, per do
+				local rows = math.min(per, n - c + 1)
+				local h = math.floor((FLOW_H - 8 * (rows - 1)) / rows)
+				rml = rml .. '<div class="flCol">'
+				for r = c, c + rows - 1 do
+					rml = rml .. '<div class="flLane">'
+					for bi, b in ipairs(st.lanes[r]) do
+						if bi > 1 then rml = rml .. '<div class="flWire"/>' end
+						rml = rml .. edBlockRml(b, h)
+					end
+					rml = rml .. '</div>'
+				end
+				rml = rml .. '</div>'
 			end
-			i = j
+			rml = rml .. '</div>'
 		else
-			cols[#cols + 1] = { g }
-			i = i + 1
+			rml = rml .. '<div class="flCol"><div class="flLane">' .. edBlockRml(st, FLOW_H) .. '</div></div>'
 		end
 	end
-	local rml = '<div class="flEnd">IN<div class="flSub">' .. edText("InputGain") .. '</div></div>'
-	for _, col in ipairs(cols) do
-		local n = #col
-		local h = math.floor((FLOW_H - 8 * (n - 1)) / n)
-		rml = rml .. '<div class="flWire"/><div class="flCol">'
-		for _, g in ipairs(col) do rml = rml .. edBlock(g, h) end
-		rml = rml .. '</div>'
-	end
-	rml = rml .. '<div class="flWire"/><div class="flEnd">OUT<div class="flSub">' .. edText("Balance") .. '</div></div>'
+	rml = rml .. '<div class="flWire"/><div class="flEnd">OUT<div class="flSub" data-p="Volume">' .. edText("Volume") .. '</div></div>'
 	host.inner_rml = rml
 	Ed.subEls = {}
 	local blks = host:QuerySelectorAll(".flBlk")
-	for k = 1, #blks do
-		local key = blks[k]:GetAttribute("data-k")
-		blks[k]:AddEventListener("click", function() edSelect(key) end)
+	for i = 1, #blks do
+		local key = blks[i]:GetAttribute("data-k")
+		blks[i]:AddEventListener("click", function() edSelect(key) end)
 	end
 	local subs = host:QuerySelectorAll(".flSub")
-	for k = 1, #subs do
-		local p = subs[k]:GetAttribute("data-p")
+	for i = 1, #subs do
+		local p = subs[i]:GetAttribute("data-p")
 		if p and p ~= "" then
-			Ed.subEls[#Ed.subEls + 1] = { el = subs[k], p = p }
+			Ed.subEls[#Ed.subEls + 1] = { el = subs[i], p = p }
 			if not Ed.subParams[p] then
 				Ed.subParams[p] = true
 				pcall(params.onChange, p, function()
@@ -3671,28 +3831,58 @@ local function edBuildTabs()
 	local host = document:GetElementById("grpTabs")
 	if not host then return end
 	local rml = ""
-	for _, g in ipairs(Ed.groups) do
-		rml = rml .. '<div class="grpTab' .. (g.dis and " dimmed" or "") .. '" data-k="' .. g.key .. '"' ..
-			(g.dis and ' title="Not used by this algorithm"' or "") .. '>' .. g.label .. '</div>'
+	for _, g in ipairs(Ed.prod.groups) do
+		local used = edUsed(g.k)
+		rml = rml .. '<div class="grpTab' .. (used and "" or " dimmed") .. '" data-k="' .. g.k .. '" tabindex="0">' .. g.label .. '</div>'
 	end
 	host.inner_rml = rml
 	local tabs = host:QuerySelectorAll(".grpTab")
-	for k = 1, #tabs do
-		local key = tabs[k]:GetAttribute("data-k")
-		tabs[k]:AddEventListener("click", function() edSelect(key) end)
+	for i = 1, #tabs do
+		local key = tabs[i]:GetAttribute("data-k")
+		tabs[i]:AddEventListener("click", function() edSelect(key) end)
 	end
 end
 
-local function edRebuild()
-	-- keep the selection on a group of the same name when the algorithm changes
-	local old = edFind(Ed.sel)
-	Ed.groups = edCollect()
-	if old then
-		Ed.sel = nil
-		for _, g in ipairs(Ed.groups) do
-			if g.label == old.label and not g.dis then Ed.sel = g.key; break end
+-- Controller pages (board T0 column 4): page 1 the main controls, the user's own page, then one page per group the
+-- algorithm uses with its live controls; the editor's C++ maps the selected page to CC 102 to 109
+local function edPublishPages()
+	local live = {}
+	local perGroup = {}
+	for _, u in ipairs(Ed.units) do
+		for _, it in ipairs(u.items) do
+			local c = it.el:QuerySelector("knob, combo, button")
+			local p = c and c:GetAttribute("param")
+			if p and p ~= "" and not live[p] then
+				live[p] = true
+				perGroup[it.g] = perGroup[it.g] or {}
+				table.insert(perGroup[it.g], p)
+			end
 		end
 	end
+	local always = { InputGain = true, Balance = true, Volume = true }
+	local function exists(p) return pcall(params.getInfo, p) end
+	local pages = {}
+	local main = {}
+	for _, p in ipairs(Ed.prod.page1 or {}) do
+		if (always[p] or live[p]) and exists(p) then main[#main + 1] = p end
+	end
+	pages[#pages + 1] = "Main:" .. table.concat(main, ",")
+	local user = skinvars.get("ctlUser")
+	if type(user) == "string" and user ~= "" then pages[#pages + 1] = "Your page:" .. user end
+	for _, g in ipairs(Ed.prod.groups) do
+		local list = perGroup[g.k]
+		if list and #list > 0 then
+			local eight = {}
+			for i = 1, math.min(8, #list) do eight[i] = list[i] end
+			pages[#pages + 1] = g.label .. ":" .. table.concat(eight, ",")
+		end
+	end
+	skinvars.set("ctlPages", table.concat(pages, "|"))
+end
+
+local function edRebuild()
+	Ed.units = edCollect()
+	edPublishPages()
 	edBuildTabs()
 	edBuildFlow()
 	edHint("")
@@ -3711,32 +3901,58 @@ function setEditView(view)
 		if b then b:SetClass("selected", i == idx) end
 	end
 	skinvars.set("editView", idx - 1)
-	edApply()
+	if Ed.prod then edApply() end
+end
+
+-- the selected group, one step left or right (the keyboard: Ctrl/Cmd + [ and ])
+local function edStepGroup(dir)
+	local list = {}
+	for _, g in ipairs(Ed.prod.groups) do
+		if edUsed(g.k) then list[#list + 1] = g.k end
+	end
+	for i, k in ipairs(list) do
+		if k == Ed.sel then
+			local n = list[((i - 1 + dir) % #list) + 1]
+			if n then edSelect(n) end
+			return
+		end
+	end
 end
 
 local function setupEditorViews()
-	if not document:GetElementById("grpTabs") then return end
+	local host = document:GetElementById("grpTabs")
+	if not host then return end
+	Ed.prod = ED_PRODUCTS[host:GetAttribute("data-product") or "R"] or ED_PRODUCTS.R
 	local saved = skinvars.get("editView") or 0
-	Ed.groups = edCollect()
+	Ed.units = edCollect()
+	edPublishPages()
 	edBuildTabs()
 	edBuildFlow()
 	setEditView(ED_VIEWS[(saved or 0) + 1] or "tabs")
+	skinvars.onChange("ctlUser", function() edPublishPages() end)
+	-- ⋯ › View › Always show values: off shows a value while the pointer is on its control
+	local sv = skinvars.get("showValues")
+	document:SetClass("hideValues", sv == 0)
+	skinvars.onChange("showValues", function(value) document:SetClass("hideValues", value == 0) end)
 	params.onChange("AlgorithmNumber", function() edRebuild() end)
 	skinvars.onChange("editView", function(value)
 		local v = ED_VIEWS[(value or 0) + 1]
 		if v and v ~= Ed.view then setEditView(v) end
 	end)
-	-- Ctrl (Cmd) + 1 / 2 / 3 switch the view while the editor is open
 	document:AddEventListener("keydown", function(ev)
 		local p = ev.parameters
 		if not (p.ctrl_key == 1 or p.meta_key == 1) or document:IsClassSet("folded") then return end
 		local k = p.key_identifier
 		if k >= 3 and k <= 5 then
+			-- Ctrl (Cmd) + 1 / 2 / 3: the view
 			setEditView(ED_VIEWS[k - 2])
 			ev:StopPropagation()
 		end
 	end)
 end
+
+Ed.stepGroup = function(dir) if Ed.prod then edStepGroup(dir) end end
+triplexEditorStepGroup = Ed.stepGroup
 
 return setupEditorViews
 end)()

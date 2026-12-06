@@ -2,6 +2,33 @@ Release Notes
 
 2.2.30:
 
+Framework:
+
+- [Imp] Preset bar: undo and redo (Cmd/Ctrl+Z, Shift+Cmd/Ctrl+Z, 50 steps, a
+        preset load is one step); A and B keep their own OUT trim; zoom steps
+        up to 200%.
+
+- [Imp] The right-click menu of every control can type a value, set the
+        default and copy the value.
+
+- [Imp] Screen readers (VoiceOver, Narrator) read the focused control's name
+        and value.
+
+Triplex R-330 / D-330 / X-330:
+
+- [Imp] New interface: a front panel in the JV-2080, RSP-550 and JP-8000
+        looks with a 24-segment meter (IN | OUT), and an editor below it with
+        Tabs, Flow and Graph views (Cmd/Ctrl+1 / 2 / 3). Flow draws each
+        algorithm from the unit's block diagram.
+
+- [Imp] The ⋯ menu has Preset, Edit, Compare (with level-matching), View,
+        MIDI (controller pages on CC 102 to 109), Unit and Help sections; the
+        algorithm list is grouped in families.
+
+- [Imp] Keyboard: Tab moves between controls, the arrows change the focused
+        one, Enter types a value, [ and ] step through the presets, Cmd/Ctrl+S
+        saves.
+
 88emuPlayer:
 
 - [New] Devices: Added support for the JV-2080 (GM mode only).

@@ -21,6 +21,11 @@
 #include "sxxLib/srv330sysex.h"
 
 #include "jucePluginEditorLib/pluginProcessor.h"
+#include <shared_mutex>
+#include "jucePluginEditorLib/focusedParameter.h"
+#include "jucePluginLib/patchdb/search.h"
+#include "jucePluginLib/midiLearnTranslator.h"
+#include "jucePluginLib/pluginVersion.h"
 #include "jucePluginEditorLib/pluginEditorState.h"
 #include "jucePluginEditorLib/patchmanager/patchmanager.h"
 #include "juceRmlUi/rmlElemButton.h"
@@ -31,6 +36,12 @@
 #include "juceRmlUi/juceRmlComponent.h"
 #include "juceRmlUi/rmlInterfaces.h"
 #include "juceRmlUi/rmlMenu.h"
+#include "jucePluginLib/filetype.h"
+#include "RmlUi/Core/Input.h"
+#include "RmlUi/Core/Context.h"
+#include "juceRmlPlugin/rmlParameterBinding.h"
+#include "juceRmlUi/rmlInplaceEditor.h"
+#include "juceRmlUi/rmlElemValue.h"
 
 #include "RmlUi/Core/ElementDocument.h"
 #include "RmlUi/Core/StringUtilities.h"
@@ -45,6 +56,7 @@ namespace sxxJucePlugin
 	namespace
 	{
 		constexpr std::array<int, 6> g_zoomSteps{100, 110, 125, 150, 175, 200};
+		constexpr uint8_t g_ctlPageFirstCc = 102;
 
 		// Strip every " (Type ...)" suffix so an algorithm shows its base structure name.
 		std::string stripAlgorithmType(std::string_view _name)
@@ -202,6 +214,14 @@ namespace sxxJucePlugin
 		// The ⋯ menu's sections (board T0): Preset, View, MIDI, Unit, Help
 		m_presetUi->bar().setMoreMenuExtension([this](juceRmlUi::Menu& _menu) { addMoreMenuSections(_menu); });
 
+		// controller pages follow the skin's script; the keyboard and the screen reader (DESIGN_GUIDE)
+		m_onSkinVar.set(getProcessor().getSkinVariables().evChanged, [this](const std::string& _name, pluginLib::SkinVariables::Scope)
+		{
+			if (_name == "ctlPages" || _name == "ctlPage")
+				juce::MessageManager::callAsync([this, alive = m_alive] { if (*alive) applyControllerPage(); });
+		});
+		installKeyboard();
+
 		m_onSettingsOpened.set(onSettingsOpened, [this] { unfoldForSettings(); });
 
 		m_onLedMask.set(m_controller.getFrontPanel().evLedMask, [this](const std::vector<bool>& _leds)
@@ -225,76 +245,506 @@ namespace sxxJucePlugin
 #else
 		const std::string ctrl = "Ctrl";
 #endif
+		auto& bar = m_presetUi->bar();
 		auto& vars = getProcessor().getSkinVariables();
-		const auto readVar = [&vars](const char* _name) -> int64_t
+		const auto readVar = [&vars](const char* _name, const int64_t _default = 0) -> int64_t
 		{
 			const auto* v = vars.get(_name, pluginLib::SkinVariables::Scope::Instance);
-			return v && std::holds_alternative<int64_t>(*v) ? std::get<int64_t>(*v) : 0;
+			return v && std::holds_alternative<int64_t>(*v) ? std::get<int64_t>(*v) : _default;
+		};
+		const auto setVar = [this](const char* _name, const int64_t _v)
+		{
+			getProcessor().getSkinVariables().set(_name, _v, pluginLib::SkinVariables::Scope::Instance);
 		};
 
-		// Preset: the patch through the clipboard
 		_menu.addSeparator();
-		_menu.addEntry("Copy preset to clipboard (" + ctrl + "+C)", [this] { copyCurrentPatchToClipboard(); });
-		_menu.addEntry("Paste preset from clipboard (" + ctrl + "+V)", [this] { replaceCurrentPatchFromClipboard(); });
 
-		// View: the editor, its view, the zoom
-		juceRmlUi::Menu view;
-		const bool open = readVar("folded") == 0;
-		if (findChild("btEditor", false))
+		// Preset (board T0)
 		{
-			view.addEntry("Editor", open, [this]
+			juceRmlUi::Menu m;
+			m.addEntry("Save as new...", [&bar] { bar.openSaveDialog(); });
+			m.addEntry("Rename... (Save, Replace)", [&bar] { bar.openSaveDialog(); });
+			m.addEntry("Duplicate", [&bar] { bar.duplicateCurrent(); });
+			bar.addDeleteEntry(m);
+			m.addSeparator();
+			m.addEntry("Import (.syx, .mid)...", [this] { importPresets(); });
+			juceRmlUi::Menu ex;
+			ex.addEntry("This preset...", [this] { exportPresets(false); });
+			ex.addEntry("Your presets (bank)...", [this] { exportPresets(true); });
+			m.addSubMenu("Export", std::move(ex));
+			m.addEntry("Show presets folder", [this]
 			{
-				if (auto* bt = findChild("btEditor", false))
-					bt->Click();
+				juce::File(getProcessor().getPatchManagerDataFolder()).revealToUser();
 			});
-			juceRmlUi::Menu edit;
-			const auto cur = readVar("editView");
-			const char* names[] = {"Tabs", "Flow", "Graph"};
-			for (int64_t i = 0; i < 3; ++i)
+			_menu.addSubMenu("Preset", std::move(m));
+		}
+
+		// Edit
+		{
+			juceRmlUi::Menu m;
+			m.addEntry("Undo  (" + ctrl + "+Z)", bar.canUndo(), false, [&bar] { bar.undo(); });
+			m.addEntry("Redo  (Shift+" + ctrl + "+Z)", bar.canRedo(), false, [&bar] { bar.redo(); });
+			m.addSeparator();
+			m.addEntry("Copy settings  (" + ctrl + "+C)", [this] { copyCurrentPatchToClipboard(); });
+			m.addEntry("Paste settings  (" + ctrl + "+V)", [this] { replaceCurrentPatchFromClipboard(); });
+			m.addSeparator();
+			juceRmlUi::Menu init;
+			init.addEntry("Initialise for good (every value to its default, the algorithm stays)", [this] { initialiseProgram(); });
+			m.addSubMenu("Initialise program...", std::move(init));
+			juceRmlUi::Menu lane;
+			lane.addEntry("A / L to B / R", [this] { copyLane(false); });
+			lane.addEntry("B / R to A / L", [this] { copyLane(true); });
+			m.addSubMenu("Copy section to other lane", std::move(lane));
+			_menu.addSubMenu("Edit", std::move(m));
+		}
+
+		// Compare
+		{
+			juceRmlUi::Menu m;
+			m.addEntry("A", bar.getAbSlot() == 0, [&bar] { bar.selectAbSlot(0); });
+			m.addEntry("B", bar.getAbSlot() == 1, [&bar] { bar.selectAbSlot(1); });
+			m.addSeparator();
+			m.addEntry(bar.getAbSlot() == 0 ? "Copy A to B" : "Copy B to A", [&bar] { bar.copyAbToOther(); });
+			m.addEntry(bar.isLevelMatching() ? "Level-matching A / B..." : "Level-match A / B (while audio plays)", !bar.isLevelMatching(), false,
+				[&bar] { bar.levelMatch(); });
+			_menu.addSubMenu("Compare", std::move(m));
+		}
+
+		// View
+		{
+			juceRmlUi::Menu m;
+			if (findChild("btEditor", false))
 			{
-				edit.addEntry(std::string(names[i]) + "  (" + ctrl + "+" + std::to_string(i + 1) + ")", cur == i, [this, i]
+				m.addEntry("Editor", readVar("folded") == 0, [this]
 				{
-					getProcessor().getSkinVariables().set("editView", i, pluginLib::SkinVariables::Scope::Instance);
+					if (auto* bt = findChild("btEditor", false))
+						bt->Click();
 				});
+				juceRmlUi::Menu edit;
+				const auto cur = readVar("editView");
+				const char* names[] = {"Tabs", "Flow", "Graph"};
+				for (int64_t i = 0; i < 3; ++i)
+					edit.addEntry(std::string(names[i]) + "  (" + ctrl + "+" + std::to_string(i + 1) + ")", cur == i, [setVar, i] { setVar("editView", i); });
+				m.addSubMenu("Edit view", std::move(edit));
 			}
-			view.addSubMenu("Edit view", std::move(edit));
+			if (auto* state = getProcessor().getEditorState())
+			{
+				juceRmlUi::Menu zoom;
+				const auto scale = juce::roundToInt(getProcessor().getConfig().getDoubleValue("scale", 100));
+				for (const int s : g_zoomSteps)
+					zoom.addEntry(std::to_string(s) + "%", scale == s, [state, s] { state->setGuiScale(s); });
+				m.addSubMenu("Zoom", std::move(zoom));
+			}
+			const bool showValues = readVar("showValues", 1) != 0;
+			m.addEntry("Always show values", showValues, [setVar, showValues] { setVar("showValues", showValues ? 0 : 1); });
+			const bool tips = !getProcessor().getConfig().getBoolValue("disableTooltips", false);
+			m.addEntry("Tooltips", tips, [this, tips]
+			{
+				getProcessor().getConfig().setValue("disableTooltips", tips);
+				if (auto* fp = getFocusedParameter())
+					fp->setTooltipEnabled(!tips);
+			});
+			m.addEntry("Reset window size (100%)", [this]
+			{
+				if (auto* state = getProcessor().getEditorState())
+					state->setGuiScale(100);
+			});
+			_menu.addSubMenu("View", std::move(m));
 		}
-		if (auto* state = getProcessor().getEditorState())
+
+		// MIDI
 		{
-			juceRmlUi::Menu zoom;
-			const auto scale = juce::roundToInt(getProcessor().getConfig().getDoubleValue("scale", 100));
-			for (const int s : g_zoomSteps)
-				zoom.addEntry(std::to_string(s) + "%", scale == s, [state, s] { state->setGuiScale(s); });
-			view.addSubMenu("Zoom", std::move(zoom));
+			juceRmlUi::Menu m;
+			m.addEntry(isMidiLearnMode() ? "Exit MIDI learn" : "MIDI learn... (then move a control)", isMidiLearnMode(), [this]
+			{
+				setMidiLearnMode(!isMidiLearnMode());
+			});
+			juceRmlUi::Menu clear;
+			clear.addEntry("Clear every learned control for good", [this] { clearAllLearned(); });
+			m.addSubMenu("Clear all learned", std::move(clear));
+			addControllerPageMenu(m);
+			m.addEntry("Program change map... (Settings, MIDI)", [this]
+			{
+				juce::MessageManager::callAsync([this] { showSettings(true); });
+			});
+			_menu.addSubMenu("MIDI", std::move(m));
 		}
-		_menu.addSubMenu("View", std::move(view));
 
-		// MIDI: learn mode; a control's own mapping is on its right-click menu
-		juceRmlUi::Menu midi;
-		midi.addEntry(isMidiLearnMode() ? "Exit MIDI learn" : "MIDI learn", isMidiLearnMode(), [this]
+		// Unit
 		{
-			setMidiLearnMode(!isMidiLearnMode());
-		});
-		midi.addEntry("Right-click a control to learn or clear it", false, false, {});
-		_menu.addSubMenu("MIDI", std::move(midi));
-
-		// Unit: the settings page (ROM, MIDI routing, latency)
-		_menu.addEntry("Unit settings...", [this]
-		{
-			juce::MessageManager::callAsync([this] { showSettings(true); });
-		});
+			juceRmlUi::Menu m;
+			const auto* proc = dynamic_cast<const Processor*>(&getProcessor());
+			const bool haveRom = proc && !proc->getRoms().empty();
+			m.addEntry("ROM: " + (haveRom ? proc->getRoms().front().getName() : std::string("none loaded")), false, false, {});
+			m.addEntry("Firmware runs at 44.1 kHz, host at " + juce::String(getProcessor().getHostSamplerate() / 1000.0f, 1).toStdString() + " kHz",
+				false, false, {});
+			m.addEntry("Latency: " + std::to_string(getProcessor().getLatencySamples()) + " samples (reported to the host)", false, false, {});
+			m.addSeparator();
+			juceRmlUi::Menu reset;
+			reset.addEntry("Reset unit for good (reloads the firmware)", [this] { getProcessor().rebootDevice(); });
+			m.addSubMenu("Reset unit...", std::move(reset));
+			m.addEntry("Unit settings...", [this] { juce::MessageManager::callAsync([this] { showSettings(true); }); });
+			_menu.addSubMenu("Unit", std::move(m));
+		}
 
 		// Help
-		juceRmlUi::Menu help;
-		help.addEntry(ctrl + "+1 / 2 / 3: Tabs, Flow, Graph", false, false, {});
-		help.addEntry(ctrl + "+C / V: copy, paste the preset", false, false, {});
-		help.addEntry("Double-click the zoom: default size", false, false, {});
-		help.addSeparator();
-		help.addEntry("About The Usual Suspects", []
 		{
-			juce::URL("https://theusualsuspects.io").launchInDefaultBrowser();
+			juceRmlUi::Menu m;
+			m.addEntry("Manual", [] { juce::URL("https://theusualsuspects.io").launchInDefaultBrowser(); });
+			juceRmlUi::Menu keys;
+			for (const auto& k : {ctrl + "+1 / 2 / 3: Tabs, Flow, Graph", ctrl + "+Z, Shift+" + ctrl + "+Z: undo, redo",
+				ctrl + "+C / V: copy, paste the settings", ctrl + "+S: Save", std::string("[ ]: previous / next preset"),
+				std::string("Tab, Shift+Tab: next / previous control"), std::string("Up / Down (Shift: fine): change the focused value"),
+				std::string("Enter: type a value"), std::string("Esc: close a popup")})
+				keys.addEntry(k, false, false, {});
+			m.addSubMenu("Keyboard shortcuts", std::move(keys));
+			m.addEntry("Report a problem...", [] { juce::URL("https://tus.youtrack.cloud/").launchInDefaultBrowser(); });
+			m.addSeparator();
+			m.addEntry("About: version " + pluginLib::Version::getVersionString() + " (" + pluginLib::Version::getVersionDate() + "), GPL v3",
+				[] { juce::URL("https://theusualsuspects.io").launchInDefaultBrowser(); });
+			_menu.addSubMenu("Help", std::move(m));
+		}
+	}
+
+	void Editor::initialiseProgram()
+	{
+		auto& c = getProcessor().getController();
+		const auto count = c.getParameterDescriptions().getDescriptions().size();
+		for (uint32_t i = 0; i < count; ++i)
+		{
+			auto* p = c.getParameter(i, 0);
+			if (!p)
+				continue;
+			const auto& name = p->getDescription().name;
+			// the algorithm stays: changing it is a program change on this firmware (see Processor::loadFactoryProgram)
+			if (name == "AlgorithmNumber" || name == "BYPAS" || name.empty() || name.front() == '[')
+				continue;
+			p->setValueNotifyingHost(p->getDefaultValue(), pluginLib::Parameter::Origin::Ui);
+		}
+	}
+
+	void Editor::copyLane(const bool _backwards)
+	{
+		// the lanes' parameters are named alike: A / B (R-330 delays, 3D sources), L / R (D-330 delays)
+		auto& c = getProcessor().getController();
+		const auto count = c.getParameterDescriptions().getDescriptions().size();
+		const std::pair<char, char> pairs[] = {{'A', 'B'}, {'L', 'R'}};
+		for (uint32_t i = 0; i < count; ++i)
+		{
+			auto* from = c.getParameter(i, 0);
+			if (!from)
+				continue;
+			const auto name = from->getDescription().name;
+			if (name.empty())
+				continue;
+			for (const auto& [a, b] : pairs)
+			{
+				const char src = _backwards ? b : a;
+				const char dst = _backwards ? a : b;
+				if (name.back() != src)
+					continue;
+				auto target = name;
+				target.back() = dst;
+				if (auto* to = c.getParameter(target, 0))
+					to->setValueNotifyingHost(from->getValue(), pluginLib::Parameter::Origin::Ui);
+			}
+		}
+	}
+
+	void Editor::clearAllLearned()
+	{
+		auto* t = getProcessor().getMidiLearnTranslator();
+		if (!t)
+			return;
+		auto preset = t->getPreset();
+		preset.getMappings().clear();
+		t->setPreset(preset);
+		applyControllerPage();
+	}
+
+	void Editor::importPresets()
+	{
+		jucePluginEditorLib::Editor::loadPreset([this](const juce::File& _file)
+		{
+			auto* pm = getPatchManager();
+			if (!pm)
+				return;
+			const auto patches = pm->loadPatchesFromFiles(std::vector<std::string>{_file.getFullPathName().toStdString()});
+			if (patches.empty())
+				return;
+			if (patches.size() == 1)
+			{
+				pm->activatePatch(patches.front(), m_controller.getCurrentPart());
+				return;
+			}
+			// a bank: added as a data source, its presets then show in the browser
+			pluginLib::patchDB::DataSource ds;
+			ds.type = pluginLib::patchDB::SourceType::File;
+			ds.name = _file.getFullPathName().toStdString();
+			ds.origin = pluginLib::patchDB::DataSourceOrigin::Manual;
+			pm->addDataSource(ds);
 		});
-		_menu.addSubMenu("Help", std::move(help));
+	}
+
+	void Editor::exportPresets(const bool _bank)
+	{
+		auto* pm = getPatchManager();
+		if (!pm)
+			return;
+		const auto write = [this](synthLib::SysexBufferList _list)
+		{
+			if (_list.empty())
+				return;
+			jucePluginEditorLib::Editor::savePreset(pluginLib::FileType::Syx, [_list](const juce::File& _file)
+			{
+				auto file = _file.hasFileExtension(".syx") ? _file : _file.withFileExtension(".syx");
+				jucePluginEditorLib::Editor::savePresets(pluginLib::FileType::Syx, file.getFullPathName().toStdString(), _list);
+			});
+		};
+		if (!_bank)
+		{
+			if (const auto p = pm->requestPatchForPart(pm->getCurrentPart()))
+				write({p->sysex});
+			return;
+		}
+		pluginLib::patchDB::SearchRequest req;
+		req.sourceType = pluginLib::patchDB::SourceType::LocalStorage;
+		pm->search(std::move(req), [write](const pluginLib::patchDB::Search& _search)
+		{
+			synthLib::SysexBufferList list;
+			{
+				std::shared_lock lock(_search.resultsMutex);
+				for (const auto& p : _search.results)
+					list.push_back(p->sysex);
+			}
+			juce::MessageManager::callAsync([write, list] { write(list); });
+		});
+	}
+
+	// ---- controller pages (board T0: the 8-knob pages; DESIGN_GUIDE checklist) ----
+	// The skin's script lists the pages (skin variable ctlPages: "Name:Param,Param,...|..."): page 1 the main view,
+	// then one per group the algorithm uses, live controls only. The selected page (ctlPage) drives CC 102 to 109, as
+	// MIDI learn mappings that this code owns; "Add to controller page" fills the user's own page (ctlUser).
+
+	std::vector<std::pair<std::string, std::vector<std::string>>> Editor::readControllerPages() const
+	{
+		std::vector<std::pair<std::string, std::vector<std::string>>> pages;
+		const auto* v = getProcessor().getSkinVariables().get("ctlPages", pluginLib::SkinVariables::Scope::Instance);
+		if (!v || !std::holds_alternative<std::string>(*v))
+			return pages;
+		juce::StringArray list;
+		list.addTokens(juce::String(std::get<std::string>(*v)), "|", "");
+		for (const auto& entry : list)
+		{
+			const auto name = entry.upToFirstOccurrenceOf(":", false, false);
+			juce::StringArray ps;
+			ps.addTokens(entry.fromFirstOccurrenceOf(":", false, false), ",", "");
+			ps.removeEmptyStrings();
+			std::vector<std::string> params;
+			for (const auto& p : ps)
+				params.push_back(p.toStdString());
+			pages.emplace_back(name.toStdString(), std::move(params));
+		}
+		return pages;
+	}
+
+	void Editor::addControllerPageMenu(juceRmlUi::Menu& _menu)
+	{
+		juceRmlUi::Menu m;
+		const auto pages = readControllerPages();
+		const auto* sel = getProcessor().getSkinVariables().get("ctlPage", pluginLib::SkinVariables::Scope::Instance);
+		const int64_t cur = sel && std::holds_alternative<int64_t>(*sel) ? std::get<int64_t>(*sel) : 0;
+		for (size_t i = 0; i < pages.size(); ++i)
+		{
+			std::string label = "Page " + std::to_string(i + 1) + ": " + pages[i].first;
+			m.addEntry(label, static_cast<int64_t>(i) == cur, [this, i]
+			{
+				getProcessor().getSkinVariables().set("ctlPage", static_cast<int64_t>(i), pluginLib::SkinVariables::Scope::Instance);
+			});
+		}
+		m.addSeparator();
+		m.addEntry("CC 102 to 109 move the page's 8 controls", false, false, {});
+		_menu.addSubMenu("Controller pages", std::move(m));
+	}
+
+	void Editor::applyControllerPage()
+	{
+		auto* t = getProcessor().getMidiLearnTranslator();
+		if (!t)
+			return;
+		const auto pages = readControllerPages();
+		const auto* sel = getProcessor().getSkinVariables().get("ctlPage", pluginLib::SkinVariables::Scope::Instance);
+		size_t cur = sel && std::holds_alternative<int64_t>(*sel) ? static_cast<size_t>(std::max<int64_t>(0, std::get<int64_t>(*sel))) : 0;
+		if (cur >= pages.size())
+			cur = 0;
+		auto preset = t->getPreset();
+		auto& maps = preset.getMappings();
+		maps.erase(std::remove_if(maps.begin(), maps.end(), [](const pluginLib::MidiLearnMapping& _m)
+		{
+			return _m.type == pluginLib::MidiLearnMapping::Type::ControlChange && _m.controller >= g_ctlPageFirstCc && _m.controller < g_ctlPageFirstCc + 8;
+		}), maps.end());
+		if (cur < pages.size())
+		{
+			const auto& params = pages[cur].second;
+			for (size_t i = 0; i < params.size() && i < 8; ++i)
+			{
+				pluginLib::MidiLearnMapping m;
+				m.type = pluginLib::MidiLearnMapping::Type::ControlChange;
+				m.controller = static_cast<uint8_t>(g_ctlPageFirstCc + i);
+				m.paramName = params[i];
+				maps.push_back(m);
+			}
+		}
+		t->setPreset(preset);
+	}
+
+	void Editor::addParameterMenuEntries(juceRmlUi::Menu& _menu, pluginLib::Parameter& _param)
+	{
+		auto& vars = getProcessor().getSkinVariables();
+		const auto* v = vars.get("ctlUser", pluginLib::SkinVariables::Scope::Instance);
+		juce::StringArray user;
+		if (v && std::holds_alternative<std::string>(*v))
+			user.addTokens(juce::String(std::get<std::string>(*v)), ",", "");
+		user.removeEmptyStrings();
+		const auto name = juce::String(_param.getDescription().name);
+		if (user.contains(name))
+		{
+			_menu.addEntry("Remove from your controller page", [this, user, name]() mutable
+			{
+				user.removeString(name);
+				getProcessor().getSkinVariables().set("ctlUser", user.joinIntoString(",").toStdString(), pluginLib::SkinVariables::Scope::Instance);
+			});
+			return;
+		}
+		_menu.addEntry("Add to your controller page" + std::string(user.size() >= 8 ? " (full: 8)" : ""), user.size() < 8, false, [this, user, name]() mutable
+		{
+			user.add(name);
+			getProcessor().getSkinVariables().set("ctlUser", user.joinIntoString(",").toStdString(), pluginLib::SkinVariables::Scope::Instance);
+		});
+	}
+
+	void Editor::installKeyboard()
+	{
+		auto* comp = getRmlComponent();
+		if (!comp || !comp->getContext())
+			return;
+		auto* root = comp->getContext()->GetRootElement();
+
+		juceRmlUi::EventListener::Add(root, Rml::EventId::Keydown, [this](Rml::Event& _event)
+		{
+			auto* target = _event.GetTargetElement();
+			if (target && (target->GetTagName() == "input" || target->GetTagName() == "textarea"))
+				return;
+			const auto key = juceRmlUi::helper::getKeyIdentifier(_event);
+			const bool cmd = juceRmlUi::helper::getKeyModCommand(_event);
+			const bool shift = _event.GetParameter<int>("shift_key", 0) != 0;
+			auto& bar = m_presetUi->bar();
+			if (cmd && key == Rml::Input::KI_Z)
+			{
+				if (shift) bar.redo(); else bar.undo();
+				_event.StopPropagation();
+				return;
+			}
+			if (cmd && key == Rml::Input::KI_S)
+			{
+				bar.openSaveDialog();
+				_event.StopPropagation();
+				return;
+			}
+			if (cmd)
+				return;
+			if (key == Rml::Input::KI_OEM_4 || key == Rml::Input::KI_OEM_6)
+			{
+				bar.step(key == Rml::Input::KI_OEM_4 ? -1 : 1);
+				_event.StopPropagation();
+				return;
+			}
+			// the focused control: arrows change it (Shift: one step), Enter types a value
+			auto* focus = getRmlComponent()->getContext()->GetFocusElement();
+			auto* value = dynamic_cast<juceRmlUi::ElemValue*>(focus);
+			if (!value)
+				return;
+			const bool up = key == Rml::Input::KI_UP || key == Rml::Input::KI_RIGHT;
+			const bool down = key == Rml::Input::KI_DOWN || key == Rml::Input::KI_LEFT;
+			if (up || down)
+			{
+				const auto range = value->getRange();
+				const float step = shift || range <= 127.0f ? 1.0f : std::max(1.0f, std::round(range / 100.0f));
+				value->setValue(std::clamp(value->getValue() + (up ? step : -step), value->getMinValue(), value->getMaxValue()));
+				updateAccessibleFocus();
+				_event.StopPropagation();
+				return;
+			}
+			if (key == Rml::Input::KI_RETURN || key == Rml::Input::KI_NUMPADENTER)
+			{
+				if (auto* p = getRmlParameterBinding()->getParameterForElement(focus))
+				{
+					auto* param = const_cast<pluginLib::Parameter*>(p);
+					new juceRmlUi::InplaceEditor(focus, param->getText(param->getValue(), 0).toStdString(), [param](const std::string& _text)
+					{
+						param->setValueNotifyingHost(juce::jlimit(0.0f, 1.0f, param->getValueForText(juce::String(_text).trim())),
+							pluginLib::Parameter::Origin::Ui);
+					});
+					_event.StopPropagation();
+				}
+			}
+		});
+
+		// the focus mark and the screen reader follow the focus (focus does not bubble: the capture phase sees it)
+		juceRmlUi::EventListener::Add(root, Rml::EventId::Focus, [this](Rml::Event& _event)
+		{
+			if (auto* t = _event.GetTargetElement())
+			{
+				for (auto* e = t; e; e = e->GetParentNode())
+				{
+					if (e->IsClassSet("knobItem"))
+					{
+						e->SetClass("kbFocus", true);
+						break;
+					}
+				}
+			}
+			updateAccessibleFocus();
+		}, true);
+		juceRmlUi::EventListener::Add(root, Rml::EventId::Blur, [](Rml::Event& _event)
+		{
+			for (auto* e = _event.GetTargetElement(); e; e = e->GetParentNode())
+			{
+				if (e->IsClassSet("knobItem"))
+				{
+					e->SetClass("kbFocus", false);
+					break;
+				}
+			}
+		}, true);
+	}
+
+	void Editor::updateAccessibleFocus()
+	{
+		auto* comp = getRmlComponent();
+		if (!comp || !comp->getContext())
+			return;
+		auto* focus = comp->getContext()->GetFocusElement();
+		juceRmlUi::RmlComponent::AccessibleInfo info;
+		if (focus)
+		{
+			if (const auto* p = getRmlParameterBinding()->getParameterForElement(focus))
+			{
+				auto* param = const_cast<pluginLib::Parameter*>(p);
+				info.name = p->getDescription().displayName.empty() ? p->getDescription().name : p->getDescription().displayName;
+				info.value = param->getText(param->getValue(), 0).toStdString();
+				info.setValue = [param](const std::string& _text)
+				{
+					param->setValueNotifyingHost(juce::jlimit(0.0f, 1.0f, param->getValueForText(juce::String(_text))), pluginLib::Parameter::Origin::Ui);
+				};
+			}
+			else
+			{
+				const auto title = focus->GetAttribute<Rml::String>("title", "");
+				info.name = title.empty() ? focus->GetInnerRML() : title;
+			}
+		}
+		comp->setAccessibleFocus(std::move(info));
 	}
 
 	void Editor::unfoldForSettings()
@@ -420,6 +870,7 @@ namespace sxxJucePlugin
 
 	Editor::~Editor()
 	{
+		*m_alive = false;
 		m_presetUi.reset();
 		stopTimer();
 	}

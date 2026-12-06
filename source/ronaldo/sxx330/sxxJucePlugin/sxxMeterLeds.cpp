@@ -1,5 +1,7 @@
 #include "sxxMeterLeds.h"
 
+#include <cmath>
+
 #include "sxxController.h"
 #include "sxxEditor.h"
 
@@ -18,32 +20,46 @@ namespace sxxJucePlugin
 {
 	namespace
 	{
-		// Digital-domain scale referenced to 0 dBFS (full scale = 1.0). The six
-		// numbered LEDs light at the midpoint (in dB) between their labelled level
-		// and the LED below — so reaching the labelled value already trips it
-		// (round-to-nearest, e.g. -1.5 dB lights the 0 dB LED). 3 dB spacing means
-		// each numbered threshold is 1.5 dB below its label. The bottom LED has no
-		// neighbour below, so its gap extends 1.5 dB symmetrically (-16.5 dB). OVER
-		// is the exception: it is a clip indicator, not a numbered level, so it
-		// lights exactly at 0 dBFS (peak >= full scale) rather than at a midpoint.
-		// Labels: -15, -12, -9, -6, -3, 0, OVER.
-		constexpr std::array<float, MeterLeds::kLedCount> kThresholds = {
-			0.14962357f,  // LED 0 (-15 dB) — lights at -16.5 dB and above
-			0.21134890f,  // LED 1 (-12 dB) — lights at -13.5 dB and above
-			0.29853826f,  // LED 2  (-9 dB) — lights at -10.5 dB and above
-			0.42169650f,  // LED 3  (-6 dB) — lights at  -7.5 dB and above
-			0.59566214f,  // LED 4  (-3 dB) — lights at  -4.5 dB and above
-			0.84139514f,  // LED 5   (0 dB) — lights at  -1.5 dB and above
-			1.00000000f,  // LED 6 (OVER)   — lights at   0 dBFS (full scale) and above
-		};
-
-		uint8_t computeMask(const float _gain)
+		// 24 segments on the approved scale (boards T12 / T14): the labels −36, −24, −12, −6 and 0 dB sit evenly over the
+		// first 23 segments, so a segment's level comes from its place between them; the last segment is CLIP and lights at
+		// full scale (0 dBFS). A segment lights when the peak reaches its level.
+		float segmentDb(const size_t _i)
 		{
-			uint8_t mask = 0;
+			constexpr float pos[] = {0.0f, 0.25f, 0.5f, 0.75f, 1.0f};
+			constexpr float db[] = {-36.0f, -24.0f, -12.0f, -6.0f, 0.0f};
+			const float x = static_cast<float>(_i) / static_cast<float>(MeterLeds::kLedCount - 2);
+			for (size_t k = 1; k < 5; ++k)
+			{
+				if (x <= pos[k])
+				{
+					const float t = (x - pos[k - 1]) / (pos[k] - pos[k - 1]);
+					return db[k - 1] + t * (db[k] - db[k - 1]);
+				}
+			}
+			return 0.0f;
+		}
+
+		const std::array<float, MeterLeds::kLedCount>& thresholds()
+		{
+			static const auto table = []
+			{
+				std::array<float, MeterLeds::kLedCount> t{};
+				for (size_t i = 0; i + 1 < MeterLeds::kLedCount; ++i)
+					t[i] = std::pow(10.0f, segmentDb(i) / 20.0f) * 0.999f;	// -0 dB lights at the 0 label, not only above it
+				t[MeterLeds::kLedCount - 1] = 1.0f;
+				return t;
+			}();
+			return table;
+		}
+
+		uint32_t computeMask(const float _gain)
+		{
+			uint32_t mask = 0;
+			const auto& t = thresholds();
 			for (size_t i = 0; i < MeterLeds::kLedCount; ++i)
 			{
-				if (_gain >= kThresholds[i])
-					mask |= static_cast<uint8_t>(1u << i);
+				if (_gain >= t[i])
+					mask |= 1u << i;
 			}
 			return mask;
 		}
@@ -52,7 +68,7 @@ namespace sxxJucePlugin
 	MeterLeds::MeterLeds(Editor& _editor, Controller& _controller) : m_editor(_editor)
 	{
 		// LED IDs follow the ledMeter_<L|R>_<index> convention from srvTrancy.rml.
-		// Index 0 is the bottom LED (-15 dB), index 6 the top (OVER).
+		// Index 0 is the lowest segment (-36 dB), index 23 CLIP.
 		for (size_t i = 0; i < kLedCount; ++i)
 		{
 			m_ledsLeft[i]  = _editor.findChild<Rml::Element>("ledMeter_L_" + std::to_string(i), false);
@@ -127,12 +143,12 @@ namespace sxxJucePlugin
 			m_rmlComponent->enqueueUpdate();
 	}
 
-	bool MeterLeds::apply(const std::array<Rml::Element*, kLedCount>& _leds, const uint8_t _newMask, uint8_t& _oldMask) const
+	bool MeterLeds::apply(const std::array<Rml::Element*, kLedCount>& _leds, const uint32_t _newMask, uint32_t& _oldMask) const
 	{
 		if (_newMask == _oldMask)
 			return false;
 
-		const auto diff = static_cast<uint8_t>(_newMask ^ _oldMask);
+		const auto diff = _newMask ^ _oldMask;
 		for (size_t i = 0; i < kLedCount; ++i)
 		{
 			if (!(diff & (1u << i)))

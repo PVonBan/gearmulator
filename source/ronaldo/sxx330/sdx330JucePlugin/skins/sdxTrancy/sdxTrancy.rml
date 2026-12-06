@@ -5,6 +5,7 @@
 		<link type="text/rcss" href="tus_default.rcss"/>
 		<link type="text/rcss" href="tus_juceskin.rcss"/>
 		<link type="text/rcss" href="sdxTrancy.rcss"/>
+		<link type="text/rcss" href="triplexPanel.rcss"/>
 		<link type="text/rcss" href="triplex.rcss"/>
 		<script src="triplex.lua"></script>
 	</head>
@@ -46,14 +47,14 @@
 						</div>
 						<div class="fpMeterBand fpMeter">
 							<div class="fpMeterRow"><div class="fpCh">L</div><div class="fpLeds" id="ledMeterLeft">
-								<div id="ledMeter_L_0" class="led ledGreen"/><div id="ledMeter_L_1" class="led ledGreen"/><div id="ledMeter_L_2" class="led ledGreen"/><div id="ledMeter_L_3" class="led ledGreen"/><div id="ledMeter_L_4" class="led ledGreen"/><div id="ledMeter_L_5" class="led ledYellow"/><div id="ledMeter_L_6" class="led ledRed"/>
+								<div id="ledMeter_L_0" class="led ledGreen"/><div id="ledMeter_L_1" class="led ledGreen"/><div id="ledMeter_L_2" class="led ledGreen"/><div id="ledMeter_L_3" class="led ledGreen"/><div id="ledMeter_L_4" class="led ledGreen"/><div id="ledMeter_L_5" class="led ledGreen"/><div id="ledMeter_L_6" class="led ledGreen"/><div id="ledMeter_L_7" class="led ledGreen"/><div id="ledMeter_L_8" class="led ledGreen"/><div id="ledMeter_L_9" class="led ledGreen"/><div id="ledMeter_L_10" class="led ledGreen"/><div id="ledMeter_L_11" class="led ledGreen"/><div id="ledMeter_L_12" class="led ledGreen"/><div id="ledMeter_L_13" class="led ledGreen"/><div id="ledMeter_L_14" class="led ledGreen"/><div id="ledMeter_L_15" class="led ledGreen"/><div id="ledMeter_L_16" class="led ledGreen"/><div id="ledMeter_L_17" class="led ledGreen"/><div id="ledMeter_L_18" class="led ledYellow"/><div id="ledMeter_L_19" class="led ledYellow"/><div id="ledMeter_L_20" class="led ledYellow"/><div id="ledMeter_L_21" class="led ledYellow"/><div id="ledMeter_L_22" class="led ledRed"/><div id="ledMeter_L_23" class="led ledRed"/>
 							</div></div>
 							<div class="fpMeterRow"><div class="fpCh">R</div><div class="fpLeds" id="ledMeterRight">
-								<div id="ledMeter_R_0" class="led ledGreen"/><div id="ledMeter_R_1" class="led ledGreen"/><div id="ledMeter_R_2" class="led ledGreen"/><div id="ledMeter_R_3" class="led ledGreen"/><div id="ledMeter_R_4" class="led ledGreen"/><div id="ledMeter_R_5" class="led ledYellow"/><div id="ledMeter_R_6" class="led ledRed"/>
+								<div id="ledMeter_R_0" class="led ledGreen"/><div id="ledMeter_R_1" class="led ledGreen"/><div id="ledMeter_R_2" class="led ledGreen"/><div id="ledMeter_R_3" class="led ledGreen"/><div id="ledMeter_R_4" class="led ledGreen"/><div id="ledMeter_R_5" class="led ledGreen"/><div id="ledMeter_R_6" class="led ledGreen"/><div id="ledMeter_R_7" class="led ledGreen"/><div id="ledMeter_R_8" class="led ledGreen"/><div id="ledMeter_R_9" class="led ledGreen"/><div id="ledMeter_R_10" class="led ledGreen"/><div id="ledMeter_R_11" class="led ledGreen"/><div id="ledMeter_R_12" class="led ledGreen"/><div id="ledMeter_R_13" class="led ledGreen"/><div id="ledMeter_R_14" class="led ledGreen"/><div id="ledMeter_R_15" class="led ledGreen"/><div id="ledMeter_R_16" class="led ledGreen"/><div id="ledMeter_R_17" class="led ledGreen"/><div id="ledMeter_R_18" class="led ledYellow"/><div id="ledMeter_R_19" class="led ledYellow"/><div id="ledMeter_R_20" class="led ledYellow"/><div id="ledMeter_R_21" class="led ledYellow"/><div id="ledMeter_R_22" class="led ledRed"/><div id="ledMeter_R_23" class="led ledRed"/>
 							</div></div>
 							<div class="fpMeterFoot">
 								<div class="fpSel"><button id="btMeterIn" class="fpSelBtn on" title="The meter shows the input">IN</button><button id="btMeterOut" class="fpSelBtn" title="The meter shows the output">OUT</button></div>
-								<div class="fpScale"><span>-15</span><span>-12</span><span>-9</span><span>-6</span><span>-3</span><span>0</span><span>OVER</span></div>
+								<div class="fpScale"><span>-36</span><span>-24</span><span>-12</span><span>-6</span><span>0</span><span>CLIP</span></div>
 							</div>
 						</div>
 					</div>
@@ -98,7 +99,7 @@
 						<button class="vwBtn" id="vwGraph" onclick="setEditView('graph')">Graph</button>
 					</div>
 				</div>
-				<div id="grpTabs" class="grpTabs"/>
+				<div id="grpTabs" class="grpTabs" data-product="X"/>
 				<div id="grpHint" class="grpHint"/>
 				<div id="flowChain" class="flowChain"/>
 

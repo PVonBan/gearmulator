@@ -117,6 +117,30 @@
  	],
 	"regions":
 	[
+		{	"id":"rev", "name": "Reverb",
+			"parameters":["RevTm","PrDly","Dnsty","LoDFq","LoDmp","HiDFq","HiDmp","Depth","Brill"]
+		},
+		{	"id":"er", "name": "Early ref.",
+			"parameters":["ERLvl","ERTim","ERDif","ERDmp"]
+		},
+		{	"id":"eq", "name": "EQ",
+			"parameters":["LowFq","LowGn","Low_Q","MidFq","MidGn","Mid_Q","HigFq","HigGn","Hig_Q"]
+		},
+		{	"id":"dly", "name": "Delay",
+			"parameters":["DyTmA","DyFbA","DyLvA","DyTmB","DyFbB","DyLvB"]
+		},
+		{	"id":"cho", "name": "Chorus",
+			"parameters":["ChoPD","ChoRt","ChoDp","ChoPh"]
+		},
+		{	"id":"gate", "name": "Gate",
+			"parameters":["GtMod","GtBal","GtThr","GtATm","GtHTm","GtRTm"]
+		},
+		{	"id":"3d", "name": "3D space",
+			"parameters":["3DEff","RSize","HFDmp","TypeA","Elv1A","Azm1A","Elv2A","Azm2A","PrDyA","EnT1A","EnT2A","EnT3A","EnT4A","EnL1A","EnL2A","EnL3A","TypeB","Elv1B","Azm1B","Elv2B","Azm2B","PrDyB","EnT1B","EnT2B","EnT3B","EnT4B","EnL1B","EnL2B","EnL3B"]
+		},
+		{	"id":"ctl", "name": "Control",
+			"parameters":["OutLv","SwMod","C1Src","C1Trg","C1Min","C1Max","C2Src","C2Trg","C2Min","C2Max","C3Src","C3Trg","C3Min","C3Max","C4Src","C4Trg","C4Min","C4Max","C5Src","C5Trg","C5Min","C5Max"]
+		}
 	],
  	 "valuelists":
 	 {

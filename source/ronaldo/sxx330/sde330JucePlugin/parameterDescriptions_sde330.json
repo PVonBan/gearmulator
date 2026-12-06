@@ -195,6 +195,33 @@
 
 	"regions":
 	[
+		{	"id":"dly", "name": "Delay",
+			"parameters":["Delay","Dly-1","Dly-2","Dly-3","Dly-4","Dly-5","Dly-6","Dly-7","Dly-8","Dly-L","Dly-R","Lvl-1","Lvl-2","Lvl-3","Lvl-4","Lvl-5","Lvl-6","Lvl-7","Lvl-8","Lvl-L","Lvl-R","Note","Note1","Note2","Note3","Note4","Note5","Note6","Note7","Note8","NoteF","NoteL","NoteR","PrD-L","PrD-R","PrDly","Tempo","TpSrc"]
+		},
+		{	"id":"fb", "name": "Feedback",
+			"parameters":["FbD-L","FbD-R","FbDly","FbLv1","FbLv2","FbLv3","FbLv4","FbLvL","FbLvR","FbLvl","XFLvL","XFLvR"]
+		},
+		{	"id":"mod", "name": "Modulation",
+			"parameters":["Depth","DpthL","DpthR","LFO","LFO-L","LFO-R","Rate","RateL","RateR"]
+		},
+		{	"id":"pitch", "name": "Pitch",
+			"parameters":["PCrm1","PCrm2","PCrm3","PCrm4","PFin1","PFin2","PFin3","PFin4","PMod1","PMod2","PMod3","PMod4"]
+		},
+		{	"id":"3d", "name": "3D space",
+			"parameters":["Azmt","Azmt1","Azmt2","Azmt3","Azmt4","Azmt5","Azmt6","Azmt7","Azmt8","AzmtL","AzmtR","Elev","Elev1","Elev2","Elev3","Elev4","ElevL","ElevR","Level","Pan","Pan-1","Pan-2","Pan-3","Pan-4","Pan-5","Pan-6","Pan-7","Pan-8","Pan-L","Pan-R"]
+		},
+		{	"id":"env", "name": "Envelope",
+			"parameters":["Atack","D-DCA","D-Mod","DFMix","DnstL","DnstR","Dnsty","EnL1L","EnL1R","EnL2L","EnL2R","EnL3L","EnL3R","EnT1L","EnT1R","EnT2L","EnT2R","EnT3L","EnT3R","EnT4L","EnT4R","EnvL1","EnvL2","EnvL3","EnvT1","EnvT2","EnvT3","EnvT4","FbDCA","FbMod","Reles","Sense","Thshd","Type","TypeL","TypeR"]
+		},
+		{	"id":"damp", "name": "Damping",
+			"parameters":["DmpFq","DmpGn","DpFqL","DpFqR","DpGnL","DpGnR"]
+		},
+		{	"id":"eq", "name": "EQ",
+			"parameters":["LowFq","LowGn","Low_Q","MidFq","MidGn","Mid_Q","HigFq","HigGn","Hig_Q"]
+		},
+		{	"id":"ctl", "name": "Control",
+			"parameters":["OutLv","SwMod","C1Src","C1Trg","C1Min","C1Max","C2Src","C2Trg","C2Min","C2Max","C3Src","C3Trg","C3Min","C3Max"]
+		}
 	],
 
 	"valuelists":

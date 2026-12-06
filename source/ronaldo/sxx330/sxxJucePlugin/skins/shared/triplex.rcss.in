@@ -11,11 +11,11 @@
 	width: 112dp;
 	height: 30dp;
 	line-height: 30dp;
-	font-size: 21dp;
+	font-size: {type.size21};
 	text-align: center;
-	color: #f4c63a;
-	background-color: #1c170d;
-	border: 1dp #000;
+	color: {edit.stripValue-color};
+	background-color: {edit.stripValue-background-color};
+	border: 1dp {edit.stripValue-border};
 	border-radius: 4dp;
 	pointer-events: none;
 }
@@ -39,8 +39,8 @@
 	left: 1058dp;
 	top: 120dp;
 	font-family: HD44780;
-	font-size: 16dp;
-	color: #f4c63a;
+	font-size: {type.size16};
+	color: {edit.stripValue-color};
 	pointer-events: none;
 }
 
@@ -55,7 +55,7 @@
 .lcdPatchName
 {
 	font-family: HD44780;
-	color: #ffd451;
+	color: {edit.lcdPatchName-color};
 }
 
 .lcdPatchName input.text
@@ -63,16 +63,16 @@
 	box-sizing: border-box;
 	padding: 0dp;
 	border-width: 0dp;
-	color: #ffd451;
-	background-color: #1e170c;
-	caret-color: #ffd451;
+	color: {edit.lcdPatchName-color};
+	background-color: {edit.lcdPatchName-input-text-background-color};
+	caret-color: {edit.lcdPatchName-color};
 }
 
 /* selected, the display inverted */
 .lcdPatchName input.text selection
 {
-	color: #1e170c;
-	background-color: #f4c63a;
+	color: {edit.lcdPatchName-input-text-background-color};
+	background-color: {edit.stripValue-color};
 }
 
 /* SAVE is the unit's MEMORY key relabelled from the art master, its LED lit while it is pressed */
@@ -148,28 +148,28 @@ body.folded .button_browser:hover { decorator: image(button_browser_hover fill);
 {
 	height: 30dp;
 	line-height: 30dp;
-	font-size: 20dp;
+	font-size: {type.size20};
 	font-weight: bold;
-	color: #fff;
+	color: {edit.bottomLabel-color};
 	white-space: nowrap;
 }
 
 .bottomValue
 {
 	font-weight: normal;
-	color: #ddd;
+	color: {edit.bottomValue-color};
 }
 
 .donateUrl
 {
-	color: #c97a42ff;
+	color: {edit.donateUrl-color};
 	text-decoration: underline;
 	cursor: pointer;
 }
 
 .donateUrl:hover
 {
-	color: #ff9a5cff;
+	color: {edit.donateUrl-hover-color};
 }
 
 /* ---- effect pages ------------------------------------------------------------------------------ */
@@ -290,9 +290,9 @@ body.folded .button_browser:hover { decorator: image(button_browser_hover fill);
 	left: 0dp;
 	right: 0dp;
 	bottom: 0dp;
-	font-size: 13dp;
+	font-size: {type.size13};
 	text-align: center;
-	color: #e9dca5;
+	color: {edit.knobFace-tempo-label-color};
 	pointer-events: none;
 }
 
@@ -300,8 +300,8 @@ body.folded .button_browser:hover { decorator: image(button_browser_hover fill);
 .knobValue.noteTempo
 {
 	min-width: 120dp;
-	font-size: 17dp;
-	color: #c9b98f;
+	font-size: {type.size17};
+	color: {edit.knobValue-noteTempo-color};
 }
 
 /* Two lines, whether the name needs them or not, so the controls of a row line up. The name sits at the
@@ -321,9 +321,9 @@ body.folded .button_browser:hover { decorator: image(button_browser_hover fill);
 	left: 0dp;
 	bottom: 3dp;
 	width: 128dp;
-	font-size: 21dp;
+	font-size: {type.size21};
 	line-height: 23dp;
-	color: #fff;
+	color: {edit.bottomLabel-color};
 	text-align: center;
 }
 
@@ -365,10 +365,10 @@ body.folded .button_browser:hover { decorator: image(button_browser_hover fill);
 	line-height: 30dp;
 	min-width: 100dp;
 	padding: 0dp 6dp;
-	font-size: 21dp;
-	color: #f4c63a;
-	background-color: #1c170d;
-	border: 1dp #000;
+	font-size: {type.size21};
+	color: {edit.stripValue-color};
+	background-color: {edit.stripValue-background-color};
+	border: 1dp {edit.stripValue-border};
 	border-radius: 4dp;
 	text-align: center;
 	white-space: nowrap;
@@ -391,12 +391,12 @@ body.folded .button_browser:hover { decorator: image(button_browser_hover fill);
 {
 	height: 30dp;
 	line-height: 28dp;
-	font-size: 19dp;
+	font-size: {type.size19};
 	text-align: center;
 	white-space: nowrap;
-	color: #c97a42ff;
-	background-color: #161616ff;
-	border: 1dp #c97a42ff;
+	color: {edit.donateUrl-color};
+	background-color: {edit.segBtn-background-color};
+	border: 1dp {edit.donateUrl-color};
 	border-radius: 4dp;
 }
 
@@ -404,24 +404,24 @@ body.folded .button_browser:hover { decorator: image(button_browser_hover fill);
 {
 	height: 23dp;
 	line-height: 21dp;
-	font-size: 17dp;
+	font-size: {type.size17};
 }
 
 .segBtn:hover
 {
-	color: #ff9a5cff;
-	border-color: #ff9a5cff;
+	color: {edit.donateUrl-hover-color};
+	border-color: {edit.donateUrl-hover-color};
 }
 
 .segBtn:checked
 {
-	color: #1a1108ff;
-	background-color: #c97a42ff;
+	color: {edit.segBtn-checked-color};
+	background-color: {edit.donateUrl-color};
 }
 
 .segBtn:checked:hover
 {
-	background-color: #ff9a5cff;
+	background-color: {edit.donateUrl-hover-color};
 }
 
 /* a longer list of names is a menu */
@@ -440,17 +440,17 @@ body.folded .button_browser:hover { decorator: image(button_browser_hover fill);
 	width: 120dp;
 	height: 40dp;
 	line-height: 38dp;
-	font-size: 21dp;
+	font-size: {type.size21};
 	text-align: center;
-	color: #f4c63a;
-	background-color: #1c170d;
-	border: 1dp #c97a42ff;
+	color: {edit.stripValue-color};
+	background-color: {edit.stripValue-background-color};
+	border: 1dp {edit.donateUrl-color};
 	border-radius: 4dp;
 }
 
 .cellCombo:hover
 {
-	border-color: #ff9a5cff;
+	border-color: {edit.donateUrl-hover-color};
 }
 
 /* a controller's source and target, one cell */
@@ -464,8 +464,8 @@ body.folded .button_browser:hover { decorator: image(button_browser_hover fill);
 	width: 120dp;
 	height: 26dp;
 	line-height: 26dp;
-	font-size: 19dp;
-	color: #bbb;
+	font-size: {type.size19};
+	color: {edit.routeLabel-color};
 	pointer-events: none;
 }
 
@@ -533,10 +533,10 @@ body.folded .button_browser:hover { decorator: image(button_browser_hover fill);
 	height: 30dp;
 	line-height: 30dp;
 	padding: 0dp 8dp;
-	font-size: 20dp;
-	color: #f4c63a;
-	background-color: #1c170d;
-	border: 1dp #000;
+	font-size: {type.size20};
+	color: {edit.stripValue-color};
+	background-color: {edit.stripValue-background-color};
+	border: 1dp {edit.stripValue-border};
 	border-radius: 4dp;
 	pointer-events: none;
 }
@@ -563,8 +563,8 @@ body.folded .button_browser:hover { decorator: image(button_browser_hover fill);
 	box-sizing: border-box;
 	flex: 0 0 auto;
 	padding: 4dp 8dp 8dp 8dp;
-	background-color: #ffffff08;
-	border: 1dp #ffffff1a;
+	background-color: {edit.sec-background-color};
+	border: 1dp {edit.sec-border};
 	border-radius: 6dp;
 }
 
@@ -572,8 +572,8 @@ body.folded .button_browser:hover { decorator: image(button_browser_hover fill);
 {
 	height: 28dp;
 	line-height: 28dp;
-	font-size: 22dp;
-	color: #c97a42ff;
+	font-size: {type.size22};
+	color: {edit.donateUrl-color};
 	white-space: nowrap;
 	pointer-events: none;
 }
@@ -596,7 +596,7 @@ body.folded .button_browser:hover { decorator: image(button_browser_hover fill);
 	position: relative;
 	height: 248dp;
 	flex: 0 0 auto;
-	border: 1dp #000;
+	border: 1dp {edit.stripValue-border};
 	border-radius: 6dp;
 }
 
@@ -615,8 +615,8 @@ body.folded .button_browser:hover { decorator: image(button_browser_hover fill);
 	position: absolute;
 	right: 10dp;
 	top: 8dp;
-	font-size: 18dp;
-	color: #ffffff66;
+	font-size: {type.size18};
+	color: {edit.envScale-color};
 	pointer-events: none;
 }
 
@@ -627,11 +627,11 @@ body.folded .button_browser:hover { decorator: image(button_browser_hover fill);
 	height: 34dp;
 	line-height: 34dp;
 	padding: 0dp 12dp;
-	font-size: 22dp;
+	font-size: {type.size22};
 	white-space: nowrap;
-	color: #f4c63a;
-	background-color: #1c170dee;
-	border: 1dp #000;
+	color: {edit.stripValue-color};
+	background-color: {edit.envTip-background-color};
+	border: 1dp {edit.stripValue-border};
 	border-radius: 4dp;
 	transform: translate(-50%, -100%);
 	pointer-events: none;
@@ -643,7 +643,7 @@ body.folded .button_browser:hover { decorator: image(button_browser_hover fill);
 	position: relative;
 	height: 190dp;
 	flex: 0 0 auto;
-	border: 1dp #000;
+	border: 1dp {edit.stripValue-border};
 	border-radius: 6dp;
 }
 
@@ -668,8 +668,8 @@ body.folded .button_browser:hover { decorator: image(button_browser_hover fill);
 	position: absolute;
 	right: 10dp;
 	top: 6dp;
-	font-size: 18dp;
-	color: #ffffff66;
+	font-size: {type.size18};
+	color: {edit.envScale-color};
 	pointer-events: none;
 }
 
@@ -682,11 +682,11 @@ body.folded .button_browser:hover { decorator: image(button_browser_hover fill);
 	height: 30dp;
 	line-height: 30dp;
 	padding: 0dp 10dp;
-	font-size: 20dp;
+	font-size: {type.size20};
 	white-space: nowrap;
-	color: #f4c63a;
-	background-color: #1c170dee;
-	border: 1dp #000;
+	color: {edit.stripValue-color};
+	background-color: {edit.envTip-background-color};
+	border: 1dp {edit.stripValue-border};
 	border-radius: 4dp;
 	pointer-events: none;
 }
@@ -697,7 +697,7 @@ body.folded .button_browser:hover { decorator: image(button_browser_hover fill);
 	position: relative;
 	height: 190dp;
 	flex: 0 0 auto;
-	border: 1dp #000;
+	border: 1dp {edit.stripValue-border};
 	border-radius: 6dp;
 }
 
@@ -721,8 +721,8 @@ body.folded .button_browser:hover { decorator: image(button_browser_hover fill);
 	position: absolute;
 	right: 10dp;
 	top: 6dp;
-	font-size: 18dp;
-	color: #ffffff66;
+	font-size: {type.size18};
+	color: {edit.envScale-color};
 	pointer-events: none;
 }
 
@@ -735,11 +735,11 @@ body.folded .button_browser:hover { decorator: image(button_browser_hover fill);
 	height: 28dp;
 	line-height: 28dp;
 	padding: 0dp 8dp;
-	font-size: 19dp;
+	font-size: {type.size19};
 	white-space: nowrap;
-	color: #f4c63a;
-	background-color: #1c170dee;
-	border: 1dp #000;
+	color: {edit.stripValue-color};
+	background-color: {edit.envTip-background-color};
+	border: 1dp {edit.stripValue-border};
 	border-radius: 4dp;
 	pointer-events: none;
 }
@@ -788,25 +788,25 @@ body.folded .button_browser:hover { decorator: image(button_browser_hover fill);
 	width: 28dp;
 	height: 26dp;
 	line-height: 26dp;
-	font-size: 17dp;
+	font-size: {type.size17};
 	text-align: center;
-	color: #f4c63a;
-	background-color: #0c0a07d0;
-	border: 1dp #f4c63a60;
+	color: {edit.stripValue-color};
+	background-color: {edit.inspPill-background-color};
+	border: 1dp {edit.inspPill-border};
 	border-radius: 4dp;
 	cursor: pointer;
 }
 
 .inspPill:hover
 {
-	border-color: #f4c63a;
+	border-color: {edit.stripValue-color};
 }
 
 .inspPill.selected
 {
-	color: #1a1108;
-	background-color: #d0834a;
-	border-color: #d0834a;
+	color: {edit.inspPill-selected-color};
+	background-color: {edit.inspPill-selected-background-color};
+	border-color: {edit.inspPill-selected-background-color};
 }
 
 /* The delay taps (triplex.lua) across their section, as high as a row of cells */
@@ -815,7 +815,7 @@ body.folded .button_browser:hover { decorator: image(button_browser_hover fill);
 	position: relative;
 	height: 190dp;
 	flex: 0 0 auto;
-	border: 1dp #000;
+	border: 1dp {edit.stripValue-border};
 	border-radius: 6dp;
 }
 
@@ -839,8 +839,8 @@ body.folded .button_browser:hover { decorator: image(button_browser_hover fill);
 	position: absolute;
 	right: 10dp;
 	top: 6dp;
-	font-size: 18dp;
-	color: #ffffff66;
+	font-size: {type.size18};
+	color: {edit.envScale-color};
 	pointer-events: none;
 }
 
@@ -853,11 +853,11 @@ body.folded .button_browser:hover { decorator: image(button_browser_hover fill);
 	height: 28dp;
 	line-height: 28dp;
 	padding: 0dp 8dp;
-	font-size: 19dp;
+	font-size: {type.size19};
 	white-space: nowrap;
-	color: #f4c63a;
-	background-color: #1c170dee;
-	border: 1dp #000;
+	color: {edit.stripValue-color};
+	background-color: {edit.envTip-background-color};
+	border: 1dp {edit.stripValue-border};
 	border-radius: 4dp;
 	pointer-events: none;
 }
@@ -868,7 +868,7 @@ body.folded .button_browser:hover { decorator: image(button_browser_hover fill);
 	position: relative;
 	height: 190dp;
 	flex: 0 0 auto;
-	border: 1dp #000;
+	border: 1dp {edit.stripValue-border};
 	border-radius: 6dp;
 }
 
@@ -896,11 +896,11 @@ body.folded .button_browser:hover { decorator: image(button_browser_hover fill);
 	height: 28dp;
 	line-height: 28dp;
 	padding: 0dp 8dp;
-	font-size: 19dp;
+	font-size: {type.size19};
 	white-space: nowrap;
-	color: #f4c63a;
-	background-color: #1c170dee;
-	border: 1dp #000;
+	color: {edit.stripValue-color};
+	background-color: {edit.envTip-background-color};
+	border: 1dp {edit.stripValue-border};
 	border-radius: 4dp;
 	pointer-events: none;
 }
@@ -941,7 +941,7 @@ body.folded .button_browser:hover { decorator: image(button_browser_hover fill);
 .knobCompact .knobTitleText
 {
 	bottom: 2dp;
-	font-size: 18dp;
+	font-size: {type.size18};
 	line-height: 20dp;
 }
 
@@ -972,7 +972,7 @@ body.folded .button_browser:hover { decorator: image(button_browser_hover fill);
 	line-height: 26dp;
 	min-width: 72dp;
 	padding: 0dp 2dp;
-	font-size: 17dp;
+	font-size: {type.size17};
 }
 
 /* controls that belong together, the controllers or the A and B delays for example */
@@ -989,8 +989,8 @@ body.folded .button_browser:hover { decorator: image(button_browser_hover fill);
 {
 	box-sizing: border-box;
 	padding: 4dp 10dp 10dp 10dp;
-	background-color: #ffffff08;
-	border: 1dp #ffffff1a;
+	background-color: {edit.sec-background-color};
+	border: 1dp {edit.sec-border};
 	border-radius: 6dp;
 }
 
@@ -1003,8 +1003,8 @@ body.folded .button_browser:hover { decorator: image(button_browser_hover fill);
 {
 	height: 28dp;
 	line-height: 28dp;
-	font-size: 22dp;
-	color: #c97a42ff;
+	font-size: {type.size22};
+	color: {edit.donateUrl-color};
 	pointer-events: none;
 }
 
@@ -1031,7 +1031,7 @@ body.folded .button_browser:hover { decorator: image(button_browser_hover fill);
 	flex: 1 1 auto;
 	height: 604dp;
 	margin-top: 8dp;
-	border: 1dp #000;
+	border: 1dp {edit.stripValue-border};
 	border-radius: 6dp;
 }
 
@@ -1058,8 +1058,8 @@ body.folded .button_browser:hover { decorator: image(button_browser_hover fill);
 .eqDb, .eqHz
 {
 	position: absolute;
-	font-size: 19dp;
-	color: #ffffff66;
+	font-size: {type.size19};
+	color: {edit.envScale-color};
 }
 
 .eqDb { right: 10dp; transform: translateY(-50%); }
@@ -1072,11 +1072,11 @@ body.folded .button_browser:hover { decorator: image(button_browser_hover fill);
 	height: 34dp;
 	line-height: 34dp;
 	padding: 0dp 12dp;
-	font-size: 22dp;
+	font-size: {type.size22};
 	white-space: nowrap;
-	color: #f4c63a;
-	background-color: #1c170dee;
-	border: 1dp #000;
+	color: {edit.stripValue-color};
+	background-color: {edit.envTip-background-color};
+	border: 1dp {edit.stripValue-border};
 	border-radius: 4dp;
 	transform: translate(-50%, -100%);
 	pointer-events: none;
@@ -1100,16 +1100,16 @@ body.folded .button_browser:hover { decorator: image(button_browser_hover fill);
 {
 	height: 36dp;
 	line-height: 34dp;
-	font-size: 25dp;
+	font-size: {type.size25};
 	text-align: center;
 	border-bottom: 2dp;
 	pointer-events: none;
 }
 
-.eqBandLow .eqBandTitle  { color: #e8913f; border-color: #e8913f; }
-.eqBandMid .eqBandTitle  { color: #f4c63a; border-color: #f4c63a; }
-.eqBandHigh .eqBandTitle { color: #6fb6dd; border-color: #6fb6dd; }
-.eqBand .eqBandTitle.hl  { color: #fff; }
+.eqBandLow .eqBandTitle  { color: {edit.eqBandLow-eqBandTitle-color}; border-color: {edit.eqBandLow-eqBandTitle-color}; }
+.eqBandMid .eqBandTitle  { color: {edit.stripValue-color}; border-color: {edit.stripValue-color}; }
+.eqBandHigh .eqBandTitle { color: {edit.eqBandHigh-eqBandTitle-color}; border-color: {edit.eqBandHigh-eqBandTitle-color}; }
+.eqBand .eqBandTitle.hl  { color: {edit.bottomLabel-color}; }
 
 /* ---- algorithm diagram, browser ---------------------------------------------------------------- */
 
@@ -1121,7 +1121,7 @@ body.folded .button_browser:hover { decorator: image(button_browser_hover fill);
 /* the browser at a size that reads at the plugin's scale */
 #container-patchmanager
 {
-	font-size: 30dp;
+	font-size: {type.size30};
 }
 
 /* ---- editor views (boards T6 / T8 / T15 / T16): Tabs | Flow | Graph ----------------------------
@@ -1130,45 +1130,57 @@ body.folded .button_browser:hover { decorator: image(button_browser_hover fill);
 #imgEffects, .layoutTabButtons { display: none; }
 .edBar { position: absolute; left: 5dp; top: 8dp; width: 320dp; height: 40dp; }
 .vwSwitch { display: flex; flex-direction: row; gap: 0dp; }
-.vwBtn { width: 100dp; height: 36dp; line-height: 34dp; text-align: center; font-size: 17dp; font-weight: bold; color: #CFCFD6;
-	background-color: #25242A; border: 1dp #39383F; box-sizing: border-box; }
+.vwBtn { width: 100dp; height: 36dp; line-height: 34dp; text-align: center; font-size: {type.size17}; font-weight: bold; color: {edit.vwBtn-color};
+	background-color: {edit.vwBtn-background-color}; border: 1dp {edit.vwBtn-border}; box-sizing: border-box; }
 #vwTabs { border-top-left-radius: 8dp; border-bottom-left-radius: 8dp; }
 #vwGraph { border-top-right-radius: 8dp; border-bottom-right-radius: 8dp; }
-.vwBtn:hover { background-color: #303038; }
+.vwBtn:hover { background-color: {edit.vwBtn-hover-background-color}; }
 
 .grpTabs { position: absolute; left: 330dp; top: 8dp; width: 1140dp; height: 40dp; display: flex; flex-direction: row; gap: 6dp; }
-.grpTab { flex: 0 1 auto; min-width: 54dp; height: 36dp; line-height: 34dp; padding: 0dp 14dp; text-align: center; font-size: 17dp;
-	white-space: nowrap; overflow: hidden; color: #CFCFD6; background-color: #1E1D22; border: 1dp #39383F; border-radius: 8dp;
+.grpTab { flex: 0 1 auto; min-width: 54dp; height: 36dp; line-height: 34dp; padding: 0dp 14dp; text-align: center; font-size: {type.size17};
+	white-space: nowrap; overflow: hidden; color: {edit.vwBtn-color}; background-color: {edit.grpTab-background-color}; border: 1dp {edit.vwBtn-border}; border-radius: 8dp;
 	box-sizing: border-box; }
-.grpTab:hover { background-color: #2A2930; }
-.grpTab.dimmed { color: #5E5E66; border-color: #2C2B31; background-color: #18171B; }
-.grpTab.dimmed:hover { background-color: #18171B; }
-.grpHint { position: absolute; right: 11dp; top: 50dp; height: 18dp; font-size: 14dp; color: #8A8A92; white-space: nowrap; }
+.grpTab:hover { background-color: {edit.grpTab-hover-background-color}; }
+.grpTab.dimmed { color: {edit.grpTab-dimmed-color}; border-color: {edit.grpTab-dimmed-border-color}; background-color: {edit.grpTab-dimmed-background-color}; }
+.grpTab.dimmed:hover { background-color: {edit.grpTab-dimmed-background-color}; }
+.grpHint { position: absolute; right: 11dp; top: 50dp; height: 18dp; font-size: {type.size14}; color: {edit.grpHint-color}; white-space: nowrap; }
 body.vw-flow .grpHint { top: 198dp; }
 body.vw-graph .grpHint { top: 652dp; }
 body.vw-graph .grpTabs { left: 5dp; top: 672dp; width: 1464dp; }
 
 .flowChain { display: none; }
 body.vw-flow .flowChain { display: flex; position: absolute; left: 5dp; top: 58dp; width: 1464dp; height: 140dp; flex-direction: row;
-	align-items: center; border-bottom: 1dp #39383F; box-sizing: border-box; padding-bottom: 6dp; }
-.flEnd { flex: 0 0 76dp; height: 56dp; text-align: center; font-size: 15dp; font-weight: bold; color: #CFCFD6; padding-top: 7dp;
-	background-color: #1E1D22; border: 1dp #39383F; border-radius: 6dp; box-sizing: border-box; }
-.flWire { flex: 0 0 16dp; height: 2dp; background-color: #5A5A62; }
+	align-items: center; border-bottom: 1dp {edit.vwBtn-border}; box-sizing: border-box; padding-bottom: 6dp; }
+.flEnd { flex: 0 0 76dp; height: 56dp; text-align: center; font-size: {type.size15}; font-weight: bold; color: {edit.vwBtn-color}; padding-top: 7dp;
+	background-color: {edit.grpTab-background-color}; border: 1dp {edit.vwBtn-border}; border-radius: 6dp; box-sizing: border-box; }
+.flWire { flex: 0 0 16dp; height: 2dp; background-color: {edit.flWire-background-color}; }
 .flCol { flex: 1 1 150dp; min-width: 84dp; display: flex; flex-direction: column; gap: 8dp; }
-.flBlk { position: relative; width: 100%; overflow: hidden; background-color: #25242A; border: 1dp #39383F; border-radius: 6dp;
+.flPar { flex: 3 1 300dp; display: flex; flex-direction: row; gap: 8dp; padding: 0dp 6dp; border-left: 2dp {edit.flWire-background-color}; border-right: 2dp {edit.flWire-background-color}; box-sizing: border-box; }
+.flLane { display: flex; flex-direction: row; align-items: center; }
+.flLane .flWire { flex: 0 0 10dp; }
+.flBlk { position: relative; width: 100%; overflow: hidden; background-color: {edit.vwBtn-background-color}; border: 1dp {edit.vwBtn-border}; border-radius: 6dp;
 	box-sizing: border-box; padding: 9dp 8dp 0dp 8dp; }
-.flBlk:hover { background-color: #303038; }
+.flBlk:hover { background-color: {edit.vwBtn-hover-background-color}; }
 .flCap { position: absolute; left: 0dp; top: 0dp; width: 100%; height: 4dp; }
-.cap-time { background-color: #EF7D1F; }
-.cap-space { background-color: #F2C531; }
-.cap-tone { background-color: #EDE8DA; }
-.cap-dyn { background-color: #E0453A; }
-.cap-mod { background-color: #7FB8E8; }
-.flName { font-size: 15dp; font-weight: bold; color: #EEEEF2; white-space: nowrap; overflow: hidden; line-height: 18dp; }
-.flSub { font-size: 14dp; color: #A8A8B0; white-space: nowrap; overflow: hidden; line-height: 18dp; }
+.cap-time { background-color: {edit.cap-time-background-color}; }
+.cap-space { background-color: {edit.cap-space-background-color}; }
+.cap-tone { background-color: {edit.cap-tone-background-color}; }
+.cap-dyn { background-color: {edit.cap-dyn-background-color}; }
+.cap-mod { background-color: {edit.cap-mod-background-color}; }
+.flName { font-size: {type.size15}; font-weight: bold; color: {edit.flName-color}; white-space: nowrap; overflow: hidden; line-height: 18dp; }
+.flSub { font-size: {type.size14}; color: {edit.flSub-color}; white-space: nowrap; overflow: hidden; line-height: 18dp; }
 .flEnd .flSub { font-weight: normal; }
 
 body.vw-tabs .effectArea, body.vw-graph .effectArea { top: 58dp; height: 606dp; }
 body.vw-flow .effectArea { top: 206dp; height: 508dp; }
 .sec.grpHide { display: none; }
-.grpGraphOnly .knobItem, .grpGraphOnly .inspector { display: none; }
+.knobItem.grpOff { display: none; }
+
+/* ⋯ › View › Always show values off: a value shows while the pointer is on its control */
+body.hideValues .knobValue { visibility: hidden; }
+body.hideValues .knobItem:hover .knobValue { visibility: visible; }
+
+/* keyboard (DESIGN_GUIDE): Tab moves between the controls, the focused one is marked */
+knob, combo, .grpTab, .vwBtn, .fpFootBtn, .flBlk { tab-index: auto; }
+.knobItem.kbFocus { background-color: {edit.knobItem-kbFocus-background-color}; border-radius: 6dp; }
+.grpTab:focus, .vwBtn:focus, .fpFootBtn:focus, .flBlk:focus { border-color: {edit.grpTab-focus-border-color}; }

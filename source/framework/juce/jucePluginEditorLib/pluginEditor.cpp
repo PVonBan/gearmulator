@@ -1,5 +1,7 @@
 #include "pluginEditor.h"
 
+#include "juceRmlUi/rmlInplaceEditor.h"
+
 #include "pluginProcessor.h"
 
 #include "focusedParameter.h"
@@ -478,6 +480,35 @@ namespace jucePluginEditorLib
 		const auto hasRegions = !paramRegionIds.empty();
 
 		juceRmlUi::Menu menu;
+
+		// Type a value, default, copy (DESIGN_GUIDE: every value can be typed; board T0's right-click menu)
+		{
+			auto* p = const_cast<pluginLib::Parameter*>(param);
+			auto* target = _event.GetTargetElement();
+			const auto text = p->getText(p->getValue(), 0).toStdString();
+			menu.addEntry("Type a value... (" + text + ")", [p, target, text]
+			{
+				new juceRmlUi::InplaceEditor(target, text, [p](const std::string& _text)
+				{
+					auto t = juce::String(_text).trim();
+					// units are optional: 2s, 120 ms, 8k
+					auto v = p->getValueForText(t);
+					if (t.endsWithIgnoreCase("k") && t.dropLastCharacters(1).containsOnly("0123456789.-"))
+						v = p->getValueForText(juce::String(t.dropLastCharacters(1).getDoubleValue() * 1000.0));
+					p->setValueNotifyingHost(juce::jlimit(0.0f, 1.0f, v), pluginLib::Parameter::Origin::Ui);
+				});
+			});
+			menu.addEntry("Default value", [p]
+			{
+				p->setValueNotifyingHost(p->getDefaultValue(), pluginLib::Parameter::Origin::Ui);
+			});
+			menu.addEntry("Copy value", [this, name = p->getDescription().name]
+			{
+				juce::SystemClipboard::copyTextToClipboard(pluginLib::Clipboard::parametersToString(m_processor, {name}, {}));
+			});
+			addParameterMenuEntries(menu, *p);
+			menu.addSeparator();
+		}
 
 		// Lock / Unlock
 

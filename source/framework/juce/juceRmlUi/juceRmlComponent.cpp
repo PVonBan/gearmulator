@@ -2038,4 +2038,44 @@ namespace juceRmlUi
 			m_pressedMouseButtons = 0;
 		enqueueUpdate();
 	}
+
+	namespace
+	{
+		class AccessibleValue final : public juce::AccessibilityTextValueInterface
+		{
+		public:
+			explicit AccessibleValue(RmlComponent& _c) : m_c(_c) {}
+			bool isReadOnly() const override { return !m_c.getAccessibleInfo().setValue; }
+			juce::String getCurrentValueAsString() const override { return juce::String::fromUTF8(m_c.getAccessibleInfo().value.c_str()); }
+			void setValueAsString(const juce::String& _value) override
+			{
+				if (m_c.getAccessibleInfo().setValue)
+					m_c.getAccessibleInfo().setValue(_value.toStdString());
+			}
+		private:
+			RmlComponent& m_c;
+		};
+	}
+
+	std::unique_ptr<juce::AccessibilityHandler> RmlComponent::createAccessibilityHandler()
+	{
+		return std::make_unique<juce::AccessibilityHandler>(*this, juce::AccessibilityRole::slider, juce::AccessibilityActions{},
+			juce::AccessibilityHandler::Interfaces{std::make_unique<AccessibleValue>(*this)});
+	}
+
+	void RmlComponent::setAccessibleFocus(AccessibleInfo _info)
+	{
+		const bool nameChanged = _info.name != m_accessibleInfo.name;
+		const bool valueChanged = _info.value != m_accessibleInfo.value;
+		m_accessibleInfo = std::move(_info);
+		if (nameChanged)
+			setTitle(juce::String::fromUTF8(m_accessibleInfo.name.c_str()));
+		if (auto* handler = getAccessibilityHandler())
+		{
+			if (nameChanged)
+				handler->notifyAccessibilityEvent(juce::AccessibilityEvent::titleChanged);
+			if (valueChanged)
+				handler->notifyAccessibilityEvent(juce::AccessibilityEvent::valueChanged);
+		}
+	}
 }

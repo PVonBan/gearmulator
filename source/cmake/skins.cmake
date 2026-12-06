@@ -11,6 +11,19 @@ macro(addSkin productName skinName skinFolder skinRootFile)
 		"${skinFolder}/*.svg"
 	)
 	
+	# Further arguments: folders whose files the skin shares with others (the Triplex family's script and styles)
+	foreach(sharedFolder ${ARGN})
+		file(GLOB SHARED_SKIN_FILES
+			RELATIVE ${CMAKE_CURRENT_SOURCE_DIR}
+			"${sharedFolder}/*.png"
+			"${sharedFolder}/*.rcss"
+			"${sharedFolder}/*.ttf"
+			"${sharedFolder}/*.lua"
+			"${sharedFolder}/*.svg"
+		)
+		list(APPEND SKIN_FILES ${SHARED_SKIN_FILES})
+	endforeach()
+
 #	message(STATUS "Skin files for ${skinFolder}: ${SKIN_FILES}")
 
 	if(NOT EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/${skinFolder}/${skinRootFile})

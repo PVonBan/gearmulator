@@ -91,6 +91,24 @@ Controller page 1 (R-330): Mix, Time, Pre-delay, Size, High cut, Low cut, ER lev
     (Editor, Edit view, Zoom), MIDI learn, Unit settings, Help (shortcuts, About). Algorithm picker grouped in
     families (combo attribute `families`, juceRmlUi ElemComboBox). Zoom 100-200 % for Triplex (13dp text is 10 pt
     at 100 %), the bar's default steps now 75-200.
+- 2026-12-06 1:05 PM: the complete list built (e7c07e5, c8560fd, d44361a); Mac build d44361a installed on the
+  owner's Mac and checked in Logic Pro. What was done and what is left, by the list's numbers:
+  - Done: 1 approved groups (fixed per plug-in, dimmed when unused, controls by parameter); 2 meter 24 segments on
+    -36 .. 0 / CLIP; 3 Flow from the R-330 and D-330 block diagrams in the skins; 4 Graph = the existing graphs
+    (time and damping); 5 shared skin script and styles (skins/shared); 6-12 T0 menus and right-click (undo / redo,
+    initialise, lanes, compare with level-match, values, tooltips, MIDI clear / controller pages / program change,
+    unit info and reset, help); 13 controller pages (CC 102-109, page 1 + one per group + the user's page);
+    14 keyboard (Tab, arrows, Enter, [ ], Cmd+Z / S / 1-3; checked headless); 17 contrast checked by
+    scripts/triplex_tokens.py (X-330 face now dark print); 21 no RmlUi warnings in the log; 22 tokens in dci-core
+    tokens/dci-tokens.json, generated styles; 24 the other TUS plug-ins built and installed; 26 changelog.
+  - Found and fixed: the T14 front panel never rendered (LCD canvas filled the panel, the unit art covered the bar)
+    since 4d0757a; now checked with scripts/editor_snapshot.sh (pluginTester -window, headless X).
+  - Open: X-330 Flow follows each algorithm's parameter set (the SDX-330 manual is a scanned PDF this session could
+    not fetch); 20 idle editor about 6 % of a core in Logic (52.7 % open vs 46.2 % closed, AUHostingService), over
+    the 1 % target, cause not found (frames already idle at 2 per second); host automation in two hosts, preset
+    click-free / audition, 1x display and monitor moves, VoiceOver (Logic hosts the AU out of process, keys and the
+    reader could not be driven) not run; 23 owner's look; 27 merge to main (not granted).
+
 - Still to do: the complete list (11:45 AM ET), checked against this spec, board T0 and the DESIGN_GUIDE checklist.
 
   A. Built, but not as approved (fix first)

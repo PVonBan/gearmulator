@@ -37,6 +37,35 @@ def fill(template, tokens, where):
     return re.sub(r"\{([A-Za-z][A-Za-z0-9_.\-]*)\}", rep, template)
 
 
+def luminance(h):
+    h = h.lstrip("#")[:6]
+    c = [int(h[i:i + 2], 16) / 255.0 for i in (0, 2, 4)]
+    c = [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+
+
+def ratio(a, b):
+    la, lb = sorted((luminance(a), luminance(b)), reverse=True)
+    return (la + 0.05) / (lb + 0.05)
+
+
+# (text, background, minimum): WCAG 2.2 AA, 4.5 : 1 for text, 3 : 1 for large text (18 pt and up) and marks
+PAIRS = [("text", "surface", 4.5), ("textDim", "surface", 4.5), ("text", "field", 4.5), ("accent", "accentDim", 4.5),
+         ("scale", "panel", 4.5), ("panelText", "panel", 4.5), ("panelTextDim", "panel", 4.5), ("lcdText", "lcd", 4.5), ("modelText", "panel", 3.0), ("accent", "surface", 3.0)]
+
+
+def contrast(tokens):
+    bad = False
+    for key in ("R", "D", "X"):
+        col = flatten(tokens[key])
+        for fg, bg, need in PAIRS:
+            r = ratio(col["color." + fg], col["color." + bg])
+            ok = r >= need
+            bad = bad or not ok
+            print(f"{key} {fg} on {bg}: {r:.2f} : 1 (needs {need}) {'ok' if ok else 'FAIL'}")
+    return bad
+
+
 def main():
     args = sys.argv[1:]
     check = "--check" in args
@@ -55,7 +84,7 @@ def main():
         t = dict(family)
         t.update(flatten(tokens[key]))
         outputs[os.path.join(ROOT, skin, "triplexPanel.rcss")] = fill(panel, t, skin)
-    bad = False
+    bad = contrast(tokens)
     for path, text in outputs.items():
         text = HEAD + text
         if check:

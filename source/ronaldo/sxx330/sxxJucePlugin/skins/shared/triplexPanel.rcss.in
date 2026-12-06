@@ -1,9 +1,9 @@
 /* Triplex front panel and the editor's accents (board T14), shared by the three skins; colours per plug-in */
 .fpHidden { display: none; }
 .fpLabel { position: relative; width: 193dp; height: 200dp; flex: 0 0 193dp; margin-right: 28dp; }
-.fpMaker { position: absolute; top: 0dp; left: 0dp; font-size: {type.size17}; font-weight: bold; color: {color.text}; line-height: 17dp; }
+.fpMaker { position: absolute; top: 0dp; left: 0dp; font-size: {type.size17}; font-weight: bold; color: {color.panelText}; line-height: 17dp; }
 .fpModel { position: absolute; top: 37dp; left: 0dp; font-size: {type.size44}; font-weight: bold; font-style: italic; color: {color.modelText}; line-height: 44dp; }
-.fpSub { position: absolute; left: 0dp; font-size: {type.size13_5}; font-weight: bold; color: {color.textDim}; letter-spacing: 1dp; line-height: 13.5dp; }
+.fpSub { position: absolute; left: 0dp; font-size: {type.size13_5}; font-weight: bold; color: {color.panelTextDim}; letter-spacing: 1dp; line-height: 13.5dp; }
 .fpSub1 { top: 105.5dp; }
 .fpSub2 { top: 123dp; }
 .fpGroup { flex: 1 1 auto; height: 200dp; display: flex; flex-direction: row; justify-content: center; align-items: flex-start; gap: 28dp; }
@@ -11,8 +11,8 @@
 .fpBand { height: 119dp; }
 .fpMeterBand { height: 73dp; }
 .fpKnobBand { display: flex; flex-direction: column; align-items: center; justify-content: space-between; width: 96dp; }
-.fpKLabel { font-size: {type.size14}; font-weight: bold; color: {color.textDim}; letter-spacing: 1dp; line-height: 13dp; height: 13dp; }
-.fpKValue { font-size: {type.size15}; font-weight: bold; color: {color.text}; line-height: 13dp; height: 13dp; }
+.fpKLabel { font-size: {type.size14}; font-weight: bold; color: {color.panelTextDim}; letter-spacing: 1dp; line-height: 13dp; height: 13dp; }
+.fpKValue { font-size: {type.size15}; font-weight: bold; color: {color.panelText}; line-height: 13dp; height: 13dp; }
 .fpKnob { width: 67dp; height: 67dp; }
 .fpKnobMain { width: 82dp; height: 82dp; }
 .fpDispRow { display: flex; flex-direction: row; gap: 8dp; }
@@ -27,7 +27,7 @@
 .fpArrow svg { width: 26dp; height: 26dp; margin: 15dp 12dp; pointer-events: none; }
 .fpMeter { width: 524dp; display: flex; flex-direction: column; gap: 4dp; }
 .fpMeterRow { display: flex; flex-direction: row; align-items: center; gap: 8dp; height: 14dp; }
-.fpCh { width: 13dp; font-size: {type.size13}; font-weight: bold; color: {color.textDim}; line-height: 13dp; }
+.fpCh { width: 13dp; font-size: {type.size13}; font-weight: bold; color: {color.panelTextDim}; line-height: 13dp; }
 .fpLeds { flex: 1 1 auto; display: flex; flex-direction: row; gap: 2dp; height: 9dp; }
 .fpLeds .led { flex: 1 1 0dp; width: auto; height: 9dp; }
 .fpMeterFoot { display: flex; flex-direction: row; align-items: center; gap: 13dp; margin-top: 2dp; }

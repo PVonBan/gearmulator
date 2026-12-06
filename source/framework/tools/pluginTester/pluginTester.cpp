@@ -332,6 +332,9 @@ int main(const int _argc, char* _argv[])
 		const auto wavFile = cmdLine.get("wav");
 		const auto direct = notePeriod > 0 || !wavFile.empty();
 
+		float sineHz = 0.f, sineAmp = 0.f;
+		double sinePhase = 0;
+
 		AudioBuffer<float> buffer(static_cast<int>(std::max(numIns, numOuts)), blocksize);
 		AudioBuffer<float> recording(2, wavFile.empty() ? 0 : blocks * blocksize);
 		MidiBuffer midi;
@@ -346,6 +349,15 @@ int main(const int _argc, char* _argv[])
 
 			buffer.clear();
 			midi.clear();
+
+			// a scripted sine is the input here too
+			for (int s = 0; sineAmp > 0.f && s < blocksize; ++s)
+			{
+				const auto v = static_cast<float>(sineAmp * std::sin(sinePhase));
+				sinePhase += 2.0 * 3.14159265358979 * sineHz / samplerate;
+				for (int c = 0; c < buffer.getNumChannels(); ++c)
+					buffer.setSample(c, s, v);
+			}
 
 			const auto blockStart = static_cast<int64_t>(_block) * blocksize;
 
@@ -373,7 +385,8 @@ int main(const int _argc, char* _argv[])
 
 		// Optional scripted parameter test:
 		//   -script "<block>:<ParamName>=<value>;..."   set unnormalized parameter values at given blocks
-		//                                               (pseudo-param "sine=<hz>,<amp>" feeds a sine input)
+		//                                               (pseudo-param "sine=<hz>,<amp>" feeds a sine input,
+		//                                               "program=<n>" picks a program like a host does)
 		//   -rmsevery <n>                               print output RMS every n blocks
 		const auto script = cmdLine.get("script");
 		const auto rmsEvery = cmdLine.getInt("rmsevery", 0);
@@ -410,8 +423,6 @@ int main(const int _argc, char* _argv[])
 			Logger::writeToLog("script: parameter not found: " + String(_name));
 		};
 
-		float sineHz = 0.f, sineAmp = 0.f;
-		double sinePhase = 0;
 		double rmsAcc = 0;
 		long rmsCount = 0;
 
@@ -423,6 +434,12 @@ int main(const int _argc, char* _argv[])
 					continue;
 				if (ev.name == "sine")
 					(void)sscanf(ev.value.c_str(), "%f,%f", &sineHz, &sineAmp);
+				else if (ev.name == "program")
+				{
+					// what a host does when the user picks one of the plug-in's programs
+					pluginHost.getCurrentProcessor()->setCurrentProgram(std::atoi(ev.value.c_str()));
+					Logger::writeToLog("script: program " + String(ev.value));
+				}
 				else
 					setParam(ev.name, ev.value);
 			}

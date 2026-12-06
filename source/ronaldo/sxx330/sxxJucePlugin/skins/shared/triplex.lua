@@ -3753,7 +3753,7 @@ local function edSelect(k)
 	edHint((Ed.targets or 1) > 1 and (g.label .. ": page " .. Ed.tgt .. " of " .. Ed.targets .. ", click the tab again for the next") or "")
 end
 
-local FLOW_H = 128
+local FLOW_H = 100
 
 local function edFlowFor(v)
 	for _, f in ipairs(Ed.prod.flows) do

@@ -1,3 +1,4 @@
+#include <thread>
 #include <algorithm>
 #include <cctype>
 #include <chrono>
@@ -245,7 +246,27 @@ int main(const int _argc, char* _argv[])
 			Logger::writeToLog("Created editor");
 		}
 
+		// -window: the editor in a window of its own, for looking at it (a screenshot of a headless X server)
+		std::unique_ptr<DocumentWindow> editorWindow;
+		if (editor && cmdLine.contains("window"))
+		{
+			editorWindow = std::make_unique<DocumentWindow>("pluginTester", Colours::black, 0);
+			editorWindow->setUsingNativeTitleBar(false);
+			editorWindow->setTitleBarHeight(0);
+			editorWindow->setContentNonOwned(editor.get(), true);
+			editorWindow->setTopLeftPosition(0, 0);
+			editorWindow->setVisible(true);
+		}
+
 		const auto forever = cmdLine.contains("forever");
+
+		// an editor in a window: the audio on a thread of its own, the message loop here draws it (until killed)
+		if (editorWindow)
+		{
+			std::thread audio([&audioDevice] { while (true) audioDevice.processAudio(); });
+			audio.detach();
+			MessageManager::getInstance()->runDispatchLoop();
+		}
 
 		if (forever)
 		{

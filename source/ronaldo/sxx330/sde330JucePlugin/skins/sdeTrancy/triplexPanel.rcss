@@ -66,3 +66,10 @@ body:not(.folded) .fpEditor { color: #F07A3C; border-color: #F07A3C; background-
 .grpTab.selected { color: #F07A3C; border-color: #F07A3C; background-color: #3A2016; }
 .flBlk.selected { border: 2dp #F07A3C; background-color: #3A2016; }
 .sec.grpSelected { border-color: #F07A3C; }
+
+/* the displays: the LCD's canvas fills the display inside its padding (the canvas is absolute, 100% of the nearest
+   positioned box: without these it took the whole panel) */
+.fpLcd { position: relative; }
+.fpLcd .lcd { position: absolute; left: 8dp; top: 8dp; right: 8dp; bottom: 8dp; width: auto; height: auto; padding: 0dp; flex: none; }
+/* the unit's art behind the edit pages is moved up under the panel: it must not draw over the preset bar */
+.unit { clip: always; }

@@ -1145,12 +1145,12 @@ body.folded .button_browser:hover { decorator: image(button_browser_hover fill);
 .grpTab.dimmed { color: #5E5E66; border-color: #2C2B31; background-color: #18171B; }
 .grpTab.dimmed:hover { background-color: #18171B; }
 .grpHint { position: absolute; right: 11dp; top: 50dp; height: 18dp; font-size: 14dp; color: #8A8A92; white-space: nowrap; }
-body.vw-flow .grpHint { top: 198dp; }
+body.vw-flow .grpHint { top: 168dp; }
 body.vw-graph .grpHint { top: 652dp; }
 body.vw-graph .grpTabs { left: 5dp; top: 672dp; width: 1464dp; }
 
 .flowChain { display: none; }
-body.vw-flow .flowChain { display: flex; position: absolute; left: 5dp; top: 58dp; width: 1464dp; height: 140dp; flex-direction: row;
+body.vw-flow .flowChain { display: flex; position: absolute; left: 5dp; top: 56dp; width: 1464dp; height: 112dp; flex-direction: row;
 	align-items: center; border-bottom: 1dp #39383F; box-sizing: border-box; padding-bottom: 6dp; }
 .flEnd { flex: 0 0 76dp; height: 56dp; text-align: center; font-size: 15dp; font-weight: bold; color: #CFCFD6; padding-top: 7dp;
 	background-color: #1E1D22; border: 1dp #39383F; border-radius: 6dp; box-sizing: border-box; }
@@ -1173,7 +1173,7 @@ body.vw-flow .flowChain { display: flex; position: absolute; left: 5dp; top: 58d
 .flEnd .flSub { font-weight: normal; }
 
 body.vw-tabs .effectArea, body.vw-graph .effectArea { top: 58dp; height: 606dp; }
-body.vw-flow .effectArea { top: 206dp; height: 508dp; }
+body.vw-flow .effectArea { top: 176dp; height: 538dp; overflow-y: auto; }
 .sec.grpHide { display: none; }
 .knobItem.grpOff { display: none; }
 
@@ -1185,3 +1185,7 @@ body.hideValues .knobItem:hover .knobValue { visibility: visible; }
 knob, combo, .grpTab, .vwBtn, .fpFootBtn, .flBlk { tab-index: auto; }
 .knobItem.kbFocus { background-color: #F2F2F633; border-radius: 6dp; }
 .grpTab:focus, .vwBtn:focus, .fpFootBtn:focus, .flBlk:focus { border-color: #F2F2F6; }
+
+/* Flow: the selected block's controls always fit under the chain (board T8): its graph is shorter there, the Graph
+   view shows it full size */
+body.vw-flow .graphBox, body.vw-flow .dlyGraph, body.vw-flow .lfoGraph, body.vw-flow .spaceGraph, body.vw-flow .envGraph { height: 104dp; }

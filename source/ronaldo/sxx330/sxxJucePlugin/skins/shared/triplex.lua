@@ -3943,10 +3943,10 @@ local function edRebuild()
 	edApply()
 end
 
--- the Tabs view has no graphs (boards T15 / T16): a section is as wide as its cells, the other views keep the
--- width the graph needs
-local function edFitSections(fit)
-	local list = document:QuerySelectorAll(".sec, .secBody")
+-- the Tabs view has no graphs (boards T15 / T16): a section is as wide as its cells. The Graph view draws the pictures
+-- larger, a third wider than in Flow, which keeps the width the graph was laid out for
+local function edFitSections(view)
+	local list = document:QuerySelectorAll(".sec, .secBody, .lfoGraph, .graphBox, .dlyGraph, .spaceGraph, .envGraph, .eqGraph")
 	for i = 1, #list do
 		local el = list[i]
 		local w = el:GetAttribute("data-w")
@@ -3954,7 +3954,17 @@ local function edFitSections(fit)
 			w = tostring(el.style.width or "")
 			el:SetAttribute("data-w", w)
 		end
-		if w ~= "" and w ~= "auto" then el.style.width = fit and "auto" or w end
+		local n = tonumber(w:match("^([%d%.]+)dp"))
+		if n then
+			local isSec = el:IsClassSet("sec") or el:IsClassSet("secBody")
+			if view == "tabs" then
+				if isSec then el.style.width = "auto" end
+			elseif view == "graph" then
+				el.style.width = string.format("%.0fdp", n * 1.35)
+			else
+				el.style.width = w
+			end
+		end
 	end
 end
 
@@ -3970,7 +3980,7 @@ function setEditView(view)
 		if b then b:SetClass("selected", i == idx) end
 	end
 	skinvars.set("editView", idx - 1)
-	edFitSections(Ed.view == "tabs")
+	edFitSections(Ed.view)
 	if Ed.prod then edApply() end
 end
 

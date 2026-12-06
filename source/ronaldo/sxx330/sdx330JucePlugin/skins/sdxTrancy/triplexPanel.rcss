@@ -195,3 +195,11 @@ body.vw-flow .flowSel { display: block; position: absolute; left: 22dp; top: 272
 	color: #A9B8C6; white-space: nowrap; }
 .flowSelName { font-weight: bold; color: #D3DEE8; }
 body.vw-flow .effectArea { top: 308dp; height: 510dp; }
+/* Graph (boards T15 / T16): the pictures on the page itself, their controls under them, no cards and no section names */
+body.vw-graph .sec { background-color: transparent; border-width: 0dp; padding: 0dp 12dp 0dp 0dp; }
+body.vw-graph .secTitle { display: none; }
+body.vw-graph .editFamily { gap: 28dp; }
+body.vw-graph .lfoGraph, body.vw-graph .graphBox, body.vw-graph .dlyGraph, body.vw-graph .spaceGraph, body.vw-graph .envGraph,
+body.vw-graph .eqGraph { margin-bottom: 14dp; }
+body.vw-graph .lfoGraph, body.vw-graph .graphBox, body.vw-graph .dlyGraph, body.vw-graph .spaceGraph, body.vw-graph .envGraph,
+body.vw-graph .eqGraph { height: 256dp; }

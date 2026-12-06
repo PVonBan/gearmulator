@@ -18,12 +18,19 @@ Framework:
         draw what is already on screen is skipped, and the search for tempo
         labels no longer runs before every frame.
 
+- [Fix] On macOS an idle editor no longer updates hundreds of times a second
+        when nothing on screen changes.
+
 Triplex R-330 / D-330 / X-330:
 
 - [Imp] New interface: a front panel in the JV-2080, RSP-550 and JP-8000
         looks with a 24-segment meter (IN | OUT), and an editor below it with
         Tabs, Flow and Graph views (Cmd/Ctrl+1 / 2 / 3). Flow draws each
         algorithm from the unit's block diagram.
+
+- [Imp] Flat knobs with a value ring, a display with program, name and
+        algorithm, values in % wet and dB, editor sections as cards, Flow
+        names the selected block.
 
 - [Imp] The ⋯ menu has Preset, Edit, Compare (with level-matching), View,
         MIDI (controller pages on CC 102 to 109), Unit and Help sections; the

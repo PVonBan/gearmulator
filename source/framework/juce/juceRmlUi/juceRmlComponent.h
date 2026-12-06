@@ -298,7 +298,7 @@ namespace juceRmlUi
 		uint32_t m_pendingUpdates = 0;
 		uint64_t m_unchangedFrames = 0;
 		float m_idleTick = 0.5f;
-		struct FrameStats { uint32_t updates = 0, enqueues = 0; std::array<uint32_t, 6> drawReasons{}; double start = 0.0; };
+		struct FrameStats { uint32_t updates = 0, enqueues = 0, immediate = 0; std::string hover; std::array<uint32_t, 6> drawReasons{}; double start = 0.0; };
 		FrameStats m_frameStats;	// seconds to the next frame nothing asked for, see update()	// frames dropped because they drew what the screen already showed
 		std::atomic<bool> m_renderDone;
 		double m_nextFrameTime;

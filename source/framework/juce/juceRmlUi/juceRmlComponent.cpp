@@ -1182,8 +1182,9 @@ namespace juceRmlUi
 			if (now - m_frameStats.start >= 10000.0)
 			{
 				const auto& r = m_frameStats.drawReasons;
-				std::fprintf(stderr, "Frame stats: %.2f updates/s, %u requests, unchanged %u, first %u, queued work %u, resources %u, not drawn yet %u, different %u, idle tick %.1f s\n",
-					m_frameStats.updates * 1000.0 / (now - m_frameStats.start), m_frameStats.enqueues, r[0], r[1], r[2], r[3], r[4], r[5], m_idleTick);
+				std::fprintf(stderr, "Frame stats: %.2f updates/s, %u requests, unchanged %u, first %u, queued work %u, resources %u, not drawn yet %u, different %u, idle tick %.1f s, %u asked for at once (hover %s)\n",
+					m_frameStats.updates * 1000.0 / (now - m_frameStats.start), m_frameStats.enqueues, r[0], r[1], r[2], r[3], r[4], r[5], m_idleTick,
+					m_frameStats.immediate, m_frameStats.hover.c_str());
 				m_frameStats = {};
 				m_frameStats.start = now;
 			}
@@ -1335,6 +1336,12 @@ namespace juceRmlUi
 			// 2 seconds; a frame that changed something or a request for one brings it back to 0.5.
 			if (visible)
 				m_idleTick = unchangedFrame ? std::min(m_idleTick * 2.0f, g_maxIdleTick) : g_minIdleTick;
+			if (m_rmlContext->GetNextUpdateDelay() < 0.001)
+			{
+				++m_frameStats.immediate;
+				if (auto* hover = m_rmlContext->GetHoverElement())
+					m_frameStats.hover = hover->GetAddress(false, false);
+			}
 			m_rmlContext->RequestNextUpdate(m_idleTick);
 			m_nextFrameTime = std::max(m_nextFrameTime, t + m_rmlContext->GetNextUpdateDelay());
 		}

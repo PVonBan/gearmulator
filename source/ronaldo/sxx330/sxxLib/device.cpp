@@ -190,10 +190,12 @@ namespace sxxLib
 		};
 
 		board->switchRead = [this](uint8_t row) -> uint8_t {
+			// a pressed key stays down for at least as long as the bypass restore holds it: a click's press and
+			// release can arrive in one block, too short for the firmware's scan (BYPASS did nothing on a quick click)
 			if (row == 0x7f)
-				return ~((m_downButtons >> 0) & 0xff);
+				return static_cast<uint8_t>(~((m_downButtons | m_latchedButtons) & 0xff));
 			if (row == 0xbf)
-				return ~((m_downButtons >> 8) & 0xff);
+				return static_cast<uint8_t>(~(((m_downButtons | m_latchedButtons) >> 8) & 0xff));
 
 			// HACK: prevent key long press
 			m_downButtons = 0;
@@ -252,6 +254,11 @@ namespace sxxLib
 				return;
 			const auto mask = static_cast<uint16_t>(1u << _index);
 			m_downButtons = static_cast<uint16_t>(_pressed ? (m_downButtons | mask) : (m_downButtons & ~mask));
+			if (_pressed)
+			{
+				m_latchedButtons = static_cast<uint16_t>(m_latchedButtons | mask);
+				m_latchSamples = kRestoreKeyHoldSamples;
+			}
 		});
 
 		m_frontPanel.evParam.addListener([this](const uint8_t& _page, const uint8_t& _paramIndex, const int32_t& _value) {
@@ -877,6 +884,17 @@ namespace sxxLib
 		}
 		else if (!m_restoreSamples)
 			restoreBypass(_samples);
+
+		if (m_latchedButtons)
+		{
+			if (m_latchSamples > _samples)
+				m_latchSamples -= static_cast<uint32_t>(_samples);
+			else
+			{
+				m_latchSamples = 0;
+				m_latchedButtons = 0;
+			}
+		}
 
 		m_meterSampleCounter += static_cast<uint32_t>(_samples);
 		if (m_meterSampleCounter >= kMeterSamplesPerEmit)

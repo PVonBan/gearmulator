@@ -161,6 +161,9 @@ namespace sxxLib
 
 		uint16_t m_downButtons = 0;
 
+		uint16_t m_latchedButtons = 0;	// pressed, held down at least m_latchSamples
+		uint32_t m_latchSamples = 0;
+
 		// Set whenever any MIDI reaches the device in sendMidi (external host/physical
 		// input AND the editor's own traffic). readMidiOut emits one MidiActivity pulse
 		// per block while set, which drives the editor's MIDI-activity LED.

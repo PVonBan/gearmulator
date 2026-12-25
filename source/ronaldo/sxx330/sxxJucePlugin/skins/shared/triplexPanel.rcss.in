@@ -327,3 +327,4 @@ body.vw-flow .effectArea .spaceGraph, body.vw-flow .effectArea .envGraph, body.v
 body.vw-flow .effectArea { overflow-y: auto; }
 /* boards T17 to T19: the active A or B in the unit's accent */
 .pb-abb.on { background-color: {color.accent}; color: #0B0B0B; }
+.pb .fpPower { width: 6.6em; justify-content: center; box-sizing: border-box; }	/* ON and BYPASS the same width: the bar does not shift */

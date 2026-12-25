@@ -40,6 +40,10 @@ OL-3S:
 
 Triplex R-330 / D-330 / X-330:
 
+- [Fix] A quick click on BYPASS did nothing: the key's press and release could
+        arrive before the firmware's scan saw it. A pressed key is now held for
+        at least 100 ms.
+
 - [Imp] New layout at its size on screen (boards T17 to T19): neutral greys,
         one accent colour per unit, larger text, the bypass in the preset bar,
         the bar's fold button opens and closes the editor, a note under the

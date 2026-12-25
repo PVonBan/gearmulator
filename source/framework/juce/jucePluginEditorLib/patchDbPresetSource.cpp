@@ -210,6 +210,9 @@ namespace jucePluginEditorLib
 				m_processor.addMidiEvent(ev);
 			}
 		}
+		// the controller asks the device for its sound behind these messages, so the editor shows what was restored
+		if (m_processor.hasController())
+			m_processor.getController().onStateLoaded();
 	}
 
 	bool PatchDbPresetSource::canSave() const

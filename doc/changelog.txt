@@ -26,7 +26,7 @@ Framework:
 
 - [Fix] Undo, redo and A/B moved the sound but not the knobs on DigiSpace and
         CandyVerb: the controller now reads the restored sound, as after a
-        project load.
+        project load. The same for OL-3S.
 
 - [Imp] An algorithm list can give each family a short name for the closed
         box ("Chorus › Space Chorus") and keep the long one in the menu.

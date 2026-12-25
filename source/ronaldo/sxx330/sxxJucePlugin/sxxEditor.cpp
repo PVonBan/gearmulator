@@ -207,18 +207,28 @@ namespace sxxJucePlugin
 		// Editor button (the skin's "folded" variable), the panel's bypass sits at the bar's end, the trim reads 0.0 dB
 		if (findChild("btEditor", false))
 		{
-			if (auto* fold = findChild("pbFold", false))
+			// The bar's own fold button folds through the bar and leaves the edit page closed: a copy of it, wired
+			// to the panel's Editor button (as the ⋯ menu's Editor entry is), takes its place
+			auto* fold = findChild("pbFold", false);
+			if (fold && fold->GetParentNode())
 			{
-				juceRmlUi::helper::setVisible(fold, true);
+				auto copy = fold->GetOwnerDocument()->CreateElement("button");
+				copy->SetId("pbFoldTriplex");
+				copy->SetClass("pb-ib", true);
+				copy->SetClass("pb-fold", true);
+				copy->SetAttribute("title", "Open or close the editor");
+				copy->SetInnerRML(fold->GetInnerRML());
+				auto* added = fold->GetParentNode()->InsertBefore(std::move(copy), fold);
+				juceRmlUi::helper::setVisible(fold, false);
 				if (auto* sep = findChild("pbFoldSep", false))
 					juceRmlUi::helper::setVisible(sep, true);
-				// same as the panel's Editor button and the ⋯ menu's Editor entry
-				juceRmlUi::EventListener::Add(fold, Rml::EventId::Click, [this](Rml::Event& _event)
+				juceRmlUi::EventListener::Add(added, Rml::EventId::Click, [this](Rml::Event&)
 				{
-					_event.StopPropagation();
 					if (auto* bt = findChild("btEditor", false))
 						bt->Click();
 				});
+				m_foldCopy = added;
+				syncFoldCopy();
 			}
 		}
 		m_presetUi->bar().setOutAlwaysOneDecimal(true);
@@ -245,6 +255,8 @@ namespace sxxJucePlugin
 		{
 			if (_name == "ctlPages" || _name == "ctlPage")
 				juce::MessageManager::callAsync([this, alive = m_alive] { if (*alive) applyControllerPage(); });
+			if (_name == "folded")
+				juce::MessageManager::callAsync([this, alive = m_alive] { if (*alive) syncFoldCopy(); });
 		});
 		installKeyboard();
 
@@ -591,6 +603,16 @@ namespace sxxJucePlugin
 		m.addSeparator();
 		m.addEntry("CC 102 to 109 move the page's 8 controls", false, false, {});
 		_menu.addSubMenu("Controller pages", std::move(m));
+	}
+
+	void Editor::syncFoldCopy()
+	{
+		if (!m_foldCopy)
+			return;
+		const auto* v = getProcessor().getSkinVariables().get("folded", pluginLib::SkinVariables::Scope::Instance);
+		const bool folded = !v || !std::holds_alternative<int64_t>(*v) || std::get<int64_t>(*v) != 0;
+		m_foldCopy->SetClass("folded", folded);
+		juceRmlUi::RmlComponent::requestUpdate(m_foldCopy);
 	}
 
 	void Editor::applyControllerPage()

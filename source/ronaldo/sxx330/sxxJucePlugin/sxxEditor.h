@@ -66,6 +66,8 @@ namespace sxxJucePlugin
 		std::vector<std::pair<std::string, std::vector<std::string>>> readControllerPages() const;
 		void addControllerPageMenu(juceRmlUi::Menu& _menu);
 		void applyControllerPage();
+		void syncFoldCopy();
+		Rml::Element* m_foldCopy = nullptr;	// the bar's fold button of boards T17 to T19
 		void addParameterMenuEntries(juceRmlUi::Menu& _menu, pluginLib::Parameter& _param) override;
 		void installKeyboard();
 		void updateAccessibleFocus();

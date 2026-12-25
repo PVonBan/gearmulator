@@ -159,3 +159,24 @@ Controller page 1 (R-330): Mix, Time, Pre-delay, Size, High cut, Low cut, ER lev
 
   Outside Triplex, from the same chat: Guitar Shop 0.5.2 interface fixes (queued in its own chat); the offered
   shared-skill write-ups (board method, photo-sampled palettes, twin-unit crossover, SRAM diff by two resets).
+
+## 2026-12-25: boards T17 to T19 built (owner approved T17 12/14, T18 and T19 12/16)
+
+Built on ui/2026-12-05, merged to main at db509c9, installed on the M1 only (old copies in
+~/Library/Audio/Plug-Ins/_old_triplex_1225_1150). Tested in Logic Pro and Studio One 7.
+
+Decisions taken in the build (reported to the owner):
+- rootScale stays 0.565; the T17 sizes are written in pt and the token generator turns pt into dp.
+- Undo and redo buttons are in the shared preset bar, so every TUS effect has them (DigiSpace, OL-3S, CandyVerb too).
+- BYPASS moves into the bar for Triplex only; the bar's fold button opens and closes the editor like the
+  panel's Editor button.
+- The closed algorithm box shows a short family name ("Chorus › Space Chorus"); the menu keeps the full one.
+- The Flow view's card shows its controls alone (the graphs are in the Graph view): with them it did not fit.
+- Graph view scale: about 1.85 on the X and D as on the boards, 1.35 on the R (three graphs side by side).
+- The active A or B shows in the unit's accent; ON and BYPASS are the same width.
+- Controller pages: the script's Main page (Input, Algorithm, Mix, Volume) and one page per group already
+  exist, so no new data file.
+
+Bugs found and fixed on the way: undo / redo / A/B did nothing on Triplex (non-sysex state), moved the sound
+but not the knobs on DigiSpace, CandyVerb and OL-3S; a quick click on BYPASS was missed; the folded OL-3S
+picture was squashed; knob rows overflowed their cards in Tabs and Flow.

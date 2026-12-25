@@ -54,8 +54,13 @@ namespace jucePluginEditorLib
 
 	void PresetSource::restoreState(const std::vector<uint8_t>& _state)
 	{
-		if (!_state.empty())
-			m_processor.getPlugin().setState(_state);
+		if (_state.empty())
+			return;
+		m_processor.getPlugin().setState(_state);
+		// as after a project load: a controller that keeps its own copy of the sound (DigiSpace, CandyVerb) reads it
+		// again, or undo, redo and A/B change the sound and leave the knobs where they were
+		if (m_processor.hasController())
+			m_processor.getController().onStateLoaded();
 	}
 
 	PresetBar::PresetBar(Editor& _editor, PresetSource& _source, Options _options)

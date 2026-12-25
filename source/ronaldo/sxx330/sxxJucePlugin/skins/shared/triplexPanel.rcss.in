@@ -202,3 +202,128 @@ body.vw-graph .lfoGraph, body.vw-graph .graphBox, body.vw-graph .dlyGraph, body.
 body.vw-graph .eqGraph { margin-bottom: 14dp; }
 body.vw-graph .lfoGraph, body.vw-graph .graphBox, body.vw-graph .dlyGraph, body.vw-graph .spaceGraph, body.vw-graph .envGraph,
 body.vw-graph .eqGraph { height: 256dp; }
+
+/* ==== boards T17 (X-330, approved 12/14), T18 (R-330) and T19 (D-330, approved 12/16): the whole window at its size
+   on screen. Lengths in pt are the boards' points at 100 % (the generator turns them into this skin's dp). The rules
+   repeat the selectors above, so they win; the window is 1040 x 590 pt open, 1040 x 206 pt folded ================ */
+body { width: 1040pt; height: 590pt; decorator: none; background-color: {color.editPage}; }
+body.folded { height: 206pt; }
+.background { display: none; }
+.pbhost { width: 1040pt; height: 38pt; font-size: 14.07pt; }
+.pbrowserhost { font-size: 14.07pt; }
+.unit { top: 38pt; width: 1040pt; height: 552pt; }
+body.folded .unit { height: 168pt; }
+
+/* the panel: 168 pt, the brand column, Input, the display with its arrows and the meter, the algorithm, Mix, Volume;
+   Editor under the logo, About bottom right */
+.fp { width: 1040pt; height: 168pt; padding: 14pt 20pt; align-items: flex-start; decorator: none; background-color: {color.panel};
+	border-top: 1pt {color.panelTop}; border-bottom: 1pt {color.editLine}; }
+.fpLabel { width: 128pt; height: 138pt; flex: 0 0 128pt; margin-right: 16pt; }
+.fpMaker { top: 0pt; font-size: 11pt; line-height: 13pt; font-weight: 600; color: {color.panelText}; }
+.fpModel { top: 26pt; font-size: 32pt; line-height: 32pt; }
+.fpSub { font-size: 10pt; line-height: 13pt; font-weight: 600; letter-spacing: 0.8pt; color: {color.panelText}; }
+.fpSub1 { top: 71pt; }
+.fpSub2 { top: 84pt; }
+.fpGroup { flex: 1 1 auto; height: 140pt; justify-content: flex-start; gap: 16pt; }
+.fpCol { gap: 8pt; }
+.fpBand { height: auto; }
+.fpMeterBand { height: 0pt; }
+.fpKnobBand { width: 76pt; justify-content: flex-start; gap: 6pt; }
+.fpKLabel { font-size: 12pt; line-height: 14pt; height: 14pt; font-weight: 600; letter-spacing: 0.5pt; color: {color.panelText}; }
+.fpKValue { font-size: 12pt; line-height: 14pt; height: 14pt; font-weight: 600; color: {color.panelText}; }
+.fpKnob { width: 48pt; height: 48pt; margin: 7pt 0pt; }
+.fpKnobMain { width: 56pt; height: 56pt; }
+.fpDispRow { gap: 6pt; }
+.fpDisplay { width: 330pt; height: 86pt; padding: 5pt; border-radius: 8pt; gap: 5pt; }
+.fpScreen { border-radius: 4pt; }
+.fpScrLines { left: 14pt; right: 8pt; }
+.fpScrProg { font-size: 11pt; line-height: 14pt; }
+.fpScrName { font-size: 17pt; line-height: 22pt; }
+.fpScrAlgo { font-size: 12pt; line-height: 15pt; }
+.fpDigits { width: 70pt; flex: 0 0 70pt; border-radius: 4pt; line-height: 76pt; font-size: 40pt; }
+.fpArrows { gap: 4pt; width: 32pt; }
+.fpArrow { width: 32pt; height: 41pt; border: 1pt {color.line}; border-radius: 6pt; }
+.fpArrow svg { width: 14pt; height: 14pt; margin: 13.5pt 9pt; }
+.fpMeterBand.fpMeter { width: 330pt; height: auto; gap: 4pt; }
+.fpMeterRow { gap: 6pt; height: 7pt; }
+.fpCh { width: 10pt; font-size: 10pt; line-height: 7pt; font-weight: 600; color: {color.panelText}; }
+.fpLeds { gap: 2pt; height: 7pt; }
+.fpLeds .led { height: 7pt; }
+.fpLeds .led, .fpLeds .led.ledGreen, .fpLeds .led.ledYellow, .fpLeds .led.ledRed { background-color: {color.meterUnlit}; }
+.fpMeterFoot { gap: 10pt; margin-top: 0pt; padding-left: 16pt; }
+.fpSel { gap: 0pt; padding: 0pt; border: 1pt {color.line}; border-radius: 4pt; }
+.fpSelBtn { width: 32pt; height: 20pt; padding: 0pt; line-height: 20pt; text-align: center; font-size: 10pt; border-radius: 0pt; color: {color.textDim};
+	background-color: {color.surface}; }
+.fpSelBtn.on { color: {color.editPage}; background-color: {color.accent}; }
+.fpScale { font-size: 10pt; font-weight: 500; color: {color.panelText}; }
+.fpAlgoBand { width: 200pt; height: 102pt; }
+.fpAlgoLabel { font-size: 12pt; }
+.fpAlgo { top: 20pt; width: 200pt; height: 32pt; line-height: 30pt; font-size: 12pt; font-weight: 600; padding: 0pt 26pt 0pt 10pt; border: 1pt {color.line};
+	border-radius: 6pt; }
+.fpAlgoNote { position: absolute; top: 58pt; left: 0pt; font-size: 11pt; line-height: 15pt; color: {color.panelText}; white-space: nowrap; }
+.fpFootBtn { height: 28pt; line-height: 26pt; width: auto; padding: 0pt 12pt; font-size: 12pt; font-weight: 600; border: 1pt {color.line}; border-radius: 6pt; }
+.fpEditor { left: 20pt; bottom: 16pt; }
+.fpAbout { right: 20pt; bottom: 8pt; }
+.fpEditor, .fpAbout { gap: 6pt; }
+.edIcon { width: 10pt; height: 10pt; }
+.fpAbout .edIcon { width: 11pt; height: 11pt; }
+body:not(.folded) .fpEditor { color: {color.text}; border-color: {color.line}; background-color: {color.surface}; }
+
+/* the knobs: a ring 4 pt out from the face, 3 pt wide; on the X-330 a dark plate under each panel knob (the arc stands
+   out from the blue) */
+.knobArc { left: -5.5pt; top: -5.5pt; right: -5.5pt; bottom: -5.5pt; stroke-width: 3pt; }
+.knobPointer { stroke-width: 2.5pt; color: #ECECEF; }
+.knobArcTrack { color: #3A3A42; }
+.knobPlate { position: absolute; left: -7pt; top: -7pt; right: -7pt; bottom: -7pt; pointer-events: none; decorator: image(knobPlate.png contain);
+	display: {color.plateDisplay}; }
+
+/* the bar's bypass (moved from the panel by the editor): the power symbol and the word */
+.pb .fpPower { height: 2em; padding: 0em 0.7em; gap: 0.4em; border-radius: 0.28em; font-size: 0.8em; letter-spacing: 0.04em; }
+.pb .pwIcon { width: 1em; height: 1em; }
+
+/* the editor: 384 pt under the panel. The bar of views 44 pt, the tabs 40 pt, the content 300 pt (Flow 340 pt) */
+#page_1_param { background-color: {color.editPage}; }
+.edBar { width: 1040pt; height: 44pt; border-bottom: 1pt {color.editLine}; }
+.vwSwitch { left: 16pt; top: 8.5pt; height: 27pt; padding: 3pt; gap: 2pt; border: 1pt {color.editLine}; border-radius: 8pt; }
+.vwBtn { gap: 6pt; width: auto; height: 21pt; line-height: 21pt; padding: 0pt 12pt; font-size: 12pt; border-radius: 6pt; }
+#vwTabs, #vwGraph { border-radius: 6pt; }
+.vwIcon { width: 14pt; height: 14pt; }
+.grpHint, body.vw-flow .grpHint, body.vw-graph .grpHint { top: 15pt; right: 16pt; font-size: 11pt; color: {color.editHint}; }
+.grpTabs, body.vw-graph .grpTabs { top: 44pt; width: 1040pt; height: 40pt; padding-left: 8pt; border-bottom: 1pt {color.editLine}; }
+.grpTab { position: relative; height: 39pt; line-height: 37pt; padding: 0pt 14pt; font-size: 12pt; border-bottom: 2pt transparent; }
+.grpTab.selected, .grpTab.selected:hover { border-bottom: 2pt {color.accent}; }
+.grpTab.dimmed, .grpTab.dimmed:hover { color: {color.editTextDim}; }
+.tabDots { display: none; position: absolute; left: 14pt; right: 14pt; bottom: 9pt; height: 1.5pt; decorator: image(tabDots.png fill); pointer-events: none; }
+.grpTab.dimmed .tabDots { display: block; }
+body.vw-tabs .effectArea, body.vw-graph .effectArea { left: 16pt; top: 100pt; width: 1008pt; height: 268pt; }
+body.vw-flow .flowChain { left: 16pt; top: 44pt; width: 1008pt; height: 128pt; padding: 0pt; border-bottom: 0pt; }
+body.vw-flow .flowSel { left: 16pt; top: 176pt; height: 22pt; line-height: 22pt; font-size: 12pt; }
+body.vw-flow .effectArea { left: 16pt; top: 202pt; width: 1008pt; height: 172pt; }
+.editFamily { gap: 12pt; width: 1008pt; }
+.sec { border: 1pt {color.editLine}; border-radius: 8pt; padding: 4pt 12pt 10pt 12pt; }
+.secTitle { height: 26pt; line-height: 26pt; font-size: 13pt; letter-spacing: 1pt; color: {color.editHint}; }
+.knobItem, .knobItem.knobCompact { width: 76pt; }
+.knobTitle, .knobCompact .knobTitle { width: 76pt; height: 18pt; }
+.knobTitleText, .knobCompact .knobTitleText { width: 76pt; bottom: 2pt; font-size: 12pt; line-height: 14pt; letter-spacing: 0.5pt; color: {color.editHint}; }
+.knobFace, .knobCompact .knobFace { width: 76pt; height: 62pt; }
+.knobBtn, .knobCompact .knobBtn { left: 14pt; top: 7pt; width: 48pt; height: 48pt; }
+.knobValue, .knobCompact .knobValue { height: 18pt; line-height: 18pt; font-size: 12pt; }
+.segFace { width: 72pt; height: 62pt; gap: 4pt; }
+.segBtn, .seg4 .segBtn { height: 22pt; line-height: 20pt; font-size: 11pt; border-radius: 5pt; }
+.comboFace { width: 72pt; height: 62pt; }
+.cellCombo { width: 72pt; height: 26pt; line-height: 24pt; font-size: 11pt; }
+.routeLabel { width: 72pt; font-size: 11pt; }
+.flBlk { min-height: 48pt; }
+.flBlk.flSm { min-height: 36pt; }
+.flName { font-size: 12pt; text-transform: none; }
+.flSub { font-size: 11pt; }
+.flSm .flName { font-size: 12pt; }
+body.vw-graph .lfoGraph, body.vw-graph .graphBox, body.vw-graph .dlyGraph, body.vw-graph .spaceGraph, body.vw-graph .envGraph,
+body.vw-graph .eqGraph { height: 146pt; }
+.fpPowerCol { display: none; }
+/* board T17 Flow: the selected block's card holds its controls alone (its graphs are in the Graph view), so it fits */
+body.vw-flow .effectArea .graphBox, body.vw-flow .effectArea .lfoGraph, body.vw-flow .effectArea .dlyGraph,
+body.vw-flow .effectArea .spaceGraph, body.vw-flow .effectArea .envGraph, body.vw-flow .effectArea .eqGraph { display: none; }
+body.vw-flow .effectArea { overflow-y: auto; }
+/* boards T17 to T19: the active A or B in the unit's accent */
+.pb-abb.on { background-color: {color.accent}; color: #0B0B0B; }

@@ -2,9 +2,9 @@
 /* Triplex front panel and the editor's accents (board T14), shared by the three skins; colours per plug-in */
 .fpHidden { display: none; }
 .fpLabel { position: relative; width: 193dp; height: 200dp; flex: 0 0 193dp; margin-right: 28dp; }
-.fpMaker { position: absolute; top: 0dp; left: 0dp; font-size: 17dp; font-weight: bold; color: #0B0B0B; line-height: 17dp; }
+.fpMaker { position: absolute; top: 0dp; left: 0dp; font-size: 17dp; font-weight: bold; color: #F2F6FA; line-height: 17dp; }
 .fpModel { position: absolute; top: 37dp; left: 0dp; font-size: 44dp; font-weight: bold; font-style: italic; color: #0B0B0B; line-height: 44dp; }
-.fpSub { position: absolute; left: 0dp; font-size: 13.5dp; font-weight: bold; color: #0B0B0B; letter-spacing: 1dp; line-height: 13.5dp; }
+.fpSub { position: absolute; left: 0dp; font-size: 13.5dp; font-weight: bold; color: #F2F6FA; letter-spacing: 1dp; line-height: 13.5dp; }
 .fpSub1 { top: 105.5dp; }
 .fpSub2 { top: 123dp; }
 .fpGroup { flex: 1 1 auto; height: 200dp; display: flex; flex-direction: row; justify-content: center; align-items: flex-start; gap: 28dp; }
@@ -12,8 +12,8 @@
 .fpBand { height: 119dp; }
 .fpMeterBand { height: 73dp; }
 .fpKnobBand { display: flex; flex-direction: column; align-items: center; justify-content: space-between; width: 96dp; }
-.fpKLabel { font-size: 14dp; font-weight: bold; color: #0B0B0B; letter-spacing: 1dp; line-height: 13dp; height: 13dp; }
-.fpKValue { font-size: 15dp; font-weight: bold; color: #0B0B0B; line-height: 13dp; height: 13dp; }
+.fpKLabel { font-size: 14dp; font-weight: bold; color: #F2F6FA; letter-spacing: 1dp; line-height: 13dp; height: 13dp; }
+.fpKValue { font-size: 15dp; font-weight: bold; color: #F2F6FA; line-height: 13dp; height: 13dp; }
 .fpKnob { position: relative; width: 50dp; height: 50dp; }
 .fpKnobMain { width: 58dp; height: 58dp; }
 .fpDispRow { display: flex; flex-direction: row; gap: 8dp; }
@@ -23,23 +23,23 @@
 .fpLcdSmall { width: 112dp; flex: 0 0 112dp; }
 .fpLcdLarge { flex: 1 1 auto; }
 .fpArrows { display: flex; flex-direction: column; gap: 5dp; width: 52dp; }
-.fpArrow { width: 52dp; height: 57dp; border: 1dp #3A5068; border-radius: 8dp; background-color: #22303F; }
-.fpArrow:hover { background-color: #2C3C50; }
+.fpArrow { width: 52dp; height: 57dp; border: 1dp #767682; border-radius: 8dp; background-color: #2A2A30; }
+.fpArrow:hover { background-color: #33333A; }
 .fpArrow svg { width: 26dp; height: 26dp; margin: 15dp 12dp; pointer-events: none; }
 .fpMeter { width: 524dp; display: flex; flex-direction: column; gap: 4dp; }
 .fpMeterRow { display: flex; flex-direction: row; align-items: center; gap: 8dp; height: 14dp; }
-.fpCh { width: 13dp; font-size: 13dp; font-weight: bold; color: #0B0B0B; line-height: 13dp; }
+.fpCh { width: 13dp; font-size: 13dp; font-weight: bold; color: #F2F6FA; line-height: 13dp; }
 .fpLeds { flex: 1 1 auto; display: flex; flex-direction: row; gap: 2dp; height: 9dp; }
 .fpLeds .led { flex: 1 1 0dp; width: auto; height: 9dp; }
 .fpMeterFoot { display: flex; flex-direction: row; align-items: center; gap: 13dp; margin-top: 2dp; }
-.fpSel { display: flex; flex-direction: row; gap: 3dp; padding: 2dp; border: 1dp #3A5068; border-radius: 8dp; background-color: #0F1620; }
-.fpSelBtn { height: 26dp; padding: 0dp 12dp; line-height: 26dp; font-size: 14dp; font-weight: bold; color: #D3DEE8; border-radius: 6dp; }
-.fpSelBtn.on { color: #FF8A3D; background-color: #3A2414; }
-.fpScale { flex: 1 1 auto; display: flex; flex-direction: row; justify-content: space-between; font-size: 13dp; color: #0B0B0B; }
+.fpSel { display: flex; flex-direction: row; gap: 3dp; padding: 2dp; border: 1dp #767682; border-radius: 8dp; background-color: #0E0E10; }
+.fpSelBtn { height: 26dp; padding: 0dp 12dp; line-height: 26dp; font-size: 14dp; font-weight: bold; color: #B9B9C2; border-radius: 6dp; }
+.fpSelBtn.on { color: #F9A870; background-color: #3A2414; }
+.fpScale { flex: 1 1 auto; display: flex; flex-direction: row; justify-content: space-between; font-size: 13dp; color: #F2F6FA; }
 .fpAlgoBand { position: relative; width: 335dp; }
 .fpAlgoLabel { position: absolute; top: 0dp; left: 0dp; }
-.fpAlgo { position: absolute; top: 39dp; left: 0dp; width: 335dp; height: 41dp; line-height: 41dp; font-size: 18dp; color: #F2F6FA; text-align: left;
-	background-color: #0F1620; border: 1dp #3A5068; border-radius: 8dp; padding: 0dp 12dp; box-sizing: border-box; }
+.fpAlgo { position: absolute; top: 39dp; left: 0dp; width: 335dp; height: 41dp; line-height: 41dp; font-size: 18dp; color: #ECECEF; text-align: left;
+	background-color: #0E0E10; border: 1dp #767682; border-radius: 8dp; padding: 0dp 12dp; box-sizing: border-box; }
 .fpPowerBand { display: flex; flex-direction: column; justify-content: center; }
 .fpPower { display: flex; flex-direction: row; align-items: center; gap: 8dp; height: 41dp; padding: 0dp 14dp; border-radius: 8dp; font-size: 15dp; font-weight: bold;
 	border: 1dp #5BC98A; background-color: #17281F; color: #5BC98A; }
@@ -48,8 +48,8 @@
 .fpPower:ledOn .pwOn { display: none; }
 .fpPower:ledOn .pwOff { display: inline; }
 .fpFootBtn { position: absolute; bottom: 15dp; width: 124dp; height: 36dp; line-height: 34dp; text-align: center; font-size: 17dp; font-weight: bold;
-	color: #F2F6FA; background-color: #22303F; border: 1dp #3A5068; border-radius: 8dp; box-sizing: border-box; }
-.fpFootBtn:hover { background-color: #2C3C50; }
+	color: #ECECEF; background-color: #2A2A30; border: 1dp #767682; border-radius: 8dp; box-sizing: border-box; }
+.fpFootBtn:hover { background-color: #33333A; }
 .fpEditor { left: 31dp; }
 .fpAbout { right: 31dp; }
 .fpEditor, .fpAbout { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 8dp; }
@@ -62,13 +62,13 @@
 .fpPower:ledOn .pwIconOff { display: block; }
 body:not(.folded) .fpEditor .edOpen { display: block; }
 body:not(.folded) .fpEditor .edClosed { display: none; }
-body:not(.folded) .fpEditor { color: #FF8A3D; border-color: #FF8A3D; background-color: #3A2414; }
+body:not(.folded) .fpEditor { color: #F9A870; border-color: #F9A870; background-color: #3A2414; }
 
 /* editor views: the accent of the selected view, group and block */
-.vwBtn.selected { color: #FF8A3D; border-color: #FF8A3D; background-color: #3A2414; }
-.grpTab.selected { color: #FF8A3D; border-color: #FF8A3D; background-color: #3A2414; }
-.flBlk.selected { border: 2dp #FF8A3D; background-color: #3A2414; }
-.sec.grpSelected { border-color: #FF8A3D; }
+.vwBtn.selected { color: #F9A870; border-color: #F9A870; background-color: #3A2414; }
+.grpTab.selected { color: #F9A870; border-color: #F9A870; background-color: #3A2414; }
+.flBlk.selected { border: 2dp #F9A870; background-color: #3A2414; }
+.sec.grpSelected { border-color: #F9A870; }
 
 /* the displays: the LCD's canvas fills the display inside its padding (the canvas is absolute, 100% of the nearest
    positioned box: without these it took the whole panel) */
@@ -100,12 +100,12 @@ knob.knobFlat { spriteprefix: none; decorator: image(knobFace.png contain); }
 .knobArc { position: absolute; left: -7dp; top: -7dp; right: -7dp; bottom: -7dp; pointer-events: none; stroke-width: 4dp; }
 .knobPointer { position: absolute; left: 0dp; top: 0dp; right: 0dp; bottom: 0dp; pointer-events: none; stroke-width: 2.5dp; color: #EDEDED; }
 .knobArcTrack { color: #2A2A30; }
-.knobArcValue { color: #FF8A3D; }
+.knobArcValue { color: #F9A870; }
 body { font-family: Inter; }
 /* the preset field of board T14: dark, the name in the unit's colour */
 .pb-name { background-color: #161618; border-color: #34343a; }
-.pb-name:hover { border-color: #FF8A3D; }
-.pb-text, .pb-num { color: #FF8A3D; }
+.pb-name:hover { border-color: #F9A870; }
+.pb-text, .pb-num { color: #F9A870; }
 /* the algorithm box: the family dim before the name, a caret at the right (board T14) */
 .cbFamily { color: #A9B8C6; }
 .fpAlgo { decorator: image(triplexCaret.png contain right center); padding-right: 40dp; }
@@ -113,42 +113,42 @@ body { font-family: Inter; }
 
 /* ---- the editor of boards T15 / T16 (and the R-330 to match): one bar with the view switch and the hint, a row of
    text tabs, the sections as cards of flat knobs with their values under them; in the Tabs view no graphs --------- */
-#page_1_param { left: 0dp; top: 245dp; width: 1753dp; height: 824dp; background-color: #0F1620; }
+#page_1_param { left: 0dp; top: 245dp; width: 1753dp; height: 824dp; background-color: #121214; }
 .bottomBar { display: none; }
-.edBar { left: 0dp; top: 0dp; width: 1753dp; height: 70dp; background-color: #18222E; border-bottom: 1dp #3A5068; box-sizing: border-box; }
+.edBar { left: 0dp; top: 0dp; width: 1753dp; height: 70dp; background-color: #1C1C20; border-bottom: 1dp #3E3E47; box-sizing: border-box; }
 .vwSwitch { position: absolute; left: 22dp; top: 11dp; height: 46dp; padding: 4dp; box-sizing: border-box; gap: 2dp;
-	background-color: #101013; border: 1dp #3A5068; border-radius: 9dp; }
+	background-color: #0E0E10; border: 1dp #3E3E47; border-radius: 9dp; }
 .vwBtn { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 9dp; width: 106dp; height: 36dp; line-height: 36dp;
-	font-size: 17dp; font-weight: 600; color: #D3DEE8; background-color: transparent; border: 0dp; border-radius: 7dp; }
+	font-size: 17dp; font-weight: 600; color: #ECECEF; background-color: transparent; border: 0dp; border-radius: 7dp; }
 #vwTabs, #vwGraph { border-radius: 7dp; }
-.vwBtn:hover { background-color: #18222E; }
-.vwBtn.selected, .vwBtn.selected:hover { color: #FF8A3D; background-color: #3A2414; border: 0dp; }
+.vwBtn:hover { background-color: #1C1C20; }
+.vwBtn.selected, .vwBtn.selected:hover { color: #F9A870; background-color: #3A2414; border: 0dp; }
 .vwIcon { width: 16dp; height: 16dp; pointer-events: none; }
-.vwBtn.selected .vwIcon { image-color: #FF8A3D; }
-.grpHint, body.vw-flow .grpHint, body.vw-graph .grpHint { top: 26dp; right: 22dp; font-size: 16dp; color: #A9B8C6; }
+.vwBtn.selected .vwIcon { image-color: #F9A870; }
+.grpHint, body.vw-flow .grpHint, body.vw-graph .grpHint { top: 26dp; right: 22dp; font-size: 16dp; color: #B9B9C2; }
 .grpTabs, body.vw-graph .grpTabs { left: 0dp; top: 70dp; width: 1753dp; height: 52dp; gap: 0dp; padding-left: 15dp; box-sizing: border-box;
-	background-color: #18222E; border-bottom: 1dp #3A5068; }
-.grpTab { height: 51dp; line-height: 49dp; padding: 0dp 20dp; min-width: 0dp; font-size: 17dp; font-weight: 600; color: #D3DEE8;
+	background-color: #1C1C20; border-bottom: 1dp #3E3E47; }
+.grpTab { height: 51dp; line-height: 49dp; padding: 0dp 20dp; min-width: 0dp; font-size: 17dp; font-weight: 600; color: #ECECEF;
 	background-color: transparent; border: 0dp; border-radius: 0dp; border-bottom: 3dp transparent; }
 .grpTab:hover { background-color: transparent; color: #FFFFFF; }
-.grpTab.selected, .grpTab.selected:hover { color: #FF8A3D; background-color: transparent; border-bottom: 3dp #FF8A3D; }
-.grpTab.dimmed, .grpTab.dimmed:hover { color: #677481; background-color: transparent; border-color: transparent; }
+.grpTab.selected, .grpTab.selected:hover { color: #F9A870; background-color: transparent; border-bottom: 3dp #F9A870; }
+.grpTab.dimmed, .grpTab.dimmed:hover { color: #8E8E99; background-color: transparent; border-color: transparent; }
 body.vw-tabs .effectArea, body.vw-graph .effectArea { left: 22dp; top: 140dp; width: 1709dp; height: 660dp; }
-body.vw-flow .flowChain { left: 22dp; top: 84dp; width: 1709dp; height: 140dp; border-bottom: 1dp #3A5068; }
+body.vw-flow .flowChain { left: 22dp; top: 84dp; width: 1709dp; height: 140dp; border-bottom: 1dp #3E3E47; }
 body.vw-flow .effectArea { left: 22dp; top: 236dp; width: 1709dp; height: 570dp; }
 .flowChain { top: 70dp; }
 
 /* a section: a card, its name in capitals, one row of cells */
-.sec { background-color: #18222E; border: 1dp #3A5068; border-radius: 9dp; padding: 6dp 16dp 14dp 16dp; }
-.secTitle { height: 40dp; line-height: 40dp; font-size: 16dp; font-weight: 600; letter-spacing: 1.5dp; color: #D3DEE8; text-transform: uppercase; }
+.sec { background-color: #1C1C20; border: 1dp #3E3E47; border-radius: 9dp; padding: 6dp 16dp 14dp 16dp; }
+.secTitle { height: 40dp; line-height: 40dp; font-size: 16dp; font-weight: 600; letter-spacing: 1.5dp; color: #ECECEF; text-transform: uppercase; }
 .knobItem { width: 100dp; height: auto; }
 .knobTitle { width: 100dp; height: 22dp; }
-.knobTitleText { width: 100dp; bottom: 2dp; font-size: 14dp; line-height: 17dp; font-weight: 600; letter-spacing: 1dp; color: #D3DEE8;
+.knobTitleText { width: 100dp; bottom: 2dp; font-size: 14dp; line-height: 17dp; font-weight: 600; letter-spacing: 1dp; color: #ECECEF;
 	text-transform: uppercase; white-space: nowrap; }
 .knobFace { width: 100dp; height: 78dp; }
 .knobBack { display: none; }
 .knobBtn { left: 25dp; top: 14dp; width: 50dp; height: 50dp; }
-.knobValue { height: 26dp; line-height: 26dp; min-width: 0dp; padding: 0dp; font-size: 16dp; font-weight: 600; color: #D3DEE8;
+.knobValue { height: 26dp; line-height: 26dp; min-width: 0dp; padding: 0dp; font-size: 16dp; font-weight: 600; color: #ECECEF;
 	background-color: transparent; border: 0dp; }
 .editFamily { justify-content: flex-start; gap: 16dp; width: 1709dp; }
 body.vw-tabs .graphBox, body.vw-tabs .lfoGraph, body.vw-tabs .envGraph, body.vw-tabs .dlyGraph, body.vw-tabs .spaceGraph,
@@ -158,14 +158,14 @@ body.vw-tabs .knobSpacer { display: none; }
 body.vw-flow .grpTabs { display: none; }
 body.vw-flow .flowChain { top: 70dp; height: 156dp; padding: 16dp 0dp 14dp 0dp; }
 body.vw-flow .effectArea { top: 236dp; }
-.flBlk, .flEnd { background-color: #18222E; border: 1dp #3A5068; }
-.flBlk:hover { background-color: #3A5068; }
+.flBlk, .flEnd { background-color: #1C1C20; border: 1dp #3E3E47; }
+.flBlk:hover { background-color: #3E3E47; }
 .flWire { background-color: #5BC98A; }
 .flPar { border-left: 2dp #5BC98A; border-right: 2dp #5BC98A; }
-.flName { color: #D3DEE8; text-transform: uppercase; }
-.flSub { color: #A9B8C6; }
-.flBlk.selected { border: 2dp #FF8A3D; background-color: #3A2414; }
-.flBlk.selected .flName { color: #FF8A3D; }
+.flName { color: #ECECEF; text-transform: uppercase; }
+.flSub { color: #B9B9C2; }
+.flBlk.selected { border: 2dp #F9A870; background-color: #3A2414; }
+.flBlk.selected .flName { color: #F9A870; }
 /* the compact cells look the same as the others now (boards T15 / T16) */
 .knobItem.knobCompact { width: 100dp; height: auto; }
 .knobCompact .knobTitle, .knobCompact .knobTitleText { width: 100dp; }
@@ -181,19 +181,19 @@ body.vw-flow .effectArea { top: 280dp; height: 530dp; }
 .flBlk.flSm { min-height: 44dp; }
 /* the choices and menus in the cards (boards T15 / T16): dark, the one set in the unit's colour */
 .segFace { width: 96dp; height: 78dp; gap: 3dp; }
-.segBtn, .seg4 .segBtn { height: 22dp; line-height: 20dp; font-size: 14dp; font-weight: 600; color: #D3DEE8;
-	background-color: #101013; border: 1dp #3A5068; border-radius: 5dp; }
-.segBtn:hover { color: #FFFFFF; border-color: #A9B8C6; }
-.segBtn:checked, .segBtn:checked:hover { color: #FF8A3D; background-color: #3A2414; border-color: #FF8A3D; }
+.segBtn, .seg4 .segBtn { height: 22dp; line-height: 20dp; font-size: 14dp; font-weight: 600; color: #ECECEF;
+	background-color: #0E0E10; border: 1dp #3E3E47; border-radius: 5dp; }
+.segBtn:hover { color: #FFFFFF; border-color: #B9B9C2; }
+.segBtn:checked, .segBtn:checked:hover { color: #F9A870; background-color: #3A2414; border-color: #F9A870; }
 .comboFace { width: 96dp; height: 78dp; }
-.cellCombo { width: 96dp; height: 34dp; line-height: 32dp; font-size: 15dp; font-weight: 600; color: #D3DEE8;
-	background-color: #101013; border: 1dp #3A5068; border-radius: 6dp; }
-.cellCombo:hover { border-color: #FF8A3D; }
-.routeLabel { width: 96dp; font-size: 14dp; color: #A9B8C6; }
+.cellCombo { width: 96dp; height: 34dp; line-height: 32dp; font-size: 15dp; font-weight: 600; color: #ECECEF;
+	background-color: #0E0E10; border: 1dp #3E3E47; border-radius: 6dp; }
+.cellCombo:hover { border-color: #F9A870; }
+.routeLabel { width: 96dp; font-size: 14dp; color: #B9B9C2; }
 .flowSel { display: none; }
 body.vw-flow .flowSel { display: block; position: absolute; left: 22dp; top: 272dp; height: 30dp; line-height: 30dp; font-size: 16dp;
-	color: #A9B8C6; white-space: nowrap; }
-.flowSelName { font-weight: bold; color: #D3DEE8; }
+	color: #B9B9C2; white-space: nowrap; }
+.flowSelName { font-weight: bold; color: #ECECEF; }
 body.vw-flow .effectArea { top: 308dp; height: 510dp; }
 /* Graph (boards T15 / T16): the pictures on the page itself, their controls under them, no cards and no section names */
 body.vw-graph .sec { background-color: transparent; border-width: 0dp; padding: 0dp 12dp 0dp 0dp; }
@@ -203,3 +203,128 @@ body.vw-graph .lfoGraph, body.vw-graph .graphBox, body.vw-graph .dlyGraph, body.
 body.vw-graph .eqGraph { margin-bottom: 14dp; }
 body.vw-graph .lfoGraph, body.vw-graph .graphBox, body.vw-graph .dlyGraph, body.vw-graph .spaceGraph, body.vw-graph .envGraph,
 body.vw-graph .eqGraph { height: 256dp; }
+
+/* ==== boards T17 (X-330, approved 12/14), T18 (R-330) and T19 (D-330, approved 12/16): the whole window at its size
+   on screen. Lengths in pt are the boards' points at 100 % (the generator turns them into this skin's dp). The rules
+   repeat the selectors above, so they win; the window is 1040 x 590 pt open, 1040 x 206 pt folded ================ */
+body { width: 1840.71dp; height: 1044.25dp; decorator: none; background-color: #121214; }
+body.folded { height: 364.6dp; }
+.background { display: none; }
+.pbhost { width: 1840.71dp; height: 67.26dp; font-size: 24.9dp; }
+.pbrowserhost { font-size: 24.9dp; }
+.unit { top: 67.26dp; width: 1840.71dp; height: 976.99dp; }
+body.folded .unit { height: 297.35dp; }
+
+/* the panel: 168 pt, the brand column, Input, the display with its arrows and the meter, the algorithm, Mix, Volume;
+   Editor under the logo, About bottom right */
+.fp { width: 1840.71dp; height: 297.35dp; padding: 24.78dp 35.4dp; align-items: flex-start; decorator: none; background-color: #2B6B98;
+	border-top: 1.77dp #4A8AB8; border-bottom: 1.77dp #3E3E47; }
+.fpLabel { width: 226.55dp; height: 244.25dp; flex: 0 0 226.55dp; margin-right: 28.32dp; }
+.fpMaker { top: 0dp; font-size: 19.47dp; line-height: 23.01dp; font-weight: 600; color: #F2F6FA; }
+.fpModel { top: 46.02dp; font-size: 56.64dp; line-height: 56.64dp; }
+.fpSub { font-size: 17.7dp; line-height: 23.01dp; font-weight: 600; letter-spacing: 1.42dp; color: #F2F6FA; }
+.fpSub1 { top: 125.66dp; }
+.fpSub2 { top: 148.67dp; }
+.fpGroup { flex: 1 1 auto; height: 247.79dp; justify-content: flex-start; gap: 28.32dp; }
+.fpCol { gap: 14.16dp; }
+.fpBand { height: auto; }
+.fpMeterBand { height: 0dp; }
+.fpKnobBand { width: 134.51dp; justify-content: flex-start; gap: 10.62dp; }
+.fpKLabel { font-size: 21.24dp; line-height: 24.78dp; height: 24.78dp; font-weight: 600; letter-spacing: 0.88dp; color: #F2F6FA; }
+.fpKValue { font-size: 21.24dp; line-height: 24.78dp; height: 24.78dp; font-weight: 600; color: #F2F6FA; }
+.fpKnob { width: 84.96dp; height: 84.96dp; margin: 12.39dp 0dp; }
+.fpKnobMain { width: 99.12dp; height: 99.12dp; }
+.fpDispRow { gap: 10.62dp; }
+.fpDisplay { width: 584.07dp; height: 152.21dp; padding: 8.85dp; border-radius: 14.16dp; gap: 8.85dp; }
+.fpScreen { border-radius: 7.08dp; }
+.fpScrLines { left: 24.78dp; right: 14.16dp; }
+.fpScrProg { font-size: 19.47dp; line-height: 24.78dp; }
+.fpScrName { font-size: 30.09dp; line-height: 38.94dp; }
+.fpScrAlgo { font-size: 21.24dp; line-height: 26.55dp; }
+.fpDigits { width: 123.89dp; flex: 0 0 123.89dp; border-radius: 7.08dp; line-height: 134.51dp; font-size: 70.8dp; }
+.fpArrows { gap: 7.08dp; width: 56.64dp; }
+.fpArrow { width: 56.64dp; height: 72.57dp; border: 1.77dp #767682; border-radius: 10.62dp; }
+.fpArrow svg { width: 24.78dp; height: 24.78dp; margin: 23.89dp 15.93dp; }
+.fpMeterBand.fpMeter { width: 584.07dp; height: auto; gap: 7.08dp; }
+.fpMeterRow { gap: 10.62dp; height: 12.39dp; }
+.fpCh { width: 17.7dp; font-size: 17.7dp; line-height: 12.39dp; font-weight: 600; color: #F2F6FA; }
+.fpLeds { gap: 3.54dp; height: 12.39dp; }
+.fpLeds .led { height: 12.39dp; }
+.fpLeds .led, .fpLeds .led.ledGreen, .fpLeds .led.ledYellow, .fpLeds .led.ledRed { background-color: #1E2E3B; }
+.fpMeterFoot { gap: 17.7dp; margin-top: 0dp; padding-left: 28.32dp; }
+.fpSel { gap: 0dp; padding: 0dp; border: 1.77dp #767682; border-radius: 7.08dp; }
+.fpSelBtn { width: 56.64dp; height: 35.4dp; padding: 0dp; line-height: 35.4dp; text-align: center; font-size: 17.7dp; border-radius: 0dp; color: #B9B9C2;
+	background-color: #2A2A30; }
+.fpSelBtn.on { color: #121214; background-color: #F9A870; }
+.fpScale { font-size: 17.7dp; font-weight: 500; color: #F2F6FA; }
+.fpAlgoBand { width: 353.98dp; height: 180.53dp; }
+.fpAlgoLabel { font-size: 21.24dp; }
+.fpAlgo { top: 35.4dp; width: 353.98dp; height: 56.64dp; line-height: 53.1dp; font-size: 21.24dp; font-weight: 600; padding: 0dp 46.02dp 0dp 17.7dp; border: 1.77dp #767682;
+	border-radius: 10.62dp; }
+.fpAlgoNote { position: absolute; top: 102.65dp; left: 0dp; font-size: 19.47dp; line-height: 26.55dp; color: #F2F6FA; white-space: nowrap; }
+.fpFootBtn { height: 49.56dp; line-height: 46.02dp; width: auto; padding: 0dp 21.24dp; font-size: 21.24dp; font-weight: 600; border: 1.77dp #767682; border-radius: 10.62dp; }
+.fpEditor { left: 35.4dp; bottom: 28.32dp; }
+.fpAbout { right: 35.4dp; bottom: 14.16dp; }
+.fpEditor, .fpAbout { gap: 10.62dp; }
+.edIcon { width: 17.7dp; height: 17.7dp; }
+.fpAbout .edIcon { width: 19.47dp; height: 19.47dp; }
+body:not(.folded) .fpEditor { color: #ECECEF; border-color: #767682; background-color: #2A2A30; }
+
+/* the knobs: a ring 4 pt out from the face, 3 pt wide; on the X-330 a dark plate under each panel knob (the arc stands
+   out from the blue) */
+.knobArc { left: -9.73dp; top: -9.73dp; right: -9.73dp; bottom: -9.73dp; stroke-width: 5.31dp; }
+.knobPointer { stroke-width: 4.42dp; color: #ECECEF; }
+.knobArcTrack { color: #3A3A42; }
+.knobPlate { position: absolute; left: -12.39dp; top: -12.39dp; right: -12.39dp; bottom: -12.39dp; pointer-events: none; decorator: image(knobPlate.png contain);
+	display: block; }
+
+/* the bar's bypass (moved from the panel by the editor): the power symbol and the word */
+.pb .fpPower { height: 2em; padding: 0em 0.7em; gap: 0.4em; border-radius: 0.28em; font-size: 0.8em; letter-spacing: 0.04em; }
+.pb .pwIcon { width: 1em; height: 1em; }
+
+/* the editor: 384 pt under the panel. The bar of views 44 pt, the tabs 40 pt, the content 300 pt (Flow 340 pt) */
+#page_1_param { background-color: #121214; }
+.edBar { width: 1840.71dp; height: 77.88dp; border-bottom: 1.77dp #3E3E47; }
+.vwSwitch { left: 28.32dp; top: 15.04dp; height: 47.79dp; padding: 5.31dp; gap: 3.54dp; border: 1.77dp #3E3E47; border-radius: 14.16dp; }
+.vwBtn { gap: 10.62dp; width: auto; height: 37.17dp; line-height: 37.17dp; padding: 0dp 21.24dp; font-size: 21.24dp; border-radius: 10.62dp; }
+#vwTabs, #vwGraph { border-radius: 10.62dp; }
+.vwIcon { width: 24.78dp; height: 24.78dp; }
+.grpHint, body.vw-flow .grpHint, body.vw-graph .grpHint { top: 26.55dp; right: 28.32dp; font-size: 19.47dp; color: #B9B9C2; }
+.grpTabs, body.vw-graph .grpTabs { top: 77.88dp; width: 1840.71dp; height: 70.8dp; padding-left: 14.16dp; border-bottom: 1.77dp #3E3E47; }
+.grpTab { position: relative; height: 69.03dp; line-height: 65.49dp; padding: 0dp 24.78dp; font-size: 21.24dp; border-bottom: 3.54dp transparent; }
+.grpTab.selected, .grpTab.selected:hover { border-bottom: 3.54dp #F9A870; }
+.grpTab.dimmed, .grpTab.dimmed:hover { color: #8E8E99; }
+.tabDots { display: none; position: absolute; left: 24.78dp; right: 24.78dp; bottom: 15.93dp; height: 2.65dp; decorator: image(tabDots.png fill); pointer-events: none; }
+.grpTab.dimmed .tabDots { display: block; }
+body.vw-tabs .effectArea, body.vw-graph .effectArea { left: 28.32dp; top: 176.99dp; width: 1784.07dp; height: 474.34dp; }
+body.vw-flow .flowChain { left: 28.32dp; top: 77.88dp; width: 1784.07dp; height: 226.55dp; padding: 0dp; border-bottom: 0dp; }
+body.vw-flow .flowSel { left: 28.32dp; top: 311.5dp; height: 38.94dp; line-height: 38.94dp; font-size: 21.24dp; }
+body.vw-flow .effectArea { left: 28.32dp; top: 357.52dp; width: 1784.07dp; height: 304.42dp; }
+.editFamily { gap: 21.24dp; width: 1784.07dp; }
+.sec { border: 1.77dp #3E3E47; border-radius: 14.16dp; padding: 7.08dp 21.24dp 17.7dp 21.24dp; }
+.secTitle { height: 46.02dp; line-height: 46.02dp; font-size: 23.01dp; letter-spacing: 1.77dp; color: #B9B9C2; }
+.knobItem, .knobItem.knobCompact { width: 134.51dp; }
+.knobTitle, .knobCompact .knobTitle { width: 134.51dp; height: 31.86dp; }
+.knobTitleText, .knobCompact .knobTitleText { width: 134.51dp; bottom: 3.54dp; font-size: 21.24dp; line-height: 24.78dp; letter-spacing: 0.88dp; color: #B9B9C2; }
+.knobFace, .knobCompact .knobFace { width: 134.51dp; height: 109.73dp; }
+.knobBtn, .knobCompact .knobBtn { left: 24.78dp; top: 12.39dp; width: 84.96dp; height: 84.96dp; }
+.knobValue, .knobCompact .knobValue { height: 31.86dp; line-height: 31.86dp; font-size: 21.24dp; }
+.segFace { width: 127.43dp; height: 109.73dp; gap: 7.08dp; }
+.segBtn, .seg4 .segBtn { height: 38.94dp; line-height: 35.4dp; font-size: 19.47dp; border-radius: 8.85dp; }
+.comboFace { width: 127.43dp; height: 109.73dp; }
+.cellCombo { width: 127.43dp; height: 46.02dp; line-height: 42.48dp; font-size: 19.47dp; }
+.routeLabel { width: 127.43dp; font-size: 19.47dp; }
+.flBlk { min-height: 84.96dp; }
+.flBlk.flSm { min-height: 63.72dp; }
+.flName { font-size: 21.24dp; text-transform: none; }
+.flSub { font-size: 19.47dp; }
+.flSm .flName { font-size: 21.24dp; }
+body.vw-graph .lfoGraph, body.vw-graph .graphBox, body.vw-graph .dlyGraph, body.vw-graph .spaceGraph, body.vw-graph .envGraph,
+body.vw-graph .eqGraph { height: 258.41dp; }
+.fpPowerCol { display: none; }
+/* board T17 Flow: the selected block's card holds its controls alone (its graphs are in the Graph view), so it fits */
+body.vw-flow .effectArea .graphBox, body.vw-flow .effectArea .lfoGraph, body.vw-flow .effectArea .dlyGraph,
+body.vw-flow .effectArea .spaceGraph, body.vw-flow .effectArea .envGraph, body.vw-flow .effectArea .eqGraph { display: none; }
+body.vw-flow .effectArea { overflow-y: auto; }
+/* boards T17 to T19: the active A or B in the unit's accent */
+.pb-abb.on { background-color: #F9A870; color: #0B0B0B; }

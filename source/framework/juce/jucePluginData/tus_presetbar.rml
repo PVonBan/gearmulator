@@ -9,6 +9,9 @@
 	<div class="pb">
 		<button id="pbFold" class="pb-ib pb-fold" title="Fold: the front panel alone"><svg class="pb-icon pb-iconfold" src="tus_pb_fold.svg"/><svg class="pb-icon pb-iconunfold" src="tus_pb_unfold.svg"/></button>
 		<div id="pbFoldSep" class="pb-sep"></div>
+		<button id="pbUndo" class="pb-ib" title="Undo (Cmd+Z)"><svg class="pb-icon" src="tus_pb_undo.svg"/></button>
+		<button id="pbRedo" class="pb-ib" title="Redo (Shift+Cmd+Z)"><svg class="pb-icon" src="tus_pb_redo.svg"/></button>
+		<div id="pbUndoSep" class="pb-sep"></div>
 		<button id="pbPrev" class="pb-ib" title="Previous preset"><svg class="pb-icon" src="tus_pb_prev.svg"/></button>
 		<div id="pbName" class="pb-name" title="The quick list. The wheel steps through the presets"><span id="pbNumber" class="pb-num"></span><span id="pbNameText" class="pb-text"></span><span id="pbModified" class="pb-mod"></span><svg class="pb-caret" src="tus_pb_caret.svg"/></div>
 		<button id="pbNext" class="pb-ib" title="Next preset"><svg class="pb-icon" src="tus_pb_next.svg"/></button>

@@ -3887,7 +3887,7 @@ local function edBuildTabs()
 	local rml = ""
 	for _, g in ipairs(Ed.prod.groups) do
 		local used = edUsed(g.k)
-		rml = rml .. '<div class="grpTab' .. (used and "" or " dimmed") .. '" data-k="' .. g.k .. '" tabindex="0">' .. g.label .. '</div>'
+		rml = rml .. '<div class="grpTab' .. (used and "" or " dimmed") .. '" data-k="' .. g.k .. '" tabindex="0">' .. g.label .. (used and "" or '<span class="tabDots"></span>') .. '</div>'
 	end
 	host.inner_rml = rml
 	local tabs = host:QuerySelectorAll(".grpTab")
@@ -3946,7 +3946,7 @@ end
 -- the Tabs view has no graphs (boards T15 / T16): a section is as wide as its cells. The Graph view draws the pictures
 -- larger, a third wider than in Flow, which keeps the width the graph was laid out for
 local function edFitSections(view)
-	local list = document:QuerySelectorAll(".sec, .secBody, .lfoGraph, .graphBox, .dlyGraph, .spaceGraph, .envGraph, .eqGraph")
+	local list = document:QuerySelectorAll(".sec, .secBody, .compactRow, .lfoGraph, .graphBox, .dlyGraph, .spaceGraph, .envGraph, .eqGraph")
 	for i = 1, #list do
 		local el = list[i]
 		local w = el:GetAttribute("data-w")
@@ -3956,11 +3956,14 @@ local function edFitSections(view)
 		end
 		local n = tonumber(w:match("^([%d%.]+)dp"))
 		if n then
-			local isSec = el:IsClassSet("sec") or el:IsClassSet("secBody")
-			if view == "tabs" then
-				if isSec then el.style.width = "auto" end
+			local isSec = el:IsClassSet("sec") or el:IsClassSet("secBody") or el:IsClassSet("compactRow")
+			if view == "tabs" or view == "flow" then
+				el.style.width = isSec and "auto" or w
 			elseif view == "graph" then
-				el.style.width = string.format("%.0fdp", n * 1.35)
+				-- boards T17 to T19: the graphs at the boards' width; the R-330 shows up to three cards side by side
+				local host = document:GetElementById("grpTabs")
+				local factor = (host and host:GetAttribute("data-product") == "R") and 1.35 or 1.85
+				el.style.width = string.format("%.0fdp", n * factor)
 			else
 				el.style.width = w
 			end
@@ -4067,7 +4070,13 @@ function KnobArcs.update(k)
 		k.pointer:setStrokes({ { { 0.5 + 0.12 * math.sin(a), 0.5 - 0.12 * math.cos(a) }, { 0.5 + 0.42 * math.sin(a), 0.5 - 0.42 * math.cos(a) } } })
 	end
 	if k.value then
-		if n <= 0.001 then k.value:setStrokes({}) else k.value:setStrokes({ KnobArcs.points(0, 270 * n) }) end
+		if k.info.isBipolar then
+			-- board T17: a bipolar control fills from the top centre towards its value
+			local a = 270 * n
+			if math.abs(a - 135) < 1 then k.value:setStrokes({})
+			elseif a > 135 then k.value:setStrokes({ KnobArcs.points(135, a) })
+			else k.value:setStrokes({ KnobArcs.points(a, 135) }) end
+		elseif n <= 0.001 then k.value:setStrokes({}) else k.value:setStrokes({ KnobArcs.points(0, 270 * n) }) end
 	end
 end
 
@@ -4079,6 +4088,11 @@ function setupKnobArcs()
 		local p = el:GetAttribute("param")
 		local okInfo, info = pcall(params.getInfo, p)
 		if okInfo and info then
+			if el:IsClassSet("fpKnob") then
+				-- board T17: the X-330's dark disc behind the panel knobs (shown by the token plateDisplay)
+				local plate = el:AppendChild(document:CreateElement("div"))
+				plate:SetClass("knobPlate", true)
+			end
 			local track = el:AppendChild(document:CreateElement("strokes"))
 			track:SetClass("knobArc", true)
 			track:SetClass("knobArcTrack", true)

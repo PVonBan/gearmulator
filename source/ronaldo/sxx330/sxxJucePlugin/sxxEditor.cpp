@@ -203,29 +203,38 @@ namespace sxxJucePlugin
 		m_presetUi = std::make_unique<jucePluginEditorLib::PatchDbPresetUi>(*this, "button_2_browser", "lcd", 100,
 			std::vector<int>{g_zoomSteps.begin(), g_zoomSteps.end()});
 
-		// A skin with its own Editor button (board T14) opens and closes the editor there: the bar's fold button goes
+		// Boards T17 to T19: the shared bar in its 12/10 order. Fold opens and closes the editor like the panel's
+		// Editor button (the skin's "folded" variable), the panel's bypass sits at the bar's end, the trim reads 0.0 dB
 		if (findChild("btEditor", false))
 		{
 			if (auto* fold = findChild("pbFold", false))
-				juceRmlUi::helper::setVisible(fold, false);
-			if (auto* sep = findChild("pbFoldSep", false))
-				juceRmlUi::helper::setVisible(sep, false);
+			{
+				juceRmlUi::helper::setVisible(fold, true);
+				if (auto* sep = findChild("pbFoldSep", false))
+					juceRmlUi::helper::setVisible(sep, true);
+				// same as the panel's Editor button and the ⋯ menu's Editor entry
+				juceRmlUi::EventListener::Add(fold, Rml::EventId::Click, [this](Rml::Event& _event)
+				{
+					_event.StopPropagation();
+					if (auto* bt = findChild("btEditor", false))
+						bt->Click();
+				});
+			}
 		}
-
-		// The bar of board T14: Browser and Save as words, filled arrows, the trim as 0.0 dB
 		m_presetUi->bar().setOutAlwaysOneDecimal(true);
-		if (auto* browse = findChild("pbBrowse", false))
+		if (auto* bypass = findChild("btBypass", false))
 		{
-			browse->SetInnerRML("Browser");
-			browse->SetClass("pb-ib", false);
-			browse->SetClass("pb-tb", true);
-		}
-		if (auto* save = findChild("pbSave", false))
-			save->SetInnerRML("Save");
-		for (const auto& [id, src] : {std::pair<const char*, const char*>{"pbPrev", "triplex_prev.svg"}, {"pbNext", "triplex_next.svg"}})
-		{
-			if (auto* button = findChild(id, false))
-				button->SetInnerRML(std::string("<svg class=\"pb-icon\" src=\"") + src + "\"/>");
+			if (auto* bar = bypass->GetOwnerDocument() ? bypass->GetOwnerDocument()->QuerySelector(".pb") : nullptr)
+			{
+				auto sep = bar->GetOwnerDocument()->CreateElement("div");
+				sep->SetClass("pb-sep", true);
+				bar->AppendChild(std::move(sep));
+				if (auto* parent = bypass->GetParentNode())
+				{
+					auto moved = parent->RemoveChild(bypass);
+					bar->AppendChild(std::move(moved));
+				}
+			}
 		}
 
 		// The ⋯ menu's sections (board T0): Preset, View, MIDI, Unit, Help

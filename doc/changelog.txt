@@ -18,10 +18,23 @@ Framework:
         draw what is already on screen is skipped, and the search for tempo
         labels no longer runs before every frame.
 
+- [Imp] Preset bar: undo and redo buttons, dimmed while there is nothing to
+        undo or redo.
+
+- [Imp] An algorithm list can give each family a short name for the closed
+        box ("Chorus › Space Chorus") and keep the long one in the menu.
+
 - [Fix] On macOS an idle editor no longer updates hundreds of times a second
         when nothing on screen changes.
 
 Triplex R-330 / D-330 / X-330:
+
+- [Imp] New layout at its size on screen (boards T17 to T19): neutral greys,
+        one accent colour per unit, larger text, the bypass in the preset bar,
+        the bar's fold button opens and closes the editor, a note under the
+        algorithm with the number of algorithms and families, bipolar knobs
+        fill from the centre, dotted names for tabs the algorithm does not use,
+        larger graphs, and the Flow view's card shows its controls alone.
 
 - [Imp] New interface: a front panel in the JV-2080, RSP-550 and JP-8000
         looks with a 24-segment meter (IN | OUT), and an editor below it with

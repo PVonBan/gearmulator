@@ -185,6 +185,7 @@ namespace juceRmlUi
 		struct Family
 		{
 			std::string name;
+			std::string shortName;	// "Chorus and 3D|Chorus:0-3": the menu shows the name, the closed box the short one
 			int first = 0;
 			int last = 0;
 		};
@@ -205,6 +206,15 @@ namespace juceRmlUi
 					continue;
 				Family f;
 				f.name = item.substr(0, colon);
+				if (const auto bar = f.name.find('|'); bar != std::string::npos)
+				{
+					f.shortName = f.name.substr(bar + 1);
+					f.name.resize(bar);
+				}
+				else
+				{
+					f.shortName = f.name;
+				}
 				const auto range = item.substr(colon + 1);
 				const auto dash = range.find('-');
 				try
@@ -514,7 +524,7 @@ namespace juceRmlUi
 		{
 			if (static_cast<int>(value) < family.first || static_cast<int>(value) > family.last)
 				continue;
-			text = "<span class=\"cbFamily\">" + Rml::StringUtilities::EncodeRml(family.name) + " \xE2\x80\xBA</span> " + text;
+			text = "<span class=\"cbFamily\">" + Rml::StringUtilities::EncodeRml(family.shortName) + " \xE2\x80\xBA</span> " + text;
 			break;
 		}
 

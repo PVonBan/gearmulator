@@ -27,6 +27,8 @@ set(DATASOURCES
 	tus_pb_grid.svg
 	tus_pb_more.svg
 	tus_pb_minus.svg
+	tus_pb_undo.svg
+	tus_pb_redo.svg
 	tus_pb_plus.svg
 	tus_pb_up.svg
 	tus_pb_down.svg

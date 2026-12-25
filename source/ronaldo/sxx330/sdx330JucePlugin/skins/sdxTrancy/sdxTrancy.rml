@@ -55,13 +55,13 @@
 							</div></div>
 							<div class="fpMeterFoot">
 								<div class="fpSel"><button id="btMeterIn" class="fpSelBtn on" title="The meter shows the input">IN</button><button id="btMeterOut" class="fpSelBtn" title="The meter shows the output">OUT</button></div>
-								<div class="fpScale"><span>-36</span><span>-24</span><span>-12</span><span>-6</span><span>0</span><span>CLIP</span></div>
+								<div class="fpScale"><span>−36</span><span>−24</span><span>−12</span><span>−6</span><span>0 dB</span></div>
 							</div>
 						</div>
 					</div>
 					<div class="fpCol">
 						<div class="fpBand fpAlgoBand"><div class="fpKLabel fpAlgoLabel">ALGORITHM</div>
-							<combo param="AlgorithmNumber" id="AlgorithmNumber" class="fpAlgo" popup="window" families="Chorus and 3D:0-3;Band chorus:4-6;Phase chorus:7-8;Character chorus:9-12;Flanger and rotary:13-14;Ambience:15-15"></combo></div>
+							<combo param="AlgorithmNumber" id="AlgorithmNumber" class="fpAlgo" popup="window" families="Chorus and 3D|Chorus:0-3;Band chorus|Band:4-6;Phase chorus|Phase:7-8;Character chorus|Character:9-12;Flanger and rotary|Flanger:13-14;Ambience:15-15"></combo><div class="fpAlgoNote">16 algorithms in 6 families</div></div>
 						<div class="fpMeterBand"></div>
 					</div>
 					<div class="fpCol">
@@ -72,7 +72,7 @@
 						<div class="fpBand fpKnobBand"><div class="fpKLabel">VOLUME</div><knob class="rotary_small fpKnob" id="Volume" param="Volume"/><div class="fpKValue">{{Volume_text}}</div></div>
 						<div class="fpMeterBand"></div>
 					</div>
-					<div class="fpCol">
+					<div class="fpCol fpPowerCol">
 						<div class="fpBand fpPowerBand"><button class="fpPower" id="btBypass" title="On / bypass"><svg class="pwIcon pwIconOn" src="triplex_power_on.svg"/><svg class="pwIcon pwIconOff" src="triplex_power_off.svg"/><span class="pwOn">ON</span><span class="pwOff">BYPASS</span></button></div>
 						<div class="fpMeterBand"></div>
 					</div>
@@ -90,7 +90,7 @@
 			<button id="button_1_param" class="jucePos juceButton button_param fpHidden" isToggle="1" tabbutton="0" tabgroup="pages" onmousedown="pageTabDown('page_1_param')" onclick="pageTabClick()" style="left: 128dp; top: 191dp; width: 230dp; height: 44.5dp;"/>
 			<button id="button_2_browser" class="jucePos juceButton button_browser fpHidden" isToggle="1" tabbutton="1" tabgroup="pages" onmousedown="pageTabDown('page_2_browser')" onclick="pageTabClick()" style="left: 358dp; top: 191dp; width: 230dp; height: 44.5dp;"/>
 
-			<div id="page_1_param" class="jucePos" tabgroup="pages" tabpage="0" style="left: 0dp; top: 245dp; width: 1753dp; height: 824dp;">
+			<div id="page_1_param" class="jucePos" tabgroup="pages" tabpage="0" style="left: 0dp; top: 297.35dp; width: 1840.71dp; height: 679.65dp;">
 				<img id="imgEffects" class="jucePos" data-model="plugin" src="effects_line.png" style="left: 0dp; top: 53dp;"/>
 				<!-- The editor views (boards T6 / T8 / T15 / T16): Tabs | Flow | Graph; group tabs and the flow chain are built by triplex.lua -->
 				<div class="edBar">
@@ -2345,7 +2345,7 @@
 				</div>
 			</div>
 
-			<div id="page_2_browser" class="jucePos" tabgroup="pages" tabpage="1" style="left: 131dp; top: 248dp; width: 1480dp; height: 720dp;">
+			<div id="page_2_browser" class="jucePos" tabgroup="pages" tabpage="1" style="left: 0dp; top: 297.35dp; width: 1840.71dp; height: 679.65dp;">
 				<div id="container-patchmanager" class="jucePos" style="left: 3dp; top: 10dp; width: 1475dp; height: 680dp;">
 					<div id="presetBrowserHost" class="pbrowserhost"></div>
 				</div>

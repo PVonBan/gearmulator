@@ -29,12 +29,21 @@ def flatten(node, prefix=""):
     return out
 
 
+# The skins are drawn at rootScale 0.565: a length written in pt (the points of the design boards at 100 %, T17 to T19)
+# becomes the dp that shows at that size
+PT = 1 / 0.565
+
+
+def pt_to_dp(text):
+    return re.sub(r"(?<![\w.])(-?\d+(?:\.\d+)?)pt\b", lambda m: f"{float(m.group(1)) * PT:.2f}".rstrip("0").rstrip(".") + "dp", text)
+
+
 def fill(template, tokens, where):
     def rep(m):
         if m.group(1) not in tokens:
             sys.exit(f"{where}: no token {m.group(1)}")
         return str(tokens[m.group(1)])
-    return re.sub(r"\{([A-Za-z][A-Za-z0-9_.\-]*)\}", rep, template)
+    return pt_to_dp(re.sub(r"\{([A-Za-z][A-Za-z0-9_.\-]*)\}", rep, template))
 
 
 def luminance(h):
@@ -51,7 +60,10 @@ def ratio(a, b):
 
 # (text, background, minimum): WCAG 2.2 AA, 4.5 : 1 for text, 3 : 1 for large text (18 pt and up) and marks
 PAIRS = [("text", "surface", 4.5), ("textDim", "surface", 4.5), ("text", "field", 4.5), ("accent", "accentDim", 4.5),
-         ("scale", "panel", 4.5), ("panelText", "panel", 4.5), ("panelTextDim", "panel", 4.5), ("lcdText", "lcd", 4.5), ("modelText", "panel", 3.0), ("accent", "surface", 3.0)]
+         ("scale", "panel", 4.5), ("panelText", "panel", 4.5), ("panelTextDim", "panel", 4.5), ("lcdText", "lcd", 4.5), ("modelText", "panel", 3.0), ("accent", "surface", 3.0),
+         # boards T17 to T19: the display's small lines, the editor in the family neutrals, the arcs on the panel
+         ("lcdTextDim", "lcd", 4.5), ("editText", "editCard", 4.5), ("editTextDim", "editCard", 4.5), ("editHint", "editCard", 4.5),
+         ("accent", "editCard", 4.5), ("text", "editSwitch", 4.5), ("line", "editCard", 3.0)]
 
 
 def contrast(tokens):

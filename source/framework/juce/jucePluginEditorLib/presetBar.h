@@ -120,6 +120,7 @@ namespace jucePluginEditorLib
 		void parameterValueChanged(int, float) override;
 		void parameterGestureChanged(int, bool) override {}
 		void updateUndo();
+		void updateUndoButtons();
 		void updateLevelMatch();
 
 		void bind();

@@ -160,6 +160,9 @@ namespace jucePluginEditorLib
 					openFullList(_event);
 			});
 		}
+		onClick("pbUndo", [this] { undo(); });
+		onClick("pbRedo", [this] { redo(); });
+		updateUndoButtons();
 		onClick("pbA", [this] { selectAb(0); });
 		onClick("pbB", [this] { selectAb(1); });
 		onClick("pbSave", [this] { save(); });
@@ -1039,6 +1042,17 @@ namespace jucePluginEditorLib
 			m_undo.pop_front();
 		m_redo.clear();
 		m_undoCurrent = std::move(state);
+		updateUndoButtons();
+	}
+
+	void PresetBar::updateUndoButtons()
+	{
+		if (!m_root)
+			return;
+		if (auto* e = juceRmlUi::helper::findChild(m_root, "pbUndo", false))
+			e->SetClass("disabled", m_undo.empty());
+		if (auto* e = juceRmlUi::helper::findChild(m_root, "pbRedo", false))
+			e->SetClass("disabled", m_redo.empty());
 	}
 
 	void PresetBar::addDeleteEntry(juceRmlUi::Menu& menu)
@@ -1084,6 +1098,7 @@ namespace jucePluginEditorLib
 		m_undoRestoring = juce::jmax(1u, juce::Time::getMillisecondCounter());
 		m_source.restoreState(m_undoCurrent);
 		refresh();
+		updateUndoButtons();
 	}
 
 	void PresetBar::redo()
@@ -1096,6 +1111,7 @@ namespace jucePluginEditorLib
 		m_undoRestoring = juce::jmax(1u, juce::Time::getMillisecondCounter());
 		m_source.restoreState(m_undoCurrent);
 		refresh();
+		updateUndoButtons();
 	}
 
 	void PresetBar::copyAbToOther()

@@ -21,6 +21,9 @@ Framework:
 - [Imp] Preset bar: undo and redo buttons, dimmed while there is nothing to
         undo or redo.
 
+- [Fix] Undo, redo and A/B did nothing on a device whose state is not a
+        list of sysex messages (Triplex): they restore it as a state load.
+
 - [Imp] An algorithm list can give each family a short name for the closed
         box ("Chorus › Space Chorus") and keep the long one in the menu.
 

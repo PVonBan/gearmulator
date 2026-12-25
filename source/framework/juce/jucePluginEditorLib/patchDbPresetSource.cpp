@@ -191,6 +191,13 @@ namespace jucePluginEditorLib
 		// synthLib::Plugin::getState(): a version byte and the state type, then the device's sysex messages
 		if (_state.size() < 3)
 			return;
+		// A device whose state is not a sysex stream (the Triplex: its RAM image) restores it as a state load. Its
+		// bytes split at 0xf0 / 0xf7 were never messages, so undo and A/B changed nothing there
+		if (_state[2] != 0xf0)
+		{
+			PresetSource::restoreState(_state);
+			return;
+		}
 		size_t start = 2;
 		for (size_t i = 2; i < _state.size(); ++i)
 		{

@@ -34,6 +34,10 @@ Framework:
 - [Fix] On macOS an idle editor no longer updates hundreds of times a second
         when nothing on screen changes.
 
+OL-3S:
+
+- [Fix] Folded, the front panel picture was squashed into the folded window.
+
 Triplex R-330 / D-330 / X-330:
 
 - [Imp] New layout at its size on screen (boards T17 to T19): neutral greys,

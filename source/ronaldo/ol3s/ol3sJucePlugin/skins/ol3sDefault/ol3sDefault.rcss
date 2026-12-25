@@ -84,8 +84,8 @@ body.folded .unit { height: 316dp; }
 	position: absolute;
 	left: 0dp;
 	top: 0dp;
-	width: 100%;
-	height: 100%;
+	width: 1531dp;
+	height: 1034dp;	/* the unit's full height, also folded: 100% squashed the picture into the folded window */
 }
 
 .abs { position: absolute; }

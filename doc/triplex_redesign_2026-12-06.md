@@ -180,3 +180,30 @@ Decisions taken in the build (reported to the owner):
 Bugs found and fixed on the way: undo / redo / A/B did nothing on Triplex (non-sysex state), moved the sound
 but not the knobs on DigiSpace, CandyVerb and OL-3S; a quick click on BYPASS was missed; the folded OL-3S
 picture was squashed; knob rows overflowed their cards in Tabs and Flow.
+
+## 2026-12-26: idle CPU and host automation (all six TUS effects)
+
+Measured on the M1 in a test host (`scripts/hostcheck`, JUCE hosting, real windows, 48 kHz / 512), not in Logic or
+Studio One: the chat had no screen access to the M1. Run it as arm64 (the M1's runner is Rosetta) with HOME set to a
+folder holding a copy of `Documents/The Usual Suspects`. Percent of one core, VST3.
+
+| | open, over an empty window: before -> now | closed again, over never opened: before -> now |
+|---|---|---|
+| Triplex X | 1.9 -> 1.0 | 45.7 -> 2.8 |
+| Triplex R | 2.7 -> 1.5 | 39.5 -> 2.8 |
+| Triplex D | 1.8 -> 1.9 | 43.5 -> 3.0 |
+| DigiSpace | 0.9 -> 0.6 | 16.5 -> 1.2 |
+| OL-3S | 2.6 -> 2.1 | 19.5 -> 1.8 |
+| CandyVerb | 40.6 -> 1.0 | 15.6 -> 1.3 |
+
+(One run each, about +-0.5; "now" is d3a34e7, the last commit after it changed parameter flags only.)
+
+Fixed: endless updates off screen; CandyVerb's display glow counted as a change in every frame; input LEDs of DigiSpace
+and CandyVerb up to 2 s late; 15 wake-ups per idle frame; OL-3S 10 ms timer; parameters that change others flagged as
+meta (auval failed on all three Triplex units before); no patch reload for an envelope the algorithm does not have.
+
+Open: the same two checks inside Logic Pro and Studio One; Triplex R / D and OL-3S still over the 1 % target; Triplex
+closed about 3 %; [CTL] and [NAM] on the R-330 and D-330 return to 0 after being automated; the LED timing was not looked at on screen; the
+12/05 VST3s in /Library/Audio/Plug-Ins/VST3 (admin password) share the IDs of the new ones. Old copies on the M1:
+~/Library/Audio/Plug-Ins/_old_tus_1226_1754. Not on main yet. Builds reach the M1 through dci-amps `mac-run.yml` on
+branch infra/mac-run-token (the job's own token in the run step).

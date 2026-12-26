@@ -56,6 +56,14 @@ OL-3S:
 
 Triplex R-330 / D-330 / X-330:
 
+- [Fix] The parameters that change others (algorithm, [PRM], on the D-330 also
+        tempo source and note) are flagged so for the host. auval failed on
+        them.
+
+- [Fix] Automating an envelope parameter that the algorithm does not have
+        reloaded the patch and set the parameters it does not use back to
+        their defaults.
+
 - [Fix] A quick click on BYPASS did nothing: the key's press and release could
         arrive before the firmware's scan saw it. A pressed key is now held for
         at least 100 ms.

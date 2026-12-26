@@ -106,13 +106,13 @@
 		{"index":88,"name":"C5Max", "min":-32768, "max":32767,  "default":127,  "toText":{"format":"%d"}, "isDiscrete":true},
 		{"index":89,"name":"[CTL]", "min":0,    "max":127,   "default":0,    "toText":{"format":"%d"}},
 		{"index":90,"name":"[NAM]", "min":0,    "max":127,   "default":0,    "toText":{"format":"%d"}},
-		{"index":91,"name":"[PRM]", "min":0,    "max":92,    "default":0,    "toText":"ctrlTarget", "isDiscrete":true},
+		{"index":91,"name":"[PRM]", "min":0,    "max":92,    "default":0,    "toText":"ctrlTarget", "isDiscrete":true, "isMeta":true},
 		{"index":92,"name":"BYPAS", "min":0,    "max":1,     "default":0,    "toText":"bypass", "isDiscrete":true, "isBool":true},
 
 		{"page":8,"index":0,"name":"Balance",        "min":0, "max":127, "default":64, "toText":"triplexWet"},
 		{"page":8,"index":1,"name":"Volume",         "min":0, "max":127, "default":90, "toText":"triplexVolumeDb"},
 		{"page":8,"index":2,"name":"SelectRotary",   "min":0, "max":127, "default":0},
-		{"page":8,"index":3,"name":"AlgorithmNumber","min":0, "max":57,  "default":0,  "toText":"algorithms", "isDiscrete":true},
+		{"page":8,"index":3,"name":"AlgorithmNumber","min":0, "max":57,  "default":0,  "toText":"algorithms", "isDiscrete":true, "isMeta":true},
 		{"page":8,"index":5,"name":"InputGain",      "min":0, "max":127, "default":64, "toText":"triplexInputDb"}
  	],
 	"regions":

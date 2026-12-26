@@ -206,7 +206,7 @@
 		{"index":185,  "name":"C5Max",  "min":-32768, "max":32767,  "default":0,     "toText":{"format": "%d"}},
 		{"index":186,  "name":"[CTL]",  "min":0,     "max":0,      "default":0,     "toText":{"format": "%d"}, "isDiscrete":true, "isBool":true},
 		{"index":187,  "name":"[NAM]",  "min":0,     "max":0,      "default":0,     "toText":{"format": "%d"}, "isDiscrete":true, "isBool":true},
-		{"index":188,  "name":"[PRM]",  "min":0,     "max":189,    "default":138,   "toText":"ctrlTarget", "isDiscrete":true},
+		{"index":188,  "name":"[PRM]",  "min":0,     "max":189,    "default":138,   "toText":"ctrlTarget", "isDiscrete":true, "isMeta":true},
 		{"index":189,  "name":"BYPAS",  "min":0,     "max":1,      "default":0,     "toText":"onOff", "isDiscrete":true, "isBool":true},
 
 		// Plugin-only. Page 8 because the description loader splits an index >= 128
@@ -214,7 +214,7 @@
 		{"page":8, "index":0, "name":"Balance",       "min":0, "max":127, "default":64, "toText":"triplexWet"},
 		{"page":8, "index":1, "name":"Volume",        "min":0, "max":127, "default":90, "toText":"triplexVolumeDb"},
 		{"page":8, "index":2, "name":"SelectRotary",  "min":0, "max":127, "default":0},
-		{"page":8, "index":3, "name":"AlgorithmNumber", "min":0, "max":15,  "default":0,  "toText":"algorithms", "isDiscrete":true},
+		{"page":8, "index":3, "name":"AlgorithmNumber", "min":0, "max":15,  "default":0,  "toText":"algorithms", "isDiscrete":true, "isMeta":true},
 		{"page":8, "index":5, "name":"InputGain",     "min":0, "max":127, "default":64, "toText":"triplexInputDb"}
 	],
 

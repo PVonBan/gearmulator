@@ -340,8 +340,11 @@ namespace sxxJucePlugin
 
 			// Neither does the envelope of the non-linear algorithms change before a patch load (EnT1A, EnL2B on the
 			// R-330, EnvT1 and EnT1L on the D-330): the new value is stored, the sound stays as it was
+			// An algorithm without that envelope has nothing to load, and the load would set every parameter outside the
+			// program back to its default, the automated one too.
 			if (isEnvelopeParam(desc.name) && _origin != pluginLib::Parameter::Origin::PresetChange &&
-				_origin != pluginLib::Parameter::Origin::Derived)
+				_origin != pluginLib::Parameter::Origin::Derived &&
+				(!isProgramKnown() || isInProgram(wireParamNumber(desc))))
 				postPatchReloadDebounced();
 			return;
 		}

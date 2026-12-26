@@ -5,6 +5,8 @@
 
 #include "jucePluginEditorLib/processorPresetSource.h"
 
+#include "juceRmlUi/juceRmlComponent.h"
+
 namespace digiSpaceJucePlugin
 {
 	DigiSpaceEditor::DigiSpaceEditor(jucePluginEditorLib::Processor& _processor, const jucePluginEditorLib::Skin& _skin)
@@ -38,6 +40,13 @@ namespace digiSpaceJucePlugin
 				return controller.getInputMeterLeds() > i ? 1.0f : 0.0f;
 			});
 		}
+
+		// The LEDs are read once per frame, and an idle editor makes one every 2 seconds
+		m_onInputMeterChanged.set(controller.onInputMeterChanged, [this]
+		{
+			if (auto* comp = getRmlComponent())
+				comp->enqueueUpdate();
+		});
 
 		// The 25 factory memories are five per mode, in the mode's order; a group is named after the mode of its
 		// first memory ("SECHO 1" -> "SECHO")

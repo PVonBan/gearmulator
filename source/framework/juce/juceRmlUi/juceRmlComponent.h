@@ -146,6 +146,7 @@ namespace juceRmlUi
 		bool shouldDropFilesWhenDraggedExternally(const SourceDetails& _sourceDetails, juce::StringArray& _files, bool& _canMoveFiles) override;
 		void dragOperationEnded(const SourceDetails& _sourceDetails) override;
 		void releaseLostMouseButtons(const juce::MouseEvent& _event);
+		void releaseMouseButtonsOffScreen();
 
 		// Files dropped on this component that no element in the document wanted. The component
 		// is interested in every file drag, so there is nothing above it that JUCE would ask next.
@@ -303,6 +304,7 @@ namespace juceRmlUi
 		FrameStats m_frameStats;	// seconds to the next frame nothing asked for, see update()	// frames dropped because they drew what the screen already showed
 		std::atomic<bool> m_renderDone;
 		double m_nextFrameTime;
+		std::atomic<bool> m_updatedOffScreen{false};	// the last update was off screen, see enqueueUpdate()
 
 		bool m_debuggerActive = false;
 

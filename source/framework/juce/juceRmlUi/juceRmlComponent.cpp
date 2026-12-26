@@ -44,6 +44,8 @@ namespace juceRmlUi
 		// the idle frame interval, see update()
 		constexpr float g_minIdleTick = 0.5f;
 		constexpr float g_maxIdleTick = 2.0f;
+		// the shortest time between two updates while the editor is off screen
+		constexpr double g_offScreenInterval = 0.1;
 	}
 
 	namespace
@@ -663,8 +665,11 @@ namespace juceRmlUi
 #endif
 
 		// we skip rendering while off screen, redraw as soon as possible instead of waiting for the next scheduled frame
+		m_updatedOffScreen = false;
 		if (isVisible())
 			enqueueUpdate();
+		else
+			releaseMouseButtonsOffScreen();
 
 		updateOpenGLAttachment();
 
@@ -742,6 +747,28 @@ namespace juceRmlUi
 				m_rmlContext->ProcessMouseButtonUp(button, toRmlModifiers(_event));
 		}
 		m_pressedMouseButtons = 0;
+	}
+
+	// The window closed with a button held down, its release goes nowhere. Without one, a parameter being dragged stays
+	// in its change gesture and the host keeps writing automation for it. Leave first, so that the release is not a
+	// click on whatever is under the pointer.
+	void RmlComponent::releaseMouseButtonsOffScreen()
+	{
+		if (!m_pressedMouseButtons || !m_rmlContext)
+			return;
+
+		RmlInterfaces::ScopedAccess access(*this);
+
+		const auto pressed = m_pressedMouseButtons;
+		m_pressedMouseButtons = 0;
+
+		m_rmlContext->ProcessMouseLeave();
+
+		for (int button = 0; button < 32; ++button)
+		{
+			if (pressed & (1u << button))
+				m_rmlContext->ProcessMouseButtonUp(button, 0);
+		}
 	}
 
 	void RmlComponent::mouseMove(const juce::MouseEvent& _event)
@@ -1041,7 +1068,20 @@ namespace juceRmlUi
 			m_metalContext->attachTo(*this);
 #endif
 		if (auto* peer = getPeer())
+		{
 			setBlackWindowBackground(peer->getNativeHandle());
+
+			// in a window again: the next frame right away instead of at the off-screen interval
+			if (m_updatedOffScreen)
+			{
+				m_updatedOffScreen = false;
+				enqueueUpdate();
+			}
+		}
+		else
+		{
+			releaseMouseButtonsOffScreen();
+		}
 
 		updateOpenGLAttachment();
 
@@ -1229,6 +1269,7 @@ namespace juceRmlUi
 			m_screenshotState = ScreenshotState::NoScreenshot;
 
 		const bool visible = onScreen || m_screenshotState == ScreenshotState::RequestScreenshot;
+		m_updatedOffScreen = !visible;
 
 		m_updating = true;
 		m_renderDone = false;
@@ -1346,7 +1387,12 @@ namespace juceRmlUi
 				++m_frameStats.immediate;
 				if (auto* hover = m_rmlContext->GetHoverElement())
 					m_frameStats.hover = hover->GetAddress(false, false);
-				m_atOnceWait = unchangedFrame ? std::min(std::max(m_atOnceWait * 2.0f, 1.0f / 60.0f), g_maxIdleTick) : 0.0f;
+				// Off screen no frame is compared, so none counts as unchanged. A plugin keeps this component while its
+				// editor is closed: with the wait at zero, an editor opened once updated without a pause from then on.
+				if (!visible)
+					m_atOnceWait = g_minIdleTick;
+				else
+					m_atOnceWait = unchangedFrame ? std::min(std::max(m_atOnceWait * 2.0f, 1.0f / 60.0f), g_maxIdleTick) : 0.0f;
 				atOnceWait = m_atOnceWait;
 			}
 			else
@@ -1364,6 +1410,11 @@ namespace juceRmlUi
 			// applied above.
 			m_nextFrameTime = std::max(m_nextFrameTime, t + 1.0f / g_defaultFrameEventFPS);
 		}
+
+		// Nobody sees these updates, they only keep the document and its size current: meters of a closed editor ask
+		// for one with every change while the host plays.
+		if (!visible)
+			m_nextFrameTime = std::max(m_nextFrameTime, t + g_offScreenInterval);
 
 		// ensure that new post frame callbacks that are added by other post frame callbacks are executed in the next frame
 		std::swap(m_postFrameCallbacks, m_tempPostFrameCallbacks);
@@ -1471,6 +1522,10 @@ namespace juceRmlUi
 
 		if (m_targetFPS > 0)
 			minTime += 1.0f / m_targetFPS;
+
+		// off screen a request does not shorten the interval, see update(). m_time is the time of the last update
+		if (m_updatedOffScreen)
+			minTime = std::max(minTime, m_time + g_offScreenInterval);
 
 		m_nextFrameTime = std::min(m_nextFrameTime, minTime);
 

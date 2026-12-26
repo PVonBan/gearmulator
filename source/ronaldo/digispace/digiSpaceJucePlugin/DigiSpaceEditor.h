@@ -4,6 +4,8 @@
 #include <memory>
 #include "jucePluginEditorLib/tempoSyncUi.h"
 
+#include "baseLib/event.h"
+
 #include "jucePluginEditorLib/presetBar.h"
 
 #include "jucePluginEditorLib/led.h"
@@ -32,6 +34,7 @@ namespace digiSpaceJucePlugin
 	private:
 		std::unique_ptr<jucePluginEditorLib::TempoSyncUi> m_tempoUi;
 		std::array<std::unique_ptr<jucePluginEditorLib::Led>, 6> m_meterLeds;
+		baseLib::EventListener<> m_onInputMeterChanged;
 		std::unique_ptr<jucePluginEditorLib::PresetSource> m_presets;
 		std::unique_ptr<jucePluginEditorLib::PresetBar> m_presetBar;
 	};

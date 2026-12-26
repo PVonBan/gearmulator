@@ -5,6 +5,8 @@
 
 #include "jucePluginEditorLib/processorPresetSource.h"
 
+#include "juceRmlUi/juceRmlComponent.h"
+
 #include <algorithm>
 
 namespace candyVerbJucePlugin
@@ -40,6 +42,13 @@ namespace candyVerbJucePlugin
 				return controller.getInputMeterLeds() > i ? 1.0f : 0.0f;
 			});
 		}
+
+		// The LEDs are read once per frame, and an idle editor makes one every 2 seconds
+		m_onInputMeterChanged.set(controller.onInputMeterChanged, [this]
+		{
+			if (auto* comp = getRmlComponent())
+				comp->enqueueUpdate();
+		});
 
 		// The 99 memories in groups of ten (1-10, 11-20, ...)
 		m_presets = std::make_unique<jucePluginEditorLib::ProcessorPresetSource<CandyVerbProcessor>>(processor,

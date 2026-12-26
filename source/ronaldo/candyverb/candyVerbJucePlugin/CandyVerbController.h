@@ -2,6 +2,8 @@
 
 #include <atomic>
 
+#include "baseLib/event.h"
+
 #include "jucePluginLib/controller.h"
 
 namespace candyVerbLib
@@ -34,6 +36,7 @@ namespace candyVerbJucePlugin
 
 		// Lit input LEDs, 0..6 from -20 up to +6, as the device last reported.
 		uint8_t getInputMeterLeds() const { return m_inputMeterLeds; }
+		baseLib::Event<> onInputMeterChanged;	// message thread
 
 		// A memory of the unit into the knobs and the device (Patch::recall).
 		void recallMemory(const candyVerbLib::sysex::Parameters& _memory);

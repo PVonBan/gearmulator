@@ -179,6 +179,10 @@ namespace juceRmlUi
 		}
 
 		void frameSig(std::initializer_list<uintptr_t> _values);
+		// A layer gets a new handle in every frame, the signature uses its place among the layers of the frame. An
+		// element with a filter (the glow of CandyVerb's display) made every frame count as a change otherwise.
+		uintptr_t layerIndex(Rml::LayerHandle _layer) const;
+		std::vector<Rml::LayerHandle> m_sigLayers;
 
 		uint64_t m_sigHash = 0;
 		uint64_t m_sigPrevHash = 0;

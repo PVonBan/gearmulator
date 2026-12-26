@@ -1,5 +1,6 @@
 #include "rmlRendererProxy.h"
 
+#include <algorithm>
 #include <cassert>
 
 #include "rmlDataProvider.h"
@@ -273,6 +274,8 @@ namespace juceRmlUi
 		// Deliberately not registered for context restore. A layer only exists within the render
 		// pass that pushed it, so replaying the push on a new renderer would put a handle on the
 		// stack that the pass never asked for, on top of the one already there.
+		m_sigLayers.push_back(dummyHandle);
+		frameSig({7, m_sigLayers.size()});
 		addRenderFunction([this, dummyHandle]
 		{
 			auto handle = m_renderer->PushLayer();
@@ -288,6 +291,12 @@ namespace juceRmlUi
 			return;
 
 		auto f = copySpan(_filters);
+		{
+			uintptr_t filterBits = 8;
+			for (const auto filter : f)
+				filterBits = static_cast<uintptr_t>(filterBits * 1099511628211ull + filter);
+			frameSig({8, layerIndex(_source), layerIndex(_destination), uintptr_t(_blendMode), f.size(), filterBits});
+		}
 		addRenderFunction([this, _source, _destination, _blendMode, filters = std::move(f)]
 		{
 			auto realSource = _source;
@@ -321,6 +330,7 @@ namespace juceRmlUi
 		if (!canLayer())
 			return;
 
+		frameSig({9});
 		addRenderFunction([this]
 		{
 			// The push that belongs to this pop can be missing: canLayer is read without a lock
@@ -540,10 +550,19 @@ namespace juceRmlUi
 	{
 		std::lock_guard lock(m_mutex);
 		m_sigHash = 1469598103934665603ull;
+		m_sigLayers.clear();
 		m_sigCount = 0;
 		m_sigQueued = m_enqueuedFunctions.size();
 		m_sigActive = true;
 		m_sigHash = (m_sigHash ^ _viewport) * 1099511628211ull;
+	}
+
+	uintptr_t RendererProxy::layerIndex(const Rml::LayerHandle _layer) const
+	{
+		if (!_layer)
+			return 0;	// the base layer
+		const auto it = std::find(m_sigLayers.begin(), m_sigLayers.end(), _layer);
+		return static_cast<uintptr_t>(std::distance(m_sigLayers.begin(), it)) + 1;
 	}
 
 	void RendererProxy::frameSig(std::initializer_list<uintptr_t> _values)

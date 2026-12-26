@@ -2,6 +2,8 @@
 
 #include <atomic>
 
+#include "baseLib/event.h"
+
 #include "jucePluginLib/controller.h"
 
 namespace digiSpaceLib
@@ -29,6 +31,7 @@ namespace digiSpaceJucePlugin
 
 		// Lit input LEDs, 0..6 from -6 up to +12, as the device last reported.
 		uint8_t getInputMeterLeds() const { return m_inputMeterLeds; }
+		baseLib::Event<> onInputMeterChanged;	// message thread
 
 		// The knobs, edits not yet at the device included: what the plugin saves.
 		digiSpaceLib::Patch snapshot() const;

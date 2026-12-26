@@ -34,6 +34,20 @@ Framework:
 - [Fix] On macOS an idle editor no longer updates hundreds of times a second
         when nothing on screen changes.
 
+- [Fix] An editor that was opened once kept updating without a pause after its
+        window was closed (up to half a core for Triplex). Off screen it now
+        updates at most ten times a second, and twice a second when idle.
+
+- [Fix] A window closed in the middle of a drag left the parameter in its
+        change gesture, and the host kept writing automation for it.
+
+DigiSpace/CandyVerb:
+
+- [Fix] The input LEDs could light up to two seconds late in an idle editor.
+
+- [Fix] CandyVerb redrew its whole window with every screen refresh because of
+        the glow of its display, 40% of a core with nothing changing.
+
 OL-3S:
 
 - [Fix] Folded, the front panel picture was squashed into the folded window.

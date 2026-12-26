@@ -63,7 +63,10 @@ namespace digiSpaceJucePlugin
 		else if (const auto* patch = std::get_if<digiSpaceLib::Patch>(&*message))
 			applyPatch(*patch);
 		else if (const auto* meter = std::get_if<digiSpaceLib::remote::InputMeter>(&*message))
+		{
 			m_inputMeterLeds = meter->leds;
+			onInputMeterChanged();
+		}
 		return true;
 	}
 

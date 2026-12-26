@@ -668,8 +668,6 @@ namespace juceRmlUi
 		m_updatedOffScreen = false;
 		if (isVisible())
 			enqueueUpdate();
-		else
-			releaseMouseButtonsOffScreen();
 
 		updateOpenGLAttachment();
 
@@ -747,28 +745,6 @@ namespace juceRmlUi
 				m_rmlContext->ProcessMouseButtonUp(button, toRmlModifiers(_event));
 		}
 		m_pressedMouseButtons = 0;
-	}
-
-	// The window closed with a button held down, its release goes nowhere. Without one, a parameter being dragged stays
-	// in its change gesture and the host keeps writing automation for it. Leave first, so that the release is not a
-	// click on whatever is under the pointer.
-	void RmlComponent::releaseMouseButtonsOffScreen()
-	{
-		if (!m_pressedMouseButtons || !m_rmlContext)
-			return;
-
-		RmlInterfaces::ScopedAccess access(*this);
-
-		const auto pressed = m_pressedMouseButtons;
-		m_pressedMouseButtons = 0;
-
-		m_rmlContext->ProcessMouseLeave();
-
-		for (int button = 0; button < 32; ++button)
-		{
-			if (pressed & (1u << button))
-				m_rmlContext->ProcessMouseButtonUp(button, 0);
-		}
 	}
 
 	void RmlComponent::mouseMove(const juce::MouseEvent& _event)
@@ -1077,10 +1053,6 @@ namespace juceRmlUi
 				m_updatedOffScreen = false;
 				enqueueUpdate();
 			}
-		}
-		else
-		{
-			releaseMouseButtonsOffScreen();
 		}
 
 		updateOpenGLAttachment();
@@ -2031,7 +2003,14 @@ namespace juceRmlUi
 			return;
 
 		const auto now = m_rmlInterfaces.getSystemInterface().GetElapsedTime();
-		startTimer(std::max(1, static_cast<int>((m_nextFrameTime - now) * 1000.0f * 0.34f)));
+		const auto wait = (m_nextFrameTime - now) * 1000.0;
+
+		// The steps towards the frame time are for the pace of an animation. The idle wait needs no such precision:
+		// one wake-up instead of about fifteen.
+		if (wait > 100.0)
+			startTimer(static_cast<int>(wait) + 1);
+		else
+			startTimer(std::max(1, static_cast<int>(wait * 0.34)));
 	}
 
 	Rml::Vector2i RmlComponent::getRenderSize() const

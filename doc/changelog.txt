@@ -38,8 +38,7 @@ Framework:
         window was closed (up to half a core for Triplex). Off screen it now
         updates at most ten times a second, and twice a second when idle.
 
-- [Fix] A window closed in the middle of a drag left the parameter in its
-        change gesture, and the host kept writing automation for it.
+- [Imp] An idle editor wakes up once per idle frame instead of about 15 times.
 
 DigiSpace/CandyVerb:
 
@@ -49,6 +48,9 @@ DigiSpace/CandyVerb:
         the glow of its display, 40% of a core with nothing changing.
 
 OL-3S:
+
+- [Imp] The editor's timer runs at 40 ms instead of 10 ms while the host runs
+        the unit.
 
 - [Fix] Folded, the front panel picture was squashed into the folded window.
 

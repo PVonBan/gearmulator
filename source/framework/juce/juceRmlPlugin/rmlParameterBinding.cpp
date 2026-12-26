@@ -30,9 +30,6 @@ namespace rmlPlugin
 
 	RmlParameterBinding::~RmlParameterBinding()
 	{
-		// an editor deleted in the middle of a drag: the parameters outlive it and must not stay in a change gesture
-		releasePendingGestures();
-
 		for (uint8_t p=0; p<16; ++p)
 			m_context->RemoveDataModel(getDataModelName(p));
 

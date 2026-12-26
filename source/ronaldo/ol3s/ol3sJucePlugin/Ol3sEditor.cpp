@@ -50,9 +50,15 @@ namespace ol3sJucePlugin
 		auto& processor = getProcessor();
 		if (processor.isNonRealtime())
 			return;
-		processor.getPlugin().serviceIdle(m_idleMidi, [&processor] { return !processor.isNonRealtime(); });
+		const auto serviced = processor.getPlugin().serviceIdle(m_idleMidi, [&processor] { return !processor.isNonRealtime(); });
 		if (!m_idleMidi.empty())
 			m_controller.enqueueMidiMessages(m_idleMidi);
+
+		// Every 10 ms only while it has work, as in Triplex: the unit run while the host plays nothing, or a button or
+		// knob push in progress. While the host runs the unit 40 ms is enough
+		const int interval = (serviced || m_pushBusy) ? 10 : 40;
+		if (getTimerInterval() != interval)
+			startTimer(interval);
 	}
 
 	void Ol3sEditor::updateRomName()
@@ -311,6 +317,8 @@ namespace ol3sJucePlugin
 			return;
 		}
 		m_pushBusy = m_pendingPushes > 0;
+		if (m_pushBusy && getTimerInterval() != 10)
+			startTimer(10);
 		if (!m_pushBusy)
 			return;
 		--m_pendingPushes;

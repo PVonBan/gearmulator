@@ -57,3 +57,5 @@ dci-core PLUGIN_REVIEW_PLAYBOOK.md is for circuit models. Here the firmware make
 
 DigiSpace, CandyVerb, OL-3S and Triplex had this treatment (the review files of 2026-12-04). Suggested order: JE8086, Osirus,
 OsTIrus, Vavra, Xenia, Jade with JadeFX, NodalRed2x once it has a firmware. One plug-in per run.
+
+JE8086 done 2026-12-27: doc/je8086_review_2026-12-27.md. Next: Osirus.

@@ -234,6 +234,13 @@ namespace jeJucePlugin
 				jeLib::State::setProgramNumber(dumps[i], static_cast<uint8_t>(program));
 				jeLib::State::updateChecksum(dumps[i]);
 			}
+			else
+			{
+				// the same for the second dump of a rack patch
+				const auto mask = static_cast<uint32_t>(jeLib::UserPatchArea::BlockMask);
+				jeLib::State::setAddress(dumps[i], (jeLib::State::getAddress(s) & ~mask) | (jeLib::State::getAddress(dumps[i]) & mask));
+				jeLib::State::updateChecksum(dumps[i]);
+			}
 
 			result.insert(result.end(), dumps[i].begin(), dumps[i].end());
 		}
@@ -317,7 +324,7 @@ namespace jeJucePlugin
 		if (!jucePluginEditorLib::patchManager::PatchManager::parseFileData(data, _data, _filename))
 		{
 			// pfm/pat file?
-			if (_data.size() > 7 + 12)
+			if (_data.size() >= 7 + 17)
 			{
 				const auto isRack = _data[5] == '8';
 				const auto isKeyboard = _data[5] == '0';
@@ -458,6 +465,9 @@ namespace jeJucePlugin
 			// edit buffer dumps: PatchUpper / PatchLower belong to a performance only if a PerformanceCommon dump is present
 			if (area == jeLib::AddressArea::PerformanceTemp)
 			{
+				// a rack patch comes in two dumps, the second one starts at 41 72 / 43 72
+				const auto patchType = static_cast<jeLib::PerformanceData>(addr & 0xfe00);
+				const bool isPatch = patchType == jeLib::PerformanceData::PatchUpper || patchType == jeLib::PerformanceData::PatchLower;
 				const auto type = static_cast<jeLib::PerformanceData>(addr & static_cast<uint32_t>(jeLib::PerformanceData::BlockMask));
 
 				if (type == jeLib::PerformanceData::PerformanceCommon)
@@ -471,9 +481,9 @@ namespace jeJucePlugin
 					area = jeLib::State::getAddressArea(addr);
 					jeLib::State::setAddress(d, addr);
 				}
-				else if (type == jeLib::PerformanceData::PatchUpper || type == jeLib::PerformanceData::PatchLower)
+				else if (isPatch)
 				{
-					addr = static_cast<uint32_t>(jeLib::AddressArea::UserPatch);
+					addr = static_cast<uint32_t>(jeLib::AddressArea::UserPatch) | (addr & static_cast<uint32_t>(jeLib::UserPatchArea::BlockMask));
 					jeLib::State::setAddress(d, addr);
 					area = jeLib::State::getAddressArea(addr);
 				}

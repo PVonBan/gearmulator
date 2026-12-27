@@ -34,6 +34,7 @@ namespace jeLib
 {
 	constexpr uint8_t g_paramPageCustom = 6;
 	constexpr uint8_t g_paramIndexMasterVolume = 0;
+	constexpr int32_t g_masterVolumeMax = 2400;	// 24.00, the end of the parameter's range
 	constexpr uint8_t g_paramIndexInputLevel = 1;	// INST/LOWER, VOCAL/UPPER at 2
 
 	Device::Device(const synthLib::DeviceCreateParams& _params) : synthLib::Device(_params)
@@ -86,20 +87,40 @@ namespace jeLib
 
 	bool Device::getState(std::vector<uint8_t>& _state, synthLib::StateType _type)
 	{
+		return createState(_state, m_state);
+	}
+
+	bool Device::getStateWithPendingMidi(std::vector<uint8_t>& _state, synthLib::StateType _type, const std::vector<synthLib::SMidiEvent>& _pendingMidi)
+	{
+		// what waits for the next block, everything if no audio is running, goes to a copy: the board gets it with that block
+		State state(m_state);
+
+		for (const auto& e : _pendingMidi)
+		{
+			state.receive(e);
+			m_frontPanel.receive(e.sysex);	// master volume and input levels, setting them twice does no harm
+		}
+
+		return createState(_state, state);
+	}
+
+	bool Device::createState(std::vector<uint8_t>& _out, const State& _state) const
+	{
 		std::vector<synthLib::SMidiEvent> results;
 
-		if (!m_state.createSystemDump(results.emplace_back(synthLib::MidiEventSource::Device)))
+		if (!_state.createSystemDump(results.emplace_back(synthLib::MidiEventSource::Device)))
 			results.pop_back();
 
 		createCustomParameterMessages(results);
 
-		if (!m_state.createTempPerformanceDumps(results))
-			return false;
+		// until the firmware has answered for the first time only the blocks that were sent are known
+		if (!_state.createTempPerformanceDumps(results))
+			_state.createKnownPerformanceDumps(results);
 
 		for (const auto& result : results)
-			_state.insert(_state.end(), result.sysex.begin(), result.sysex.end());
+			_out.insert(_out.end(), result.sysex.begin(), result.sysex.end());
 
-		_state.insert(_state.end(), m_otherModelSystemDump.begin(), m_otherModelSystemDump.end());
+		_out.insert(_out.end(), m_otherModelSystemDump.begin(), m_otherModelSystemDump.end());
 		return true;
 	}
 
@@ -195,7 +216,10 @@ namespace jeLib
 		if (_midiOut.empty())
 			std::swap(m_midiOut, _midiOut);
 		else
+		{
 			_midiOut.insert(_midiOut.end(), m_midiOut.begin(), m_midiOut.end());
+			m_midiOut.clear();
+		}
 
 		m_state.receive(_midiOut);
 	}
@@ -251,17 +275,21 @@ namespace jeLib
 		return true;
 	}
 
-	void Device::onParamChanged(uint8_t/* _page*/, const uint8_t _index, const int32_t _value)
+	void Device::onParamChanged(const uint8_t _page, const uint8_t _index, const int32_t _value)
 	{
+		if (_page != g_paramPageCustom)
+			return;
+
+		// limited to what the parameters can hold: a damaged state or message must not turn into a huge gain
 		if (_index == g_paramIndexMasterVolume)
-			m_masterVolume = static_cast<float>(_value) * 0.01f;
+			m_masterVolume = static_cast<float>(std::clamp(_value, 0, g_masterVolumeMax)) * 0.01f;
 		else if (_index >= g_paramIndexInputLevel && _index < g_paramIndexInputLevel + m_inputLevel.size())
-			m_inputLevel[_index - g_paramIndexInputLevel] = _value;
+			m_inputLevel[_index - g_paramIndexInputLevel] = std::clamp(_value, 0, 127);
 	}
 
 	void Device::createCustomParameterMessages(std::vector<synthLib::SMidiEvent>& _messages) const
 	{
-		synthLib::fp::sendParam(_messages, g_paramPageCustom, g_paramIndexMasterVolume, static_cast<int32_t>(m_masterVolume * 100.0f));
+		synthLib::fp::sendParam(_messages, g_paramPageCustom, g_paramIndexMasterVolume, static_cast<int32_t>(std::lround(m_masterVolume * 100.0f)));
 
 		for (size_t i=0; i<m_inputLevel.size(); ++i)
 			synthLib::fp::sendParam(_messages, g_paramPageCustom, static_cast<uint8_t>(g_paramIndexInputLevel + i), m_inputLevel[i]);

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <atomic>
 #include <mutex>
 
 #include "jeLcd.h"
@@ -88,6 +89,10 @@ namespace jeJucePlugin
 
 		std::array<std::string, static_cast<size_t>(PatchType::Count)> m_patchNames;
 
+		// of the selected ROM. MIDI Learn asks for it on the audio thread
+		std::atomic<bool> m_isRack{false};
+
 		baseLib::EventListener<uint8_t, uint8_t, int32_t> m_onParamChanged;
+		baseLib::EventListener<uint32_t> m_onFirmwareChanged;
 	};
 }

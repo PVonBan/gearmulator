@@ -154,6 +154,9 @@ namespace jeLib
 			constexpr auto headerSize = std::size(g_sysexHeader) + 1 /* cmd */ + addr4.size();
 			constexpr auto footerSize = std::size(g_sysexFooter);
 
+			if (_sysex.size() <= headerSize + footerSize)
+				return {};
+
 			const auto len = _sysex.size() - headerSize - footerSize;
 
 			const auto offset = rLib::Storage::toLinearAddress(addr4);

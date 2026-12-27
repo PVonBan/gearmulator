@@ -471,6 +471,10 @@ namespace jeLib
 
 		constexpr auto firstDataOffset = std::size(g_sysexHeader) + 1 + std::tuple_size_v<decltype(addr4)>;
 
+		// a truncated message ends before its data
+		if (_sysex.size() <= firstDataOffset + 2 || _sysex.back() != static_cast<uint8_t>(SysexByte::EOX))
+			return false;
+
 		std::vector<uint8_t> dataToWrite;
 
 		dataToWrite.insert(dataToWrite.end(), _sysex.begin() + firstDataOffset, _sysex.end() - 2 /*checksum + eox*/);
@@ -586,6 +590,11 @@ namespace jeLib
 		if (rLib::Storage::InvalidData == m_tempPerformance.read(toAddress(static_cast<uint32_t>(AddressArea::PerformanceTemp))))
 			return false;
 
+		return createKnownPerformanceDumps(_results);
+	}
+
+	bool State::createKnownPerformanceDumps(std::vector<synthLib::SMidiEvent>& _results) const
+	{
 		bool result = false;
 
 		result |= createTempPerformanceDumps(_results, PerformanceData::PerformanceCommon);
@@ -600,9 +609,7 @@ namespace jeLib
 
 	bool State::createTempPerformanceDumps(std::vector<synthLib::SMidiEvent>& _results, const PerformanceData _data) const
 	{
-		if (rLib::Storage::InvalidData == m_tempPerformance.read(toAddress(static_cast<uint32_t>(AddressArea::PerformanceTemp))))
-			return false;
-
+		// a block that has not arrived yet gives no dump
 		switch (_data)
 		{
 		case PerformanceData::PerformanceCommon:

@@ -41,6 +41,7 @@ namespace esp
 	{
 		auto compiled = std::make_unique<Compiled>();
 		compiled->key = request.key;
+		compiled->content = request.content;
 #if CHIPS_JIT_ASMJIT
 		try
 		{

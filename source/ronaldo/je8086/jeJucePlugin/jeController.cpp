@@ -63,6 +63,12 @@ namespace jeJucePlugin
 				parameter->setUnnormalizedValueNotifyingHost(_value, pluginLib::Parameter::Origin::PresetChange);
 		});
 
+		// retained, called right away for the current ROM
+		m_onFirmwareChanged.set(_p.evFirmwareChanged, [this, &_p](uint32_t)
+		{
+			m_isRack = _p.getSelectedRom().getDeviceType() == jeLib::DeviceType::Rack;
+		});
+
 		auto& params = getExposedParameters();
 		for (const auto & it : params)
 		{
@@ -221,7 +227,12 @@ namespace jeJucePlugin
 
 	std::vector<uint8_t> Controller::getPartsForMidiChannel(const uint8_t _channel)
 	{
-		if (_channel == 2)
+		// MIDI on the remote channel acts like the panel, on the selected part: Remote Ctrl CH on the JP-8000, Remote KBD CH
+		// on the JP-8080. 0-15 = channel 1-16, then ALL, then OFF
+		constexpr int remoteChannelAll = 16;
+		const auto remoteChannel = getParameter(m_isRack ? "RemoteKeyboardChannel" : "RemoteControlChannel", 0)->getUnnormalizedValue();
+
+		if (remoteChannel == _channel || remoteChannel == remoteChannelAll)
 		{
 			auto panelSelect = getParameter("PanelSelect", 0)->getUnnormalizedValue();
 			if (panelSelect == 2)

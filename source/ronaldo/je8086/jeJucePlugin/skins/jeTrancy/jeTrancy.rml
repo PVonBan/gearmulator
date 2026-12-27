@@ -7,7 +7,7 @@
 		<link type="text/rcss" href="knob.rcss"/>
 		<link type="text/rcss" href="jeTrancy.rcss"/>
 	</head>
-	<body debugger=1" id="Root" rootScale="0.5">
+	<body id="Root" rootScale="0.5">
 		<img class="background" src="background.png"/>
 
 		
@@ -233,7 +233,7 @@
 					
 					<!-- Gain -->
 					<div data-class-juceConditionDisabled="deviceModel!='rack'" data-model="plugin" class="abs">						
-						<combo param="DelayType" id="DelayType" class="jucePos comboxtext2" param="PatchGain" id="PatchGain" style="left: 171dp; top: -113dp; width: 125dp; height: 45dp; line-height: 45dp;">
+						<combo class="jucePos comboxtext2" param="PatchGain" id="PatchGain" style="left: 171dp; top: -113dp; width: 125dp; height: 45dp; line-height: 45dp;">
 							<combotext></combotext>
 						</combo>						
 					</div>		
@@ -630,7 +630,7 @@
 			
 			
 			<!-- bottom unison, unison knobs -->
-			<div data-class-juceConditionDisabled="deviceModel!='rack'" data-class-hlayout="deviceModel=='rack'" data-model="plugin" class="abs" ">
+			<div data-class-juceConditionDisabled="deviceModel!='rack'" data-class-hlayout="deviceModel=='rack'" data-model="plugin" class="abs">
 				<button class="abs btBlackLed" param="UnisonSwitch" id="UnisonSwitch" isToggle="1" style="left: 30dp; top:112dp;" />
 				<knob class="abs knob" param="UnisonDetune" id="UnisonDetune" style="left: 149dp; top: 92dp;" />		
 
@@ -661,7 +661,7 @@
 			</div>				
 
 			<!-- bottom unison, unison knobs -->
-			<div data-class-juceConditionDisabled="deviceModel!='keyboard'" data-class-hlayout="deviceModel=='keyboard'" data-model="plugin" class="abs" ">
+			<div data-class-juceConditionDisabled="deviceModel!='keyboard'" data-class-hlayout="deviceModel=='keyboard'" data-model="plugin" class="abs">
 				<!-- left column -->
 				<button class="abs btBlackLed" style="left: 58dp; top: 104dp;" param="ArpSwitch" isToggle="1"/>
 				<button class="abs btBlackLed" style="left: 178dp; top: 104dp;" param="ArpHold" isToggle="1"/>

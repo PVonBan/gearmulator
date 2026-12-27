@@ -31,6 +31,29 @@ namespace esp
 		// program structure or the ERAM command schedule. Coefficients are live data.
 		uint64_t structureGeneration() const { return m_structureGeneration; }
 
+		// What structureGeneration() counts changes of, as a value: equal contents give the same kernel. Two hashes of
+		// different kinds, 128 bits.
+		struct StructureContent
+		{
+			uint64_t a = 0, b = 0;
+			bool operator==(const StructureContent& _other) const { return a == _other.a && b == _other.b; }
+		};
+		StructureContent structureContent() const
+		{
+			StructureContent r{1469598103934665603ull, m_scheduleHash};
+			for (unsigned core = 0; core < 2; ++core)
+				for (unsigned pc = 0; pc < PRAM_WORDS; ++pc)
+				{
+					const uint32_t word = words[core][pc];
+					uint64_t v = structureOf(word);
+					if (core == 1 && pc < PRAM_SIZE) v |= uint64_t(word & 0x0c000000u) << 8;
+					r.a = (r.a ^ v) * 1099511628211ull;
+					r.b = (r.b + v + 0x9e3779b97f4a7c15ull) * 0xbf58476d1ce4e5b9ull;
+					r.b ^= r.b >> 29;
+				}
+			return r;
+		}
+
 		// Entry contract for a native frame (the dispatcher also checks the ERAM state).
 		bool batchedFrameReady() const
 		{

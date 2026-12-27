@@ -35,6 +35,7 @@ namespace jeLib
 		float getSamplerate() const override;
 		bool isValid() const override;
 		bool getState(std::vector<uint8_t>& _state, synthLib::StateType _type) override;
+		bool getStateWithPendingMidi(std::vector<uint8_t>& _state, synthLib::StateType _type, const std::vector<synthLib::SMidiEvent>& _pendingMidi) override;
 		bool setState(const std::vector<uint8_t>& _state, synthLib::StateType _type) override;
 		uint32_t getChannelCountIn() override;
 		uint32_t getChannelCountOut() override;
@@ -60,6 +61,7 @@ namespace jeLib
 
 		void onParamChanged(uint8_t _page, uint8_t _index, int32_t _value);
 
+		bool createState(std::vector<uint8_t>& _out, const State& _state) const;
 		void createCustomParameterMessages(std::vector<synthLib::SMidiEvent>& _messages) const;
 
 		std::unique_ptr<Je8086> m_je8086;

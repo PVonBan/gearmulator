@@ -219,7 +219,7 @@ button
 	decorator: image(button_red_led_off fill);	
 }
 
-.btRedLed:hover, .btRedLed:chcked
+.btRedLed:hover, .btRedLed:checked
 {
 	decorator: image(button_red_led_on fill);	
 }

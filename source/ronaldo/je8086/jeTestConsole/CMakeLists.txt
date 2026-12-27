@@ -16,3 +16,8 @@ target_link_libraries(JE8086TestConsole PUBLIC jeLib)
 tus_installConsole(JE8086TestConsole COMPONENT JE8086TestConsole)
 
 set_property(TARGET JE8086TestConsole PROPERTY FOLDER "JE8086")
+
+# headless golden renders, stress and saved-state tests, see the head of jeRender.cpp
+add_executable(jeRender jeRender.cpp)
+target_link_libraries(jeRender PUBLIC jeLib)
+set_property(TARGET jeRender PROPERTY FOLDER "JE8086")

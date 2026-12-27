@@ -82,6 +82,8 @@ namespace jeLib
 		bool createSystemDump(synthLib::SMidiEvent& _result) const;
 		bool createTempPerformanceDumps(std::vector<synthLib::SMidiEvent>& _results, PerformanceData _data, uint32_t _sizeRack, uint32_t _sizeKeyboard) const;
 		bool createTempPerformanceDumps(std::vector<synthLib::SMidiEvent>& _results) const;
+		// the blocks received so far, even if the performance is not complete yet
+		bool createKnownPerformanceDumps(std::vector<synthLib::SMidiEvent>& _results) const;
 		bool createTempPerformanceDumps(std::vector<synthLib::SMidiEvent>& _results, PerformanceData _data) const;
 
 	private:

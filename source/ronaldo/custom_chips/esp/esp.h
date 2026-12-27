@@ -11,7 +11,8 @@
 //
 // Kernels compile on a background worker from a snapshot of the program. Until
 // one lands, the sequential interpreter runs the frame with the kernel's
-// scheduling, so the output does not depend on compile speed.
+// scheduling, so the output does not depend on compile speed. Kernels no longer in
+// use are kept: firmware loads the same programs again and again as patches change.
 
 #include "esp_interpreter.h"
 #include "esp_jit.h"
@@ -19,7 +20,9 @@
 
 #include "custom_chips/jitCompileWorker.h"
 
+#include <algorithm>
 #include <memory>
+#include <vector>
 
 namespace esp
 {
@@ -35,7 +38,7 @@ namespace esp
 		using DintCallback = typename InterpreterT::DintCallback;
 		using Engine = esp::Engine;
 
-		struct Statistics { uint64_t interpreted = 0, native = 0, compiles = 0, adopted = 0, failed = 0; };
+		struct Statistics { uint64_t interpreted = 0, native = 0, compiles = 0, adopted = 0, failed = 0, reused = 0; };
 
 		Dispatcher()
 			: m_runtime(std::make_unique<RuntimeT>())
@@ -43,6 +46,7 @@ namespace esp
 			, m_engine(CompileMode == chips::JitCompile::None ? Engine::Interpreter : Engine::Jit)
 			, m_compiler([](const CompileRequest& request) { return compile(request); })
 		{
+			m_kept.reserve(kKeptKernels + 1);
 		}
 
 		Dispatcher(const Dispatcher&) = delete;
@@ -119,6 +123,7 @@ namespace esp
 	private:
 		static constexpr chips::JitCompile CompileMode = CHIPS_JIT_ASMJIT ? chips::JitCompile::Worker : chips::JitCompile::None;
 		static constexpr unsigned kSettleFrames = 64;
+		static constexpr size_t kKeptKernels = 32;
 
 		// A kernel is a pure function of its key: coefficients and addresses are read live.
 		struct CompileKey
@@ -130,14 +135,17 @@ namespace esp
 				return structure == other.structure && clocks == other.clocks && configuration == other.configuration;
 			}
 		};
+		using Content = typename InterpreterT::StructureContent;
 		struct CompileRequest
 		{
 			CompileKey key;
+			Content content;
 			ProgramSnapshot program;
 		};
 		struct Compiled
 		{
 			CompileKey key;
+			Content content;
 			KernelFn kernel = nullptr;
 			~Compiled();
 		};
@@ -151,7 +159,8 @@ namespace esp
 		Engine m_engine;
 		Statistics m_stats;
 		CompiledPtr m_compiled;
-		CompileKey m_requestedKey;
+		std::vector<CompiledPtr> m_kept;	// kernels of earlier programs, the latest last
+		CompileKey m_requestedKey, m_searchedKey;
 		uint64_t m_seenStructure = ~0ull;
 		unsigned m_quietFrames = 0;
 		// Last, so its thread is joined before anything a compile or a retired kernel touches goes away.
@@ -172,6 +181,7 @@ namespace esp
 		void fillRequest(CompileRequest& request, uint32_t clocks) const
 		{
 			request.key = compileKey(clocks);
+			request.content = m_interpreter.structureContent();
 			request.program.capture(m_interpreter);
 		}
 
@@ -192,8 +202,7 @@ namespace esp
 					eram.nextCommandCycle <= eram.cycle && m_interpreter.batchedFrameReady())
 				{
 					const auto key = compileKey(clocks);
-					if (!m_compiled || !(m_compiled->key == key))
-						requestCompile(key, clocks);
+					prepareKernel(key, clocks);
 					if (m_compiled && m_compiled->key == key && m_compiled->kernel)
 					{
 						KernelFrame frame;
@@ -213,9 +222,58 @@ namespace esp
 			++m_stats.interpreted;
 		}
 
+		// Audio thread, nothing allocated: m_kept never outgrows its capacity
+		void keep(CompiledPtr&& compiled)
+		{
+			if (!compiled)
+				return;
+			if (!compiled->kernel)
+			{
+				m_compiler.retire(std::move(compiled));
+				return;
+			}
+			m_kept.push_back(std::move(compiled));
+			if (m_kept.size() > kKeptKernels)
+			{
+				m_compiler.retire(std::move(m_kept.front()));
+				m_kept.erase(m_kept.begin());
+			}
+		}
+		// Looks once per program change for a kernel of the same program
+		bool reuseKernel(const CompileKey& key)
+		{
+			if (m_searchedKey == key)
+				return false;
+			m_searchedKey = key;
+			const auto content = m_interpreter.structureContent();
+			const auto matches = [&](const CompiledPtr& c)
+			{
+				return c && c->kernel && c->content == content && c->key.clocks == key.clocks && c->key.configuration == key.configuration;
+			};
+			if (!matches(m_compiled))
+			{
+				const auto it = std::find_if(m_kept.begin(), m_kept.end(), matches);
+				if (it == m_kept.end())
+					return false;
+				auto found = std::move(*it);
+				m_kept.erase(it);
+				keep(std::move(m_compiled));
+				m_compiled = std::move(found);
+			}
+			m_compiled->key = key;
+			++m_stats.reused;
+			return true;
+		}
+
+		void prepareKernel(const CompileKey& key, uint32_t clocks)
+		{
+			if ((!m_compiled || !(m_compiled->key == key)) && !reuseKernel(key))
+				requestCompile(key, clocks);
+		}
 		void requestCompile(const CompileKey& key, uint32_t clocks)
 		{
-			if (m_compiler.inFlight() && m_requestedKey == key)
+			// One at a time: a compile of an earlier program lands first and is kept, this one follows it
+			if (m_compiler.inFlight())
 				return;
 			m_requestedKey = key;
 			++m_stats.compiles;
@@ -238,15 +296,15 @@ namespace esp
 			}
 			if (!(result->key == compileKey(clocks)))
 			{
-				m_compiler.retire(std::move(result));
+				keep(std::move(result));	// the program has changed since, it may come back
+				m_searchedKey = {};			// or be back already
 				return;
 			}
 			if (result->kernel)
 				++m_stats.adopted;
 			else
 				++m_stats.failed;
-			if (m_compiled)
-				m_compiler.retire(std::move(m_compiled));
+			keep(std::move(m_compiled));
 			m_compiled = std::move(result);
 		}
 	};

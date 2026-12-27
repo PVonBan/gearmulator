@@ -137,6 +137,28 @@ Jade:
 
 JE8086:
 
+- [Fix] The master volume went down a little with every project reload, at 543
+        of its 2401 settings.
+
+- [Fix] A project saved within the first seconds of a new instance, or while
+        no audio was running, lost what had been set until then.
+
+- [Fix] A truncated Roland SysEx message could crash the plugin.
+
+- [Fix] A damaged project or message could set the master volume and the input
+        levels far beyond their range.
+
+- [Fix] MIDI Learn and program changes took MIDI channel 3 for the remote
+        channel, whatever Remote Ctrl CH (JP-8000) or Remote KBD CH (JP-8080)
+        was set to.
+
+- [Fix] JP-8080: the end of a patch (voice modulator send, unison, detune,
+        gain, external trigger) got lost when importing an edit buffer dump,
+        and its second message had a wrong address and checksum when exported.
+
+- [Imp] Less CPU usage right after a patch change: code that was generated for
+        the effects before is used again instead of being generated anew.
+
 - [Fix] macOS: an offline bounce slowed down to a fraction of its speed for
         several seconds at a time, a few seconds into the bounce.
 
